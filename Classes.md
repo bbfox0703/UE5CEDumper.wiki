@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Classes-zh-TW) · [日本語](Classes-ja-JP)
+
 # Classes
 
 Use this tab to load and browse all UClass definitions from the game. Find instances of a class, inspect its structure, or discover which UFunctions take it as a parameter or return value.

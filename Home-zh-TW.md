@@ -1,0 +1,54 @@
+🌐 [English](Home) · **繁體中文** · [日本語](Home-ja-JP)
+
+# UE5CEDumper Wiki
+
+**UE5CEDumper** 是一款 C++ DLL + Cheat Engine Lua 橋接的 **Unreal Engine 傾印工具**，支援 **UE4 (4.18+)** 和 **UE5 (5.0 – 5.8)**。它可以定位全域引擎指標（GObjects / GNames / GWorld），遍歷實時 `UObject` / `UStruct` 層級結構，並透過 Avalonia GUI 串流化顯示所有內容，用於瀏覽、實例搜尋和 Cheat Engine 匯出——位移是 **動態發現** 的（永遠不會硬編碼），因此新遊戲和引擎次版本通常無需任何更改就能運行。
+
+> 📌 **本 Wiki 是針對 build 1720 撰寫的文件。** 後續版本新增或變更的功能，本文件不一定會同步更新。
+
+---
+
+## 📖 頁面
+
+**開始使用**
+
+| 頁面 | 涵蓋內容 |
+|------|----------------|
+| **[快速開始：安裝並執行](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看實時資料——透過 **Proxy DLL**（無需 Cheat Engine，建議使用）或 **Cheat Engine DLL 注入**。 |
+| **[Proxy 部署](Proxy-Deploy-zh-TW)** | 使用 **Scan Steam** 偵測遊戲並部署代理 DLL；更新/重新部署；先嘗試 `version.dll`，若無法載入或導致遊戲崩潰，則改用其他代理或 CE 注入。 |
+
+**瀏覽物件圖**
+
+| 頁面 | 涵蓋內容 |
+|------|----------------|
+| **[物件樹](Object-Tree-zh-TW)** | 左側所有具名 UObject 的階層；關鍵字篩選；將類別切換至 **Instances** 標籤。 |
+| **[類別](Classes-zh-TW)** | 類別清單瀏覽器——**Load** 遊戲的 UClass，按名稱/父類別/套件篩選，然後按類別跳轉至 **inst** / **Walk Class** / **Find Func**。 |
+| **[類別結構](Class-Struct-zh-TW)** | 一個類別的完整靜態佈局——每個 UPROPERTY 含位移、型別、大小及繼承鏈——無需實時實例。 |
+| **[實例](Instances-zh-TW)** | 按類別/物件名稱尋找類別，貼上位址進行反向查詢物件，**Locate in GWorld** 檢查其在實時世界中是否可到達。 |
+| **[實時遊走器](Live-Walker-zh-TW)** | 核心瀏覽器——**Start from GWorld**，深入欄位/指標、改變其行為的選項，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
+| **[相關](Related-zh-TW)** | 一個 *輔助工具*，從一個種子物件出發，顯示其直接擁有的關係（類別/外部、Controller↔Pawn、元件、GAS ASC/AttributeSet）+ 🎯 目標偵測——並說明其僅限輔助性的限制。 |
+
+**搜尋與分析**
+
+| 頁面 | 涵蓋內容 |
+|------|----------------|
+| **[數值搜尋](Value-Search-zh-TW)** | 單值和多值（群組）掃描、條件、**Locate in GWorld** ——加上什麼是 **Native-C** 資料、為什麼遊戲有它，以及為什麼一般掃描找不到它。 |
+| **[屬性](Properties-zh-TW)** | 透過 **名稱** 跨所有類別搜尋 UPROPERTY 欄位（可選深層結構體/容器下降）——用於當你知道欄位叫「Health」但不知道哪個類別擁有它時。 |
+| **[有趣的函式和屬性](Interesting-Funcs-and-Props-zh-TW)** | 為什麼存在得分候選清單——直接跳至傳送/傷害/金錢函式和 HP/黃金/統計屬性，而不是手動掃描數千個。 |
+| **[主控台](Console-zh-TW)** | 發現並單擊調用 **UFUNCTION(exec)** 指令（開發人員策劃的作弊介面）——以及為什麼大多數引擎 `UCheatManager` 作弊在發行版本中不起作用（其主體被編譯出去），而遊戲特定的作弊通常仍然有效。 |
+
+**Cheat Engine 整合**
+
+| 頁面 | 涵蓋內容 |
+|------|----------------|
+| **[AOBMaker 整合](AOBMaker-Integration-zh-TW)** | 可選的 AOBMaker CE 外掛——哪些功能直接推送到 Cheat Engine vs **遞補到剪貼板**，哪些是 **AOBMaker 專屬** (**HEX**/**+CE**/ASM/SYM、**Freeze**、輔助 Lua 注入、Teleport→CE）。 |
+
+> 本 Wiki 以 **Home** 作為索引。上述每個主題都是獨立頁面。
+
+---
+
+## 🔗 更多資訊
+
+- **[存放庫 README](https://github.com/bbfox0703/UE5CEDumper#readme)** ——完整功能清單、螢幕截圖、已測試遊戲矩陣。
+- **[發行版本](https://github.com/bbfox0703/UE5CEDumper/releases)** ——預編譯 Windows x64 二進位檔。
+- 存放庫內 **`docs/`** ——路線圖、提示、管道協議、匯出格式、技術說明。

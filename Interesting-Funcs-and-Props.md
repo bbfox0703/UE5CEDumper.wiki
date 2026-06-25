@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Interesting-Funcs-and-Props-zh-TW) · [日本語](Interesting-Funcs-and-Props-ja-JP)
+
 # Interesting Funcs and Props
 
 Instead of hand-scanning thousands of UFunctions and UPROPERTY fields, the **Interesting Funcs** and **Interesting Props** tabs surface high-value ones via keyword scoring and structural heuristics — so a Cheat Engine table-maker jumps straight to candidates like teleport / damage / money functions, or HP / gold / stat properties in unconventional locations.

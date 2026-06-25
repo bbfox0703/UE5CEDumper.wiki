@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Related-zh-TW) · [日本語](Related-ja-JP)
+
 # Related
 
 **The Related tab** shows the objects directly connected to a seed object via fixed forward-owned relationships: its Class, Outer, Controller↔Pawn link, and owned components / GAS AbilitySystemComponent / AttributeSet. This is a **helper feature**, not an exhaustive reference graph — it walks only the relationships the panel explicitly collects and does NOT find every reverse reference.

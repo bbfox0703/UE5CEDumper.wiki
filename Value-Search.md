@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Value-Search-zh-TW) · [日本語](Value-Search-ja-JP)
+
 # Value Search
 
 The Value Search tab scans reflected (UPROPERTY) fields across all UObject instances for values matching a predicate — essentially Cheat Engine's **Find First Scan** adapted to UE's object graph. Use it to pin down a gameplay value's storage location(s), then [Live-Walker](Live-Walker) to inspect the field's owning object and extract a pointer chain.

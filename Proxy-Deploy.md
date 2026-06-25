@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Proxy-Deploy-zh-TW) · [日本語](Proxy-Deploy-ja-JP)
+
 # Proxy Deploy
 
 The **Proxy Deploy** tab lets you scan for UE games installed via Steam, deploy a proxy DLL to each game folder, and manage proxy updates across multiple games. This is the recommended method to inject UE5CEDumper into games without using Cheat Engine — just place the proxy DLL, launch the game normally, and connect the UI.

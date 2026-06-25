@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Object-Tree-zh-TW) · [日本語](Object-Tree-ja-JP)
+
 # Object Tree
 
 The **Object Tree** panel (left side of the main window) displays every UObject and package in the running game's object graph. Use it to browse the class hierarchy, search by name, and copy class/object information.

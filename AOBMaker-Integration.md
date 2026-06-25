@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](AOBMaker-Integration-zh-TW) · [日本語](AOBMaker-Integration-ja-JP)
+
 # AOBMaker Integration
 
 [AOBMaker](https://opencheattables.com/viewtopic.php?t=1788) is an **optional** Cheat Engine DLL plugin. When it's loaded, UE5CEDumper can drive Cheat Engine directly — jump its memory viewer to an address, add typed address-list records, register symbols, and inject Auto Assembler / helper scripts into the open table — instead of leaving you to copy-paste.

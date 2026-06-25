@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Class-Struct-zh-TW) · [日本語](Class-Struct-ja-JP)
+
 # Class Struct
 
 Given a **UClass** name, view its full static structure—every **UPROPERTY** with offset, type, size, and inheritance chain—without needing a live instance. This is your property-grid view of a class definition, SDK-style.

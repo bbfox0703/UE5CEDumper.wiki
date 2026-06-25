@@ -1,3 +1,5 @@
+🌐 **English** · [繁體中文](Instances-zh-TW) · [日本語](Instances-ja-JP)
+
 # Instances (Instance Finder)
 
 The **Instances** tab lets you search the live UE5 object graph by class name or object name, reverse-look-up objects by memory address, and inspect their field values. Once you find an instance, browse its fields and export data to Cheat Engine.
