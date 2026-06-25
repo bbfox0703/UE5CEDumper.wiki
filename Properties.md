@@ -52,7 +52,6 @@ Each result row has a button bar (right side):
 ## Context Menu (Right-Click)
 
 - **Find functions using this field**: Same as the inline Find Funcs button.
-- **Pivot this property** *(experimental feature; only visible if enabled)*: Jump to the Class Pivot tab with this class and property pre-selected.
 
 ## Batch Find Funcs (optional post-search)
 
@@ -100,7 +99,6 @@ Deep search is slower than the fast shallow search, so it defaults to off.
 - **finder button** → [Instances](Instances) tab (class name pre-filled).
 - **Find Funcs** → PropertyXrefDialog (modal; stays in this tab).
 - **Batch Funcs** → Updates the inline **Funcs** column.
-- **Context menu: Pivot this property** → the **Class Pivot** tab (experimental, if enabled).
 
 ## Difference from Interesting Funcs and Props
 

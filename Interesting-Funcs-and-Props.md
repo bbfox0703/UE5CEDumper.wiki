@@ -121,7 +121,6 @@ The **Interesting Props** panel searches for high-value properties using a keywo
 ### Context Menu (Right-Click on Grid)
 
 - **Find functions using this field** – same as the per-row "Find Funcs" button.
-- **Pivot this property** (when experimental Class Pivot tab is available) – open the Class Pivot tab pre-loaded with this property.
 
 ### Batch Actions
 

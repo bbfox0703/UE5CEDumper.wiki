@@ -51,7 +51,6 @@ Columns: Class.Field | Type | Origin (Reflected vs Native-C) | Value | Offset | 
 - **inst** — open Instance Finder, pre-filled with this field's owning class.
 - **Addr** — copy the field's absolute memory address.
 - **🔗** — show related objects (components, GAS AttributeSets, etc.) for this instance in the Related tab.
-- **📊 Pivot** — hand off to Class Pivot (if experimental features are enabled); group by this class+field.
 - **🌍** — Locate in GWorld: find the shortest pointer path from GWorld down to this instance, open in Live-Walker.
 - **⚙** — Locate in GameEngine: same as GWorld but rooted at UGameEngine (reaches engine-owned objects GWorld can't).
 
@@ -96,9 +95,9 @@ Top grid: rows = matched objects. Columns: Class | Instance | Matched values (su
 
 **Select a row** to expand and see the **detail panel** below:
 - **Locked offset table** (when all slots have converged to a single offset each) — e.g. "🔒 Class — Str@0x20, Def@0x24, Dex@0x28, Int@0x2C".
-- Per-slot matched field entries: Lock status | Class.Field path | Value | buttons (**Live** / **Addr** / **📊 Pivot** / **🌍** / **⚙**).
+- Per-slot matched field entries: Lock status | Class.Field path | Value | buttons (**Live** / **Addr** / **🌍** / **⚙**).
 
-All handoffs (**Live**, **Locate**, **Pivot**, **Copy**) reuse single-value events; cross-object slots open the owning sub-object (component/AttributeSet), and Pivot targets that sub-object's class.
+All handoffs (**Live**, **Locate**, **Copy**) reuse single-value events; cross-object slots open the owning sub-object (component/AttributeSet).
 
 **Filter & Sort** (server-side): keyword filter (class/instance/field/value), sort by Scan order / Class / Instance / First value / First offset.
 
