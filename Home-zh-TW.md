@@ -2,7 +2,7 @@
 
 # UE5CEDumper Wiki
 
-**UE5CEDumper** 是一款 C++ DLL + Cheat Engine Lua 橋接的 **Unreal Engine 傾印工具**，支援 **UE4 (4.18+)** 和 **UE5 (5.0 – 5.8)**。它可以定位全域引擎指標（GObjects / GNames / GWorld），遍歷實時 `UObject` / `UStruct` 層級結構，並透過 Avalonia GUI 串流化顯示所有內容，用於瀏覽、實例搜尋和 Cheat Engine 匯出——位移是 **動態發現** 的（永遠不會硬編碼），因此新遊戲和引擎次版本通常無需任何更改就能運行。
+**UE5CEDumper** 是一款 C++ DLL + Cheat Engine Lua 橋接的 **Unreal Engine 執行時段資料傾印工具**，支援 **UE4 (4.18+)** 和 **UE5 (5.0 – 5.8)**。它可以定位全域引擎指標（GObjects / GNames / GWorld），遍歷實時 `UObject` / `UStruct` 層級結構，並透過 Avalonia GUI 串流化顯示所有內容，用於瀏覽、實例搜尋和 Cheat Engine 匯出——位移是 **動態發現** 的（不使用寫死的方式），因此一般來說、新遊戲和引擎次版本通常無需任何更改就能運行。
 
 > 📌 **本 Wiki 是針對 build 1720 撰寫的文件。** 後續版本新增或變更的功能，本文件不一定會同步更新。
 
@@ -14,8 +14,8 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[快速開始：安裝並執行](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看實時資料——透過 **Proxy DLL**（無需 Cheat Engine，建議使用）或 **Cheat Engine DLL 注入**。 |
-| **[Proxy 部署](Proxy-Deploy-zh-TW)** | 使用 **Scan Steam** 偵測遊戲並部署代理 DLL；更新/重新部署；先嘗試 `version.dll`，若無法載入或導致遊戲崩潰，則改用其他代理或 CE 注入。 |
+| **[快速開始：安裝並執行](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看實時資料——透過 **Proxy DLL**（無需 Cheat Engine、但建議配合使用）或 **經Cheat Engine 進行 DLL 注入**。 |
+| **[Proxy 部署](Proxy-Deploy-zh-TW)** | 使用 **Scan Steam** 偵測遊戲並部署代理 DLL；更新/重新部署；先嘗試 `version.dll`，若無法載入或導致遊戲崩潰，則改用其他代理或 CE DLL 注入。 |
 
 **瀏覽物件圖**
 
