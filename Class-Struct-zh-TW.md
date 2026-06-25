@@ -1,92 +1,87 @@
 🌐 [English](Class-Struct) · **繁體中文** · [日本語](Class-Struct-ja-JP)
 
-# 類別結構
+# Class Struct
 
-給定一個 **UClass** 名稱，檢視其完整的靜態結構——每個 **UPROPERTY** 的位移、型別、大小以及繼承鏈——無需要一個活躍的執行實例。這是類別定義的屬性網格檢視，採用 SDK 風格。
+給定一個 **UClass** 名稱，查看其完整的靜態結構——每個 **UPROPERTY** 的偏移、類型、大小和繼承鏈——不需要實時實例。這是類別定義的屬性網格視圖，SDK 風格。
 
 ## 何時使用
 
-開啟 **Class Struct** 頁籤，當你想要：
-- **瞭解類別配置**在 Cheat Engine 中繫結值之前。
-- **交叉參考欄位位移**到 SDK 傾印或標頭檔中的類別定義。
-- **探索繼承鏈**以查看哪個超類別定義了你要的屬性。
-- **從 Object Tree 或 Interesting Funcs 到達**當這些頁籤交接類別名稱時。
+開啟 **Class Struct** 分頁當您想要：
+- **了解類別配置**，在 Cheat Engine 中綁定值之前。
+- **交叉參考欄位偏移**至 SDK 傾印或標頭檔案中的類別定義。
+- **探索繼承鏈**，查看哪個超類別定義了您要尋找的屬性。
+- **從 Object Tree 或 Interesting Funcs 到達**，當這些分頁移交類別名稱時。
 
 ## 主要工作流程
 
-### 1. 選擇物件檢視其類別
+### 1. 選擇物件以查看其類別
+在 [Object-Tree](Object-Tree-zh-TW) 分頁中按一下任何物件。Class Struct 面板會自動載入其類別——不需要輸入類別名稱。（或者，如果您在 Object Tree 中按一下 **UClass** 物件本身，Class Struct 會直接走該類別。）
 
-在 [Object-Tree-zh-TW](Object-Tree-zh-TW) 頁籤中按一下任何物件。Class Struct 面板會自動載入其類別——不需要輸入類別名稱。（或者，如果你在 Object Tree 中按一下 **UClass** 物件本身，Class Struct 將直接走過該類別。）
+### 2. 讀取類別標題
+在頂部，您會看到：
+- **類別名稱**（大型、青色）
+- **完整路徑**（灰色、較小——例如 `/Script/Engine/Class`）
+- **Super Class**：直接父類別
+- **Properties Size**：所有實例欄位的總位元組大小
+- **🔎 Find Class Funcs** 按鈕（選用）：查找以此整個類別作為參數或傳回值的 UFunctions——對所有原生函數的反射掃描，與下方網格中的每個欄位 **Find Funcs** 不同
 
-### 2. 閱讀類別標頭
-
-在頂部，你會看到：
-- **Class name**（大型、青色）
-- **Full path**（灰色、較小——例如 `/Script/Engine/Class`）
-- **Super Class**：直接的父類別
-- **Properties Size**：所有執行實例欄位的總位元組大小
-- **🔎 Find Class Funcs** 按鈕（選擇性）：尋找以此整個類別作為參數或回傳值的 UFunctions——一個跨所有原生函式的反射掃描，不同於網格下方的每個欄位 **Find Funcs**
-
-### 3. 篩選欄位（選擇性）
-
-使用 **Filter:** 文字方塊（用戶端，無 DLL 往返）對欄位名稱或型別進行子字串搜尋。符合項目不區分大小寫。
+### 3. 篩選欄位（選用）
+使用 **Filter:** 文字方塊（用戶端側，無 DLL 往返）來子字串搜尋欄位名稱或類型。符合項不區分大小寫。
 
 ### 4. 瀏覽屬性網格
+DataGrid 顯示每個實例欄位及以下欄位：
 
-DataGrid 顯示每個執行實例欄位，具有以下欄位：
-
-| Column | Meaning |
+| 欄位 | 意義 |
 |--------|---------|
-| **Offset** | 執行實例內的十六進制位元組位移（例如 `0x100`） |
+| **Offset** | 實例內的十六進位位元組偏移（例如 `0x100`） |
 | **Name** | 屬性名稱（例如 `CharacterName`、`Health`） |
-| **Type** | 完整型別字串（例如 `FString`、`int32`、`TArray<FVector>`、`AActor*`） |
-| **Size** | 欄位的位元組大小（例如 `16` 表示 FVector） |
+| **Type** | 完整類型字串（例如 `FString`、`int32`、`TArray<FVector>`、`AActor*`） |
+| **Size** | 欄位的位元組大小（例如 FVector 為 `16`） |
 | **Address** | FProperty* 中繼資料的記憶體位址（用於除錯參考） |
-| Find Funcs | **Find Funcs** 按鈕：按一下以掃描參考此欄位的 UFunctions（開啟對話） |
+| Find Funcs | **Find Funcs** 按鈕：按一下掃描參考此欄位的 UFunctions（開啟對話方塊） |
 
-### 5. 檢查欄位的交叉參考（選擇性）
-
-在欄位列上按滑鼠右鍵或按一下其 **Find Funcs** 按鈕以開啟 **Property Xref** 對話。這會列出每個**使用此欄位的 UFUNCTION**，由 Kismet 位元組碼交叉參考提供動力，所以你會看到所有呼叫者。適用於追蹤遊戲的欄位讀寫邏輯。
+### 5. 檢查欄位的交叉參考（選用）
+右鍵按一下欄位列或按一下其 **Find Funcs** 按鈕以開啟 **Property Xref** 對話方塊。這會列出每個**使用此欄位的 UFUNCTION**，由 Kismet 位元組碼交叉參考提供，所以您看到所有呼叫者。用於追蹤遊戲的欄位讀取/寫入邏輯很有用。
 
 ## 空類別提示
 
-如果一個類別有**零個執行實例欄位**，會出現一個深灰色的橫幅，橙色文字：
+如果一個類別有**零實例欄位**，會出現一個深灰色的橫幅，帶有橙色文字：
 > This class has no instance fields  
 > Likely a BlueprintFunctionLibrary or utility class — its content is static methods, not data. Use the Interesting Funcs tab to invoke its functions; LiveWalker has nothing to walk because there is no instance.
 
-這對 **BlueprintFunctionLibrary** 的子類別是正常的（例如 `GameplayLib`）。使用 [Interesting Funcs-zh-TW](Interesting-Funcs-and-Props-zh-TW) 或 [Interesting Props-zh-TW](Interesting-Funcs-and-Props-zh-TW) 頁籤來調用其函式；在 [Live-Walker-zh-TW](Live-Walker-zh-TW) 中沒有執行實例要走過。
+這對 **BlueprintFunctionLibrary**（例如 `GameplayLib`）的子類別是正常的。使用 [Interesting Funcs](Interesting-Funcs-and-Props-zh-TW) 或 [Interesting Props](Interesting-Funcs-and-Props-zh-TW) 分頁來呼叫其函數；[Live-Walker](Live-Walker-zh-TW) 中沒有實例可以走動。
 
 ## 載入狀態
 
-- **Loading…**（青色）— DLL 正在檢索類別中繼資料。
-- **Select an object to view its class structure**（灰色）— 尚未載入類別。
+- **Loading…**（青色）——DLL 正在擷取類別中繼資料。
+- **Select an object to view its class structure**（灰色）——尚未載入任何類別。
 
-## 靜態 vs. 活躍
+## 靜態與實時
 
-| Aspect | Class Struct | Live-Walker | Instances |
+| 層面 | Class Struct | Live-Walker | Instances |
 |--------|---------|---------|---------|
-| **What you see** | 類別*定義*（範本、靜態位移/型別） | 活躍執行實例（此時刻的真實欄位值） | 一個類別的所有活躍物件 |
-| **Instance needed?** | 否——所有中繼資料來自反射 | 是——即時讀取記憶體 | 是——列舉已產生的物件 |
-| **Answers** | "這個類別*是*什麼？" | "這個類別此時刻*包含*什麼？" | "存在多少個執行實例？" |
+| **您看到的內容** | 類別*定義*（範本、靜態偏移/類型） | 實時實例（此刻的實際欄位值） | 一個類別的所有實時物件 |
+| **需要實例嗎？** | 否——所有中繼資料來自反射 | 是——實時讀取記憶體 | 是——列舉生成的物件 |
+| **回答** | "這個類別*是*什麼？" | "這個類別此刻*包含*什麼？" | "有多少個實例存在？" |
 
-## 匯出與交接
+## 匯出與移交
 
-從 Class Struct 屬性網格，**Find Funcs** 工作流程開啟交叉參考對話。這裡沒有直接的複製到 CE 按鈕。典型的匯出路徑是：
-1. 在 [Live-Walker-zh-TW](Live-Walker-zh-TW) 中開啟欄位或物件（按一下 [Value-Search-zh-TW](Value-Search-zh-TW) 或 [Instances-zh-TW](Instances-zh-TW) 中的符合項目，或貼上位址）。
+從 Class Struct 屬性網格，**Find Funcs** 工作流程會開啟交叉參考對話方塊。這裡沒有直接的 Copy-to-CE 按鈕。典型的匯出路徑是：
+1. 在 [Live-Walker](Live-Walker-zh-TW) 中開啟欄位或物件（按一下 [Value-Search](Value-Search-zh-TW) 或 [Instances](Instances-zh-TW) 中的命中，或貼上位址）。
 2. 從 Live Walker 的匯出功能表複製 **CE XML** / **CE Field** / **CSX** / **SDK Header** / **CE AA Script**。
 
-要匯出類別的*定義*（不是活躍執行實例），使用 [Instances-zh-TW](Instances-zh-TW) 頁籤 → 找到一個 → 在 Live Walker 中開啟 → 匯出。或使用 [Related-zh-TW](Related-zh-TW) 頁籤來定位一個執行實例。
+要匯出類別的*定義*（不是實時實例），使用 [Instances](Instances-zh-TW) 分頁→找到一個→在 Live Walker 中開啟→匯出。或使用 [Related](Related-zh-TW) 分頁來定位實例。
 
-## 相關頁籤
+## 相關分頁
 
-- [Object-Tree-zh-TW](Object-Tree-zh-TW) — 瀏覽完整物件階層；按一下任何物件以在此處載入其類別
-- [Live-Walker-zh-TW](Live-Walker-zh-TW) — 即時檢查活躍執行實例的欄位值
-- [Instances-zh-TW](Instances-zh-TW) — 尋找一個類別的所有已產生物件
-- [Properties-zh-TW](Properties-zh-TW) — 跨所有類別搜尋屬性名稱
-- [Interesting Funcs-zh-TW](Interesting-Funcs-and-Props-zh-TW) — 透過評分啟發式探索作弊相關的函式
-- [Interesting Props-zh-TW](Interesting-Funcs-and-Props-zh-TW) — 透過評分啟發式探索作弊相關的屬性
-- [Value-Search-zh-TW](Value-Search-zh-TW) — 按值尋找物件（例如 Health = 100）
+- [Object-Tree](Object-Tree-zh-TW) — 瀏覽完整物件階層；按一下任何物件以在此處載入其類別
+- [Live-Walker](Live-Walker-zh-TW) — 實時檢查實時實例的欄位值
+- [Instances](Instances-zh-TW) — 查找一個類別的所有生成物件
+- [Properties](Properties-zh-TW) — 搜尋所有類別中的屬性名稱
+- [Interesting Funcs](Interesting-Funcs-and-Props-zh-TW) — 通過評分啟發式發現作弊相關函數
+- [Interesting Props](Interesting-Funcs-and-Props-zh-TW) — 通過評分啟發式發現作弊相關屬性
+- [Value-Search](Value-Search-zh-TW) — 按值查找物件（例如 Health = 100）
 
 ---
 
-**See also:** [Quick-Start-zh-TW](Quick-Start-zh-TW) · [Home-zh-TW](Home-zh-TW) · [Proxy-Deploy-zh-TW](Proxy-Deploy-zh-TW) · [Related-zh-TW](Related-zh-TW)
+**另見：** [Quick-Start](Quick-Start-zh-TW) · [Home](Home-zh-TW) · [Proxy-Deploy](Proxy-Deploy-zh-TW) · [Related](Related-zh-TW)

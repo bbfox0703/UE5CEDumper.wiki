@@ -2,90 +2,91 @@
 
 # Class Struct
 
-**UClass** 名を指定して、ライブインスタンスなしにそのクラスの完全な静的構造を表示します。すべての **UPROPERTY** がオフセット、型、サイズ、継承チェーンとともに表示されます。これはクラス定義の SDK スタイルのプロパティグリッドビューです。
+与えられた **UClass** の名前から、その完全な静的構造を確認できます。すべての **UPROPERTY** のオフセット、型、サイズ、継承チェーンを、ライブインスタンスがなくても表示します。これはクラス定義のSDKスタイルのプロパティ・グリッド表示です。
 
 ## 使用するタイミング
 
-**Class Struct** タブを開いて以下の操作を行います：
-- **クラスレイアウトを理解する** - Cheat Engine で値をバインドする前にクラスの構造を確認する
-- **フィールドオフセットを相互参照する** - SDK ダンプまたはヘッダーファイルのクラス定義と照合する
-- **継承チェーンを探索する** - 探しているプロパティを定義するスーパークラスを確認する
-- **Object Tree または Interesting Funcs** からハンドオフされたクラス名を確認する
+次のような場合に **Class Struct** タブを開きます。
+- **Cheat Engine で値をバインドする前に、クラスのレイアウトを理解したい。**
+- **フィールドのオフセットをクロスリファレンスして、SDK ダンプやヘッダーファイルのクラス定義と照合したい。**
+- **継承チェーンを確認して、必要なプロパティがどのスーパークラスで定義されているかを調べたい。**
+- **Object Tree や Interesting Funcs タブからクラス名がハンドオフされた場合。**
 
 ## メインワークフロー
 
-### 1. オブジェクトを選択してクラスを表示する
+### 1. オブジェクトを選択してそのクラスを表示
 
-[Object-Tree](Object-Tree-ja-JP) タブから任意のオブジェクトをクリックします。Class Struct パネルがそのクラスを自動的に読み込みます。クラス名を手動で入力する必要はありません。（あるいは、Object Tree で **UClass** オブジェクト自体をクリックした場合、Class Struct がそのクラスを直接処理します。）
+[Object-Tree](Object-Tree-ja-JP) タブ内で任意のオブジェクトをクリックします。Class Struct パネルがそのクラスを自動的に読み込みます。クラス名を入力する必要はありません。（または、Object Tree 内で **UClass** オブジェクト自体をクリックすると、Class Struct がそのクラスを直接表示します。）
 
 ### 2. クラスヘッダーを読む
 
-上部に以下が表示されます：
-- **Class name**（大型、ティール色）
-- **Full path**（灰色、小型 - 例：`/Script/Engine/Class`）
-- **Super Class** - 直接の親クラス
-- **Properties Size** - すべてのインスタンスフィールドの合計バイトサイズ
-- **🔎 Find Class Funcs** ボタン（オプション）- このクラス全体をパラメータとして取るまたは戻り値として返す UFunctions を検索します。すべてのネイティブ関数全体のリフレクションスキャンで、グリッド下の フィールドごとの **Find Funcs** とは異なります
+上部には以下の情報が表示されます。
+- **Class name**（大きく、ティール色）
+- **Full path**（グレー、小さめ。例：`/Script/Engine/Class`）
+- **Super Class**：直接の親クラス
+- **Properties Size**：すべてのインスタンスフィールドの合計バイトサイズ
+- **🔎 Find Class Funcs** ボタン（オプション）：このクラス全体をパラメータとして取るか戻り値として返すすべてのネイティブ関数を検索します。下のグリッドにある **Find Funcs** とは異なり、すべてのネイティブ関数を対象とした反射スキャンです。
 
-### 3. フィールドをフィルタリングする（オプション）
+### 3. フィールドをフィルタリング（オプション）
 
-**Filter:** テキストボックス（クライアント側、DLL ラウンドトリップなし）を使用して、フィールド名または型をサブストリング検索します。マッチングは大文字と小文字を区別しません。
+**Filter:** テキストボックス（クライアント側、DLL ラウンドトリップなし）を使用してフィールド名または型をサブストリング検索できます。マッチは大文字と小文字を区別しません。
 
-### 4. プロパティグリッドを参照する
+### 4. プロパティ・グリッドを参照
 
-DataGrid にはこれらの列とともにすべてのインスタンスフィールドが表示されます：
+DataGrid には次の列を含むすべてのインスタンスフィールドが表示されます。
 
-| Column | Meaning |
+| Column | 意味 |
 |--------|---------|
-| **Offset** | インスタンス内のヘックスバイトオフセット（例：`0x100`） |
+| **Offset** | インスタンス内のバイトオフセット（例：`0x100`） |
 | **Name** | プロパティ名（例：`CharacterName`、`Health`） |
 | **Type** | 完全な型文字列（例：`FString`、`int32`、`TArray<FVector>`、`AActor*`） |
-| **Size** | フィールドのバイトサイズ（例：FVector の場合は `16`） |
+| **Size** | フィールドのバイトサイズ（例：FVector の場合 `16`） |
 | **Address** | FProperty* メタデータのメモリアドレス（デバッグ参照用） |
-| Find Funcs | **Find Funcs** ボタン - このフィールドを参照する UFunctions をスキャンするをクリックします（ダイアログが開きます） |
+| Find Funcs | **Find Funcs** ボタン：クリックしてこのフィールドを参照するすべての UFUNCTION をスキャンします（ダイアログを開きます）。 |
 
-### 5. フィールドの相互参照を検査する（オプション）
+### 5. フィールドの xref を検査（オプション）
 
-フィールド行を右クリックするか **Find Funcs** ボタンをクリックして **Property Xref** ダイアログを開きます。これにより、**このフィールドを使用するすべての UFUNCTION** が表示されます。Kismet バイトコード相互参照により、すべてのコーラーが表示されます。ゲームのフィールド読み取り/書き込みロジックをトレースするのに役立ちます。
+フィールド行を右クリックするか、その **Find Funcs** ボタンをクリックして **Property Xref** ダイアログを開きます。このダイアログには、**このフィールドを使用するすべての UFUNCTION** が表示されます。Kismet バイトコードクロスリファレンスの力により、すべてのコーラーが表示されます。ゲームのフィールド読み書きロジックをトレースするのに便利です。
 
-## 空のクラスのヒント
+## 空のクラスヒント
 
-クラスに **ゼロインスタンスフィールド** がある場合、濃い灰色のバナーがオレンジ色のテキストで表示されます：
-> This class has no instance fields  
-> Likely a BlueprintFunctionLibrary or utility class — its content is static methods, not data. Use the Interesting Funcs tab to invoke its functions; LiveWalker has nothing to walk because there is no instance.
+クラスに **ゼロのインスタンスフィールド**がある場合、濃いグレーの背景にオレンジテキストのバナーが表示されます。  
+> このクラスはインスタンスフィールドを持ちません  
+> 多くの場合、BlueprintFunctionLibrary またはユーティリティクラスです。内容は静的メソッドであり、データではありません。Interesting Funcs タブを使用してその関数を呼び出してください。Live Walker はインスタンスがないため歩行するもの（walk）がありません。
 
-これは **BlueprintFunctionLibrary** のサブクラス（例：`GameplayLib`）では正常です。[Interesting Funcs](Interesting-Funcs-and-Props-ja-JP) または [Interesting Props](Interesting-Funcs-and-Props-ja-JP) タブを使用してその関数を呼び出します。[Live-Walker](Live-Walker-ja-JP) で歩くインスタンスはありません。
+これは **BlueprintFunctionLibrary** のサブクラス（例：`GameplayLib`）では通常のことです。[Interesting Funcs](Interesting-Funcs-and-Props-ja-JP) または [Interesting Props](Interesting-Funcs-and-Props-ja-JP) タブを使用してその関数を呼び出してください。[Live-Walker](Live-Walker-ja-JP) で歩行するインスタンスはありません。
 
-## ロード状態
+## ローディング状態
 
-- **Loading…**（ティール色）- DLL がクラスメタデータを取得しています。
-- **Select an object to view its class structure**（灰色）- まだクラスが読み込まれていません。
+- **Loading…**（ティール色）— DLL がクラスメタデータを取得しています。
+- **Select an object to view its class structure**（グレー）— まだクラスが読み込まれていません。
 
-## 静的対ライブ
+## スタティック vs. ライブ
 
-| Aspect | Class Struct | Live-Walker | Instances |
+| 特性 | Class Struct | Live-Walker | Instances |
 |--------|---------|---------|---------|
-| **What you see** | クラス *定義*（テンプレート、静的オフセット/型） | ライブインスタンス（この時点での実際のフィールド値） | クラスのすべてのライブオブジェクト |
-| **Instance needed?** | いいえ - リフレクションからのすべてのメタデータ | はい - リアルタイムでメモリを読み取ります | はい - スポーンされたオブジェクトを列挙します |
-| **Answers** | 「このクラスは何ですか？」 | 「このクラスは現在何を含んでいますか？」 | 「いくつのインスタンスが存在しますか？」 |
+| **表示内容** | クラス定義（テンプレート、スタティックなオフセット/型） | ライブインスタンス（現在のフィールド値の実際の状態） | クラスのすべてのライブオブジェクト |
+| **インスタンスが必要？** | いいえ。すべてのメタデータはリフレクションから取得 | はい。リアルタイムでメモリを読み取ります | はい。生成されたオブジェクトを列挙します |
+| **答える質問** | 「このクラスとは何か？」 | 「このクラスが現在含むものは何か？」 | 「何個のインスタンスが存在するのか？」 |
 
-## エクスポートと引き渡し
+## エクスポートとハンドオフ
 
-Class Struct プロパティグリッドから、**Find Funcs** ワークフローは相互参照ダイアログを開きます。ここに直接 Copy-to-CE ボタンはありません。典型的なエクスポートパスは以下の通りです：
-1. [Live-Walker](Live-Walker-ja-JP) でフィールドまたはオブジェクトを開きます（[Value-Search](Value-Search-ja-JP) または [Instances](Instances-ja-JP) でヒットをクリックするか、アドレスを貼り付けます）。
+Class Struct プロパティ・グリッドから、**Find Funcs** ワークフローはクロスリファレンスダイアログを開きます。ここに Copy-to-CE ボタンは直接ありません。通常のエクスポート方法は以下の通りです。
+
+1. [Live-Walker](Live-Walker-ja-JP) でフィールドまたはオブジェクトを開きます（[Value-Search](Value-Search-ja-JP) または [Instances](Instances-ja-JP) のヒットをクリック、またはアドレスを貼り付けます）。
 2. Live Walker のエクスポートメニューから **CE XML** / **CE Field** / **CSX** / **SDK Header** / **CE AA Script** をコピーします。
 
-クラスの *定義*（ライブインスタンスではなく）をエクスポートするには、[Instances](Instances-ja-JP) タブを使用 → 見つけたものを Live Walker で開く → エクスポートします。または [Related](Related-ja-JP) タブを使用してインスタンスを検索します。
+クラスの定義（ライブインスタンスではなく）をエクスポートするには、[Instances](Instances-ja-JP) タブを使用します。1 つ見つけて → Live Walker で開きます → エクスポートします。または [Related](Related-ja-JP) タブを使用してインスタンスを見つけます。
 
 ## 関連タブ
 
-- [Object-Tree](Object-Tree-ja-JP) - オブジェクト階層全体を参照；任意のオブジェクトをクリックしてそのクラスをここに読み込む
-- [Live-Walker](Live-Walker-ja-JP) - ライブインスタンスのフィールド値をリアルタイムで検査する
-- [Instances](Instances-ja-JP) - クラスのすべてのスポーンされたオブジェクトを検索する
-- [Properties](Properties-ja-JP) - すべてのクラスのプロパティ名を検索する
-- [Interesting Funcs](Interesting-Funcs-and-Props-ja-JP) - ヒューリスティックスコアリングによってチート関連の関数を発見する
-- [Interesting Props](Interesting-Funcs-and-Props-ja-JP) - ヒューリスティックスコアリングによってチート関連のプロパティを発見する
-- [Value-Search](Value-Search-ja-JP) - 値でオブジェクトを検索する（例：Health = 100）
+- [Object-Tree](Object-Tree-ja-JP) — 完全なオブジェクト階層を参照します。任意のオブジェクトをクリックしてそのクラスをここに読み込みます
+- [Live-Walker](Live-Walker-ja-JP) — ライブインスタンスのフィールド値をリアルタイムで検査します
+- [Instances](Instances-ja-JP) — クラスのすべての生成されたオブジェクトを検索します
+- [Properties](Properties-ja-JP) — すべてのクラス全体でプロパティ名を検索します
+- [Interesting Funcs](Interesting-Funcs-and-Props-ja-JP) — スコアリングヒューリスティックでチート関連関数を発見します
+- [Interesting Props](Interesting-Funcs-and-Props-ja-JP) — スコアリングヒューリスティックでチート関連プロパティを発見します
+- [Value-Search](Value-Search-ja-JP) — 値でオブジェクトを検索します（例：Health = 100）
 
 ---
 

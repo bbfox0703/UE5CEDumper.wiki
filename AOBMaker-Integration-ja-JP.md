@@ -1,88 +1,88 @@
 🌐 [English](AOBMaker-Integration) · [繁體中文](AOBMaker-Integration-zh-TW) · **日本語**
 
-# AOBMaker統合
+# AOBMaker Integration
 
-[AOBMaker](https://opencheattables.com/viewtopic.php?t=1788)はCheat Engineの**オプション**DLLプラグインです。ロードされると、UE5CEDumperはCheat Engineを直接制御できます。メモリビューアをアドレスにジャンプさせたり、型付きアドレスリストレコードを追加したり、シンボルを登録したり、Auto Assembler/ヘルパースクリプトをオープンテーブルに注入したりできます。コピペに頼る必要がなくなります。
+[AOBMaker](https://opencheattables.com/viewtopic.php?t=1788) は、**任意の** Cheat Engine DLL プラグインです。読み込まれると、UE5CEDumper は Cheat Engine を直接操作できます。メモリビューアをアドレスに移動させたり、型付きアドレスリストレコードを追加したり、シンボルを登録したり、Auto Assembler / ヘルパースクリプトを開いているテーブルに注入したりできます。コピー&ペーストを手動で行う必要はありません。
 
-これは**純粋な機能拡張**です。UE5CEDumperのすべてのコア機能はこのプラグインなしで動作します。一部の機能は、AOBMakerがない場合に*クリップボードにフォールバック*するだけですが、少数の機能は*AOBMaker専用*で、自動的に無効になります。
+**完全に拡張機能です**。UE5CEDumper のすべてのコア機能は、これなしで動作します。AOBMaker がないと、一部の機能は*クリップボードにフォールバック*し、少数の機能は*AOBMaker のみ*で自動的に無効になります。
 
-> これはメインのゲームリンクとは**独立した**接続です。UE5CEDumperはゲームの注入DLLと`\\.\pipe\UE5DumpBfx`経由で通信し、AOBMakerプラグインと`\\.\pipe\AOBMakerCEBridge`経由で通信します。ツールバーの「接続」はゲームDLLを指します。AOBMakerチップ（下記）は独立しています。
+> これは、メインゲームリンクからの**別個の**接続です。UE5CEDumper はゲームに注入された DLL と `\\.\pipe\UE5DumpBfx` を介して通信し、AOBMaker プラグインと `\\.\pipe\AOBMakerCEBridge` を介して通信します。ツールバーの **Connect** はゲーム DLL を指します。AOBMaker チップ（下記）は独立しています。
 
-## AOBMakerの接続
+## AOBMaker の接続
 
-1. AOBMakerをダウンロード（登録が必要）: https://opencheattables.com/viewtopic.php?t=1788
-2. （オプション）DLLをCheat Engineの`autorun/`フォルダにコピーしてCheat Engineを再起動します。
-3. CEプラグイン設定でDLLをCEプラグインとして追加します。
-4. Cheat Engineをアタッチした状態でゲームを実行します。UE5CEDumperはブリッジを自動プローブします。
+1. AOBMaker をダウンロードします（登録が必要）: https://opencheattables.com/viewtopic.php?t=1788
+2. （任意）DLL を Cheat Engine の `autorun/` フォルダにコピーして、Cheat Engine を再起動します。
+3. CE プラグイン設定で、DLL を CE プラグインとして追加します。
+4. Cheat Engine をアタッチしてゲームを実行します。UE5CEDumper は橋の自動プローブを行います。
 
-トップツールバーのステータスチップは**AOBMaker · Connected**（プラグインに到達可能）または**AOBMaker · Offline**を表示し、**⟳**ボタンで再プローブできます。ナビゲーション/レコードボタンは使用するたびに再プローブするため、チップはひとめで確認するための指標に過ぎません。手動でリフレッシュする必要はありません。
-
----
-
-## フォールバック付きの機能
-
-これらはAOBMakerが接続されているかどうかに関わらず動作します。**接続時 → Cheat Engineに直接注入。オフライン時 → クリップボードにコピーして貼り付け**できます。これらはすべてCheat Engine **Auto Assembler (AA)** スクリプトを生成します。
-
-| ページ | 機能 | AOBMaker使用時 | なし（フォールバック） |
-|------|---------|---------------|--------------------|
-| [Live Walker](Live-Walker-ja-JP) | **Copy CE AA Script**（オブジェクト情報ヘッダーの**AA**ボタン） | 現在のオブジェクトアドレスを登録するAAスクリプトはCEのテーブルに注入されます | クリップボードにコピーされます |
-| [Console](Console-ja-JP) | execコマンドの**Copy AA Script (Baked)**（**AA(B)**）とDebug Cameraの**Copy CE Script** | 完全自己完結型のAAスクリプトはCEに注入されます | クリップボードにコピーされます |
-| [Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP) | 関数の**Copy AA Script (Baked)**（**AA(B)**）（Baked Invoke） | invoke AAスクリプトはCEに注入されます | クリップボードにコピーされます。*「AOBMakerプラグインが見つかりません — AAスクリプトエクスポートはクリップボードにフォールバックします」*というバナーが表示されます |
+トップツールバーのステータスチップには **AOBMaker · Connected**（プラグインに到達可能）または **AOBMaker · Offline** が表示され、**⟳** ボタンで再プローブできます。ナビゲーション / レコードボタンも使用するたびに再プローブするため、このチップは一目で確認できるインジケータにすぎません。手動でリフレッシュする必要はありません。
 
 ---
 
-## AOBMaker専用機能（フォールバックなし）
+## フォールバックがある機能
 
-これらは**AOBMakerを必須**とします。「Cheat Engine UIを駆動する」に対するクリップボード相当物はありません。プラグインがなければボタンは無効になるか、アクション実行時に*「AOBMakerが接続されていません — プラグインをロードしたCEを開いてください」*と報告されます。AOBMaker以外の代替案がある場合は、注記されます。
+これらは、AOBMaker が接続されているかどうかに関係なく機能します。**接続中 → Cheat Engine に直接プッシュされます。オフライン → クリップボードにコピーされます**（貼り付けは手動です）。これらすべては、Cheat Engine **Auto Assembler (AA)** スクリプトを生成します。
+
+| ページ | 機能 | AOBMaker を使用 | 使用なし（フォールバック） |
+|------|------|-------------|-----------|
+| [Live Walker](Live-Walker-ja-JP) | **Copy CE AA Script**（オブジェクト情報ヘッダーの **AA** ボタン） | AA スクリプトが現在のオブジェクトのアドレスを登録して CE テーブルに注入されます | クリップボードにコピーされます |
+| [Console](Console-ja-JP) | exec コマンド上の **Copy AA Script (Baked)** (**AA(B)**)、および Debug Camera **Copy CE Script** | 自己完結した AA スクリプトが CE に注入されます | クリップボードにコピーされます |
+| [Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP) | 関数（Baked Invoke）の **Copy AA Script (Baked)** (**AA(B)**) | invoke AA スクリプトが CE に注入されます | クリップボードにコピーされます。バナーには*「AOBMaker プラグインが見つかりません。AA スクリプトエクスポートはクリップボードにフォールバックします」*と表示されます |
+
+---
+
+## AOBMaker のみの機能（フォールバックなし）
+
+これらは AOBMaker を**必須とします**。「Cheat Engine UI を操作する」に対するクリップボード相当物はありません。プラグインなしではボタンが無効（またはそのアクション が*「AOBMaker 接続なし。プラグイン読み込み状態で CE を開いてください」*と報告）になります。AOBMaker 以外の代替案がある場合は、そこに記載されています。
 
 ### [Live Walker](Live-Walker-ja-JP)
 
-| 機能 | AOBMakerが必要な理由… | なし |
-|---------|--------------------|-----------|
-| **HEX**（フィールド、ポインタターゲット、現在のオブジェクト、または**Outer**） | Cheat Engineの**Memory Viewer** hexペインをそのアドレスにジャンプさせます | ボタンは何もしない/無効化 |
-| **+CE**（フィールド、マルチセレクトバッチ、またはポインタターゲット） | アドレスを1クリックでCEの**address list**に型付きメモリレコードとして追加します | ステータスが「AOBMaker not connected」と表示されます。何も追加されません。（代わりに**Copy CE XML**/**Copy CE Field**を使用して同じデータをクリップボードに取得できます） |
+| 機能 | AOBMaker が必要な理由 | 使用なし |
+|------|----------|-------|
+| **HEX**（フィールド、ポインタターゲット、現在のオブジェクト、**Outer** 上） | Cheat Engine の **Memory Viewer** hex ペインをそのアドレスにジャンプさせます | ボタンは何もしません / 無効 |
+| **+CE**（フィールド、マルチセレクトバッチ、またはポインタターゲット上） | アドレスを CE の **address list** に、型付きメモリレコードとしてワンクリックで追加します | ステータスに「AOBMaker 接続なし」と表示され、何も追加されません（**Copy CE XML** / **Copy CE Field** を使用して同じデータをクリップボードに取得できます） |
 
 ### System タブ
 
-**System**タブ（グローバルポインタ）はエンジングローバルをCEダイレクトナビゲーション露出します。
+**System** タブ（グローバルポインタ）は、エンジングローバルを直接 CE ナビゲーション付きで公開します。
 
-| 機能 | AOBMakerが必要な理由… |
-|---------|--------------------|
-| **HEX**（GObjects / GNames / GWorld） | Memory Viewerをそのグローバルのアドレスにジャンプさせます |
-| **ASM**（GObjects / GNames / GWorld） | **disassembler**をAOBスキャンヒット命令にジャンプさせます。そのグローバルを参照します |
-| **SYM**（GWorld） | GWorldをAOBスキャン経由の永続CEシンボルとして登録するAAスクリプトを生成します（再起動時も有効） |
+| 機能 | AOBMaker が必要な理由 |
+|------|----------|
+| **HEX**（GObjects / GNames / GWorld） | Memory Viewer をそのグローバルアドレスにジャンプさせます |
+| **ASM**（GObjects / GNames / GWorld） | **disassembler** を、グローバルを参照した AOB スキャンヒット命令にジャンプさせます |
+| **SYM**（GWorld） | AOB スキャンを介して GWorld を永続的な CE シンボルとして登録する AA スクリプトを生成します（再起動後も保持） |
 
 ### [Properties](Properties-ja-JP)
 
-| 機能 | AOBMakerが必要な理由… | なし |
-|---------|--------------------|-----------|
-| **Freeze** | プロパティをそのクラスの**すべてのライブインスタンス**全体でロックし、オープンCEテーブルに注入するAAスクリプトを構築します | ボタンは**無効化**されます。ツールチップはプラグインのインストール方法を説明しています |
+| 機能 | AOBMaker が必要な理由 | 使用なし |
+|------|----------|-------|
+| **Freeze** | そのクラスの**すべてのライブインスタンス**全体でプロパティをロックする AA スクリプトを構築して、開いている CE テーブルに注入します | ボタンは**無効**です。ツールチップではプラグインのインストール方法を説明しています |
 
 ### Tools メニュー
 
-| 機能 | AOBMakerが必要な理由… | なし |
-|---------|--------------------|-----------|
-| **Inject Helper into Current CE Table** | `ue5_invoke_helper.lua`をオープン`.CT`に埋め込み、Baked Invokeスクリプトが実行可能にします | **Export … Helper Lua File**を使用してヘルパーをディスクに保存し、手動でCEに追加します |
-| **Inject Freeze Helper into Current CE Table** | `ue5_freeze_helper.lua`をオープン`.CT`に埋め込み、Freezeレコードを機能させます | 対応する**Export … Freeze Helper**を使用して保存し、手動で追加します |
+| 機能 | AOBMaker が必要な理由 | 使用なし |
+|------|----------|-------|
+| **Inject Helper into Current CE Table** | `ue5_invoke_helper.lua` を現在開いている `.CT` に埋め込んで、Baked Invoke スクリプトを実行します | **Export … Helper Lua File** を使用してヘルパーをディスクに保存して、CE に手動で追加します |
+| **Inject Freeze Helper into Current CE Table** | `ue5_freeze_helper.lua` を開いている `.CT` に埋め込んで、Freeze レコードを機能させます | 対応する **Export … Freeze Helper** を使用して保存し、手動で追加します |
 
 ### Teleport タブ
 
-| 機能 | AOBMakerが必要な理由… | なし |
-|---------|--------------------|-----------|
-| **Add action records to CE** | すべてのテレポートアクションスクリプト（Save/Recall pose、BugItGo、To cursor、TP facing、TP to coords、Cursor ON/OFF、Clear markers、…）をCEのaddress listに直接プッシュします | **Save .CT**を使用して同じアクションを`.CT`ファイルに書き込み、CEで開きます |
+| 機能 | AOBMaker が必要な理由 | 使用なし |
+|------|----------|-------|
+| **Add action records to CE** | すべてのテレポートアクションスクリプト（Save/Recall pose、BugItGo、To cursor、TP facing、TP to coords、Cursor ON/OFF、Clear markers など）を CE のアドレスリストに直接プッシュします | **Save .CT** を使用して同じアクションを `.CT` ファイルに書き込んで、CE で開きます |
 
 ---
 
-## 仕組み（簡潔に）
+## 仕組み（概要）
 
-ブリッジはnewline不要のJSONメッセージ（長さプレフィックス付き）をプラグインに送信します: `NavigateHexView`（HEX）、`NavigateDisassembler`（ASM）、`CreateAAScript`（AA / SYM / Freeze / Teleport）、および`CreateSymbolScript`。テーブルファイルはヘルパーLuaメニュー項目を注入します。リクエストごとに再接続し、使用時に可用性を再チェックするため、Cheat Engineをクローズまたは再度開くことはグレースフルに処理されます。ツールバーチップはボタンが押される次回、または**⟳**をクリックすると更新されるだけです。
+橋は改行なしの JSON メッセージ（長さがプリフィックス付き）をプラグインに送信します: `NavigateHexView`（HEX）、`NavigateDisassembler`（ASM）、`CreateAAScript`（AA / SYM / Freeze / Teleport）、および `CreateSymbolScript`。ヘルパー Lua メニュー項目用のテーブルファイル注入も行います。要求ごとに再接続され、使用時に可用性を再確認するため、Cheat Engine を閉じたり再度開いたりすることは適切に処理されます。ツールバーチップはボタンが押されるか **⟳** をクリックした次の時点で更新されます。
 
 ---
 
 ## 関連
 
-- [Live Walker](Live-Walker-ja-JP) — **AA** / **HEX** / **+CE**ボタン
-- [Properties](Properties-ja-JP) — **Freeze**ボタン
+- [Live Walker](Live-Walker-ja-JP) — **AA** / **HEX** / **+CE** ボタン
+- [Properties](Properties-ja-JP) — **Freeze** ボタン
 - [Console](Console-ja-JP) — Baked Invoke **AA(B)** + Debug Camera
 - [Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP) — Baked Invoke **AA(B)**
 - [Quick Start](Quick-Start-ja-JP)
