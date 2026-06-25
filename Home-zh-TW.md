@@ -25,16 +25,16 @@
 | **[Classes](Classes-zh-TW)** | 類別清單瀏覽器——**Load** 遊戲的 UClass，按名稱/父類別/套件篩選，然後按類別跳轉至 **inst** / **Walk Class** / **Find Func**。 |
 | **[Class Struct](Class-Struct-zh-TW)** | 一個類別的完整靜態佈局——每個 UPROPERTY 含位移、型別、大小及繼承鏈——無需實時實例。 |
 | **[Instances](Instances-zh-TW)** | 按類別/物件名稱尋找類別，貼上位址進行反向查詢物件，**Locate in GWorld** 檢查其在實時世界中是否可到達。 |
-| **[Live Walker](Live-Walker-zh-TW)** | 核心瀏覽器——**Start from GWorld**，深入欄位/指標、改變其行為的選項，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
-| **[Related](Related-zh-TW)** | 一個 *輔助工具*，從一個種子物件出發，顯示其直接擁有的關係（類別/外部、Controller↔Pawn、元件、GAS ASC/AttributeSet）+ 🎯 目標偵測——並說明其僅限輔助性的限制。 |
+| **[Live Walker](Live-Walker-zh-TW)** | 核心瀏覽器——**Start from GWorld**，能由GWorld逐步深入到欄位/指標、改變其內容，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
+| **[Related](Related-zh-TW)** | 一個 *輔助工具*，設計上理念是目前選定的物件、由該物件出發，顯示其直接擁有的關係（類別/外部、Controller↔Pawn、元件、GAS ASC/AttributeSet）+ 🎯 目標偵測——並說明其僅限輔助性的限制。 |
 
 **搜尋與分析**
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Value Search](Value-Search-zh-TW)** | 單值和多值（群組）掃描、條件、**Locate in GWorld** ——加上什麼是 **Native-C** 資料、為什麼遊戲有它，以及為什麼一般掃描找不到它。 |
-| **[Properties](Properties-zh-TW)** | 透過 **名稱** 跨所有類別搜尋 UPROPERTY 欄位（可選深層結構體/容器下降）——用於當你知道欄位叫「Health」但不知道哪個類別擁有它時。 |
-| **[Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW)** | 為什麼存在得分候選清單——直接跳至傳送/傷害/金錢函式和 HP/黃金/統計屬性，而不是手動掃描數千個。 |
+| **[Value Search](Value-Search-zh-TW)** | 單值和多值（群組）掃描、條件、**Locate in GWorld** ——加上說明什麼是 **Native-C** 資料、為什麼遊戲有這種資料，以及為什麼一般掃描找不到。 |
+| **[Properties](Properties-zh-TW)** | 透過 **名稱** 跨所有類別搜尋 UPROPERTY 欄位（可選深層結構體/容器下降）——用於當你知道欄位叫「Health」但不知道哪個類別持有它時。 |
+| **[Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW)** | 利用評估分數來列出候選清單——直接跳至傳送/傷害/金錢函式和 HP/黃金/統計屬性，而不是手動掃描數千個。 |
 | **[Console](Console-zh-TW)** | 發現並單擊調用 **UFUNCTION(exec)** 指令（開發人員策劃的作弊介面）——以及為什麼大多數引擎 `UCheatManager` 作弊在發行版本中不起作用（其主體被編譯出去），而遊戲特定的作弊通常仍然有效。 |
 
 **Cheat Engine 整合**
