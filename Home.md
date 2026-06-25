@@ -33,6 +33,12 @@
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props)** | Why the scored candidate lists exist — jump straight to teleport/damage/money functions and HP/gold/stat properties instead of hand-scanning thousands. |
 | **[Console](Console)** | Discover and one-click invoke **UFUNCTION(exec)** commands (the dev-curated cheat surface) — and why most engine `UCheatManager` cheats do nothing in shipping builds (their bodies are compiled out), while game-specific ones often still work. |
 
+**Cheat Engine integration**
+
+| Page | What it covers |
+|------|----------------|
+| **[AOBMaker Integration](AOBMaker-Integration)** | The optional AOBMaker CE plugin — which features push straight into Cheat Engine vs **fall back to the clipboard**, and which are **AOBMaker-only** (HEX/+CE/ASM/SYM, Freeze, helper-Lua inject, Teleport→CE). |
+
 > This wiki uses **Home** as the index. Each topic above is its own page.
 
 ---
