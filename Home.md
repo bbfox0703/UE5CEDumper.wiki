@@ -31,6 +31,7 @@
 | **[Value Search](Value-Search)** | Single- and multi-value (group) scans, conditions, **Locate in GWorld** — plus what **Native-C** data is, why games have it, and why a normal scan can't find it. |
 | **[Properties](Properties)** | Search UPROPERTY fields **by name** across all classes (with optional deep struct/container descent) — for when you know the field is called "Health" but not which class owns it. |
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props)** | Why the scored candidate lists exist — jump straight to teleport/damage/money functions and HP/gold/stat properties instead of hand-scanning thousands. |
+| **[Console](Console)** | Discover and one-click invoke **UFUNCTION(exec)** commands (the dev-curated cheat surface) — and why most engine `UCheatManager` cheats do nothing in shipping builds (their bodies are compiled out), while game-specific ones often still work. |
 
 > This wiki uses **Home** as the index. Each topic above is its own page.
 
