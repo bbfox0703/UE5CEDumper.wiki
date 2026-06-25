@@ -9,7 +9,7 @@ It is **purely an enhancement**: every core feature of UE5CEDumper works without
 ## Connecting AOBMaker
 
 1. Download AOBMaker (registration required): https://opencheattables.com/viewtopic.php?t=1788
-2. Copy its DLL into Cheat Engine's `autorun/` folder and restart Cheat Engine.
+2. (optional) Copy its DLL into Cheat Engine's `autorun/` folder and restart Cheat Engine.
 3. In CE plugin settings, add the DLL as a CE plugin.
 4. Run the game with Cheat Engine attached. UE5CEDumper auto-probes the bridge.
 
