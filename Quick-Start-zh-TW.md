@@ -4,7 +4,7 @@
 
 有兩種方式可以將 UE5CEDumper 導入遊戲並將即時資料流傳輸到 UI：
 
-- **方法 A — Proxy DLL** *(推薦，無需 Cheat Engine)*
+- **方法 A — Proxy DLL** *(推薦使用的方式，不需要用到 Cheat Engine)*
 - **方法 B — Cheat Engine DLL 注入* *(適用於 Proxy 無法載入的遊戲)*
 
 選擇**其中一種** — 絕不要同時執行兩種方法（見 [Don't mix methods](#dont-mix-methods)）。
@@ -13,24 +13,24 @@
 
 ## 0. 取得檔案
 
-**選項 1 — 下載釋出版本（最簡單）：**
+**選項 1 — 下載最新版本（最簡單）：**
 從 **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** 取得最新的 `UE5CEDumper-vNNNN-win-x64.zip` 並解壓到任何位置。
 
-**選項 2 — 從原始碼構建：**
+**選項 2 — 從原始碼構建 (環境要先建置好)：**
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Clean
 ```
 輸出會放在 `dist\`。*(需要 Visual Studio 2022 / MSVC v143、CMake 3.25+、Ninja、.NET SDK 10。)*
 
-無論使用哪種方法，您都會獲得：
+無論使用哪種方法，您應該會拿到這些檔案：
 
 | 檔案 | 用於 | 用途 |
 |------|:--------:|---------|
 | `UE5DumpUI.exe` | 兩者 | 您連接的 GUI。保持支援 `.dll` 在其旁邊。 |
-| `proxy\version.dll`、`proxy\dxgi.dll`、`proxy\dinput8.dll` | **A** | 三種 Proxy 變體 — 您將**其中一個**複製到遊戲資料夾。 |
+| `proxy\version.dll`、`proxy\dxgi.dll`、`proxy\dinput8.dll` | **A** | 三種 Proxy 變體 — 您可將**其中一個**複製到遊戲資料夾、或用UI直接套用。 |
 | `UE5CEDumper.CT` | **B** | Cheat Engine 表格，注入 DLL 並啟動管道伺服器。 |
 | `UE5Dumper.dll` | **B** | `.CT` 注入遊戲的 DLL。 |
-| `ue5_dissect.lua`、其他 `.dll` | 支援 | 執行時間/CE 幫助程式 — 將它們留在原位。 |
+| `ue5_dissect.lua`、其他 `.dll` | 支援 | 執行階段/CE 輔助程式 — 將它們留在原位。 |
 
 **需求：** Windows 10/11 x64 · 執行中的 **UE4 / UE5 x64** 遊戲 · **Cheat Engine 7.6+** *(僅用於方法 B)*。
 
@@ -38,9 +38,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Cle
 
 ## Method A — Proxy DLL（推薦）
 
-無需 Cheat Engine。Windows 在遊戲啟動時會側載我們的 DLL。
+不需要用到 Cheat Engine。Windows 在遊戲啟動時會載入我們的 DLL。
 
-1. **放置一個 Proxy DLL。** 從 `proxy\` 複製單個檔案到遊戲的**可執行檔資料夾**（在遊戲 `.exe` 旁邊）。**先從 `version.dll` 開始。**
+1. **放置一個 Proxy DLL。** 從 `proxy\` 複製單一檔案到遊戲的**可執行檔資料夾**（在遊戲 `.exe` 旁邊、一般在 Win64 資料夾）。**先從 `version.dll` 開始。**
 2. **正常啟動遊戲。** Proxy 會自動載入並在背景啟動管道伺服器。
 3. **載入存檔/到達主遊戲世界**，以便 UE 物件填充在記憶體中。
 4. **Connect + Scan。** 執行 `UE5DumpUI.exe` → **Connect** → **Start Scan**。
@@ -48,11 +48,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Cle
 
 ### 選擇哪個 Proxy DLL？
 
-- **`version.dll`** — 適用於大多數遊戲。先試試這個。
+- **`version.dll`** — 適用於大多數遊戲。先試這個。
 - **`dxgi.dll`** — 如果遊戲啟動但 UI **無法連接**時使用：EXE 根本不匯入 `version.dll`。**每個 D3D11/D3D12 UE 遊戲都匯入 `dxgi`**，所以它載入穩定。
 - **`dinput8.dll`** — 一些遊戲手把/DirectInput 標題的替代選項。
 
-> 💡 UI 的 **Proxy Deploy** 分頁可以掃描您的 Steam 資料庫、為每個遊戲選擇正確的 Proxy，並為您部署它。
+> 💡 UI 的 **Proxy Deploy** 分頁可以掃描您的 Steam 資料庫、為每個遊戲選擇正確的 Proxy，可以簡單的部署 DLL。
 
 ### 模組化構建（例如 Satisfactory）
 
