@@ -28,6 +28,7 @@
 | **[Live Walker](Live-Walker-ja-JP)** | コアブラウザ — **Start from GWorld**、フィールド/ポインタにドリルダウン、動作を変更するオプション、および Cheat Engine データの生成方法（**Copy CE XML** vs **Copy CE Field**）。 |
 | **[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** | 項目ごとのリファレンス：ツールバーの **⚙ Options** ポップアップ（配列/プレビュー上限、ドリル深度、CE 文字列長、ロケート深度）と Live Walker の **Options** メニュー（*CE Export Options* — 説明フォーマット、チェーン折りたたみ、構造体フラット化、重複排除）の各項目が何をするか。 |
 | **[Related](Related-ja-JP)** | 1 つのシードオブジェクトから直接所有する関係（クラス・外部、Controller↔Pawn、コンポーネント、GAS ASC/AttributeSet）と 🎯 ターゲット検出を表示する *ヘルパー* — 補助専用の制限事項を説明しています。 |
+| **[Dump Explorer](Dump-Explorer-ja-JP)** | 「Dump All」`.jsonl` に対する**オフライン**ブラウザ — 単一のキーワード検索ですべての class/property/function を横断し、**現在のゲームでライブ**（🡒 Jump / 🔍 Instances）vs 否に分割。ゲーム未接続でも使えます。 |
 
 **検索と分析**
 

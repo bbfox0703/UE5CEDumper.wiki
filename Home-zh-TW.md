@@ -28,6 +28,7 @@
 | **[Live Walker](Live-Walker-zh-TW)** | 核心瀏覽器——**Start from GWorld**，能由GWorld逐步深入到欄位/指標、改變其內容，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
 | **[Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)** | 逐項參考：工具列 **⚙ Options** 彈出選單（陣列/預覽上限、鑽取深度、CE 字串長度、定位深度）與 Live Walker 的 **Options** 選單（即 *CE Export Options*——描述格式、鏈折疊、結構攤平、去重）中每一項的功用。 |
 | **[Related](Related-zh-TW)** | 一個 *輔助工具*，設計上理念是目前選定的物件、由該物件出發，顯示其直接擁有的關係（類別/外部、Controller↔Pawn、元件、GAS ASC/AttributeSet）+ 🎯 目標偵測——並說明其僅限輔助性的限制。 |
+| **[Dump Explorer](Dump-Explorer-zh-TW)** | 針對「Dump All」`.jsonl` 的**離線**瀏覽器——單一關鍵字搜尋涵蓋每個 class/property/function，並拆分為**在目前遊戲中即時存在**（🡒 Jump / 🔍 Instances）vs 不在。未連線遊戲也能用。 |
 
 **搜尋與分析**
 

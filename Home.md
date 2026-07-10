@@ -28,6 +28,7 @@
 | **[Live Walker](Live-Walker)** | The core browser — **Start from GWorld**, drill into fields/pointers, the Options that change its behavior, and how it generates Cheat Engine data (**Copy CE XML** vs **Copy CE Field**). |
 | **[Options & CE Export Options](Options-and-CE-Export-Options)** | A per-item reference for the toolbar **⚙ Options** flyout (array/preview caps, drill depth, CE string length, locate depth) and Live Walker's **Options** menu (the *CE Export Options* — description format, chain folding, struct flattening, dedup): what each one does. |
 | **[Related](Related)** | A *helper* that, from one seed object, surfaces its directly-owned relations (class/outer, Controller↔Pawn, components, GAS ASC/AttributeSet) + 🎯 target detect — with its auxiliary-only limits spelled out. |
+| **[Dump Explorer](Dump-Explorer)** | An **offline** browser over a "Dump All" `.jsonl` — one keyword search across every class/property/function, split into what's **live in the current game** (🡒 Jump / 🔍 Instances) vs not. Works with no game connected. |
 
 **Searching & analysis**
 
