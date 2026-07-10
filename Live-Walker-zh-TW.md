@@ -83,6 +83,8 @@ Live Walker 以多種格式將您的欄位路徑匯出到 Cheat Engine：
 
 ## 選項：控制匯出行為
 
+> 📖 **完整參考：** 本選單*以及*工具列 **⚙ Options** 彈出選單中的每一項，都在 **[Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)** 頁面逐項說明。
+
 所有匯出選項都可透過工具列上的 **Options** 下拉菜單存取。它們控制：
 
 | 選項 | 對 CE XML / CE Field 匯出的影響 |
@@ -136,6 +138,7 @@ Live Walker 以多種格式將您的欄位路徑匯出到 Cheat Engine：
 
 ## 相關頁面
 
+- [Options & CE Export Options](Options-and-CE-Export-Options-zh-TW) — ⚙ Options 彈出選單與 CE Export Options 選單的逐項參考
 - [Instances](Instances-zh-TW) — 尋找給定類別的所有物件
 - [Value-Search](Value-Search-zh-TW) — 在記憶體中搜尋值
 - [Export-Formats (technical)](https://github.com/bbfox0703/UE5CEDumper#readme) — 完整 CE XML 規格和格式詳細資訊

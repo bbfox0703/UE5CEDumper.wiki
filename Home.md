@@ -26,6 +26,7 @@
 | **[Class Struct](Class-Struct)** | One class's full static layout — every UPROPERTY with offset, type, size, and the inheritance chain — no live instance needed. |
 | **[Instances](Instances)** | Find a class by class/object name, paste an address to reverse-look-up the object, and **Locate in GWorld** to check it's reachable in the live world. |
 | **[Live Walker](Live-Walker)** | The core browser — **Start from GWorld**, drill into fields/pointers, the Options that change its behavior, and how it generates Cheat Engine data (**Copy CE XML** vs **Copy CE Field**). |
+| **[Options & CE Export Options](Options-and-CE-Export-Options)** | A per-item reference for the toolbar **⚙ Options** flyout (array/preview caps, drill depth, CE string length, locate depth) and Live Walker's **Options** menu (the *CE Export Options* — description format, chain folding, struct flattening, dedup): what each one does. |
 | **[Related](Related)** | A *helper* that, from one seed object, surfaces its directly-owned relations (class/outer, Controller↔Pawn, components, GAS ASC/AttributeSet) + 🎯 target detect — with its auxiliary-only limits spelled out. |
 
 **Searching & analysis**

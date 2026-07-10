@@ -26,6 +26,7 @@
 | **[Class Struct](Class-Struct-zh-TW)** | 一個類別的完整靜態佈局——每個 UPROPERTY 含位移、型別、大小及繼承鏈——無需實時實例。 |
 | **[Instances](Instances-zh-TW)** | 按類別/物件名稱尋找類別，貼上位址進行反向查詢物件，**Locate in GWorld** 檢查其在實時世界中是否可到達。 |
 | **[Live Walker](Live-Walker-zh-TW)** | 核心瀏覽器——**Start from GWorld**，能由GWorld逐步深入到欄位/指標、改變其內容，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
+| **[Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)** | 逐項參考：工具列 **⚙ Options** 彈出選單（陣列/預覽上限、鑽取深度、CE 字串長度、定位深度）與 Live Walker 的 **Options** 選單（即 *CE Export Options*——描述格式、鏈折疊、結構攤平、去重）中每一項的功用。 |
 | **[Related](Related-zh-TW)** | 一個 *輔助工具*，設計上理念是目前選定的物件、由該物件出發，顯示其直接擁有的關係（類別/外部、Controller↔Pawn、元件、GAS ASC/AttributeSet）+ 🎯 目標偵測——並說明其僅限輔助性的限制。 |
 
 **搜尋與分析**

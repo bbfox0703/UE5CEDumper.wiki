@@ -83,6 +83,8 @@ Live Walker はフィールドパスを複数の形式で Cheat Engine にエク
 
 ## オプション：エクスポート動作の制御
 
+> 📖 **完全なリファレンス：** このメニュー*および*ツールバーの **⚙ Options** ポップアップの各項目は、**[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** ページで 1 つずつ説明されています。
+
 すべてのエクスポートオプションはツールバーの **Options** ドロップダウンからアクセスできます。これらは以下を制御します：
 
 | オプション | CE XML / CE Field エクスポートへの効果 |
@@ -136,6 +138,7 @@ Live Walker はフィールドパスを複数の形式で Cheat Engine にエク
 
 ## 関連ページ
 
+- [Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) — ⚙ Options ポップアップと CE Export Options メニューの項目ごとのリファレンス
 - [Instances](Instances-ja-JP) — 指定されたクラスのすべてのオブジェクトを検索
 - [Value-Search](Value-Search-ja-JP) — メモリ全体で値をハント
 - [Export-Formats (technical)](https://github.com/bbfox0703/UE5CEDumper#readme) — 完全な CE XML 仕様とフォーマット詳細

@@ -83,6 +83,8 @@ For functions in the **Functions** grid at the bottom, the **INV** button genera
 
 ## Options: Controlling Export Behavior
 
+> 📖 **Full reference:** every item in this menu *and* in the toolbar **⚙ Options** flyout is documented one by one on the **[Options & CE Export Options](Options-and-CE-Export-Options)** page.
+
 All export options are accessed via the **Options** dropdown on the toolbar. They control:
 
 | Option | Effect on CE XML / CE Field Export |
@@ -136,6 +138,7 @@ The grid is filtered by the **Filter by name…** box (substring match, case-ins
 
 ## Related Pages
 
+- [Options & CE Export Options](Options-and-CE-Export-Options) — per-item reference for the ⚙ Options flyout and the CE Export Options menu
 - [Instances](Instances) — Find all objects of a given class
 - [Value-Search](Value-Search) — Hunt for values across memory
 - [Export-Formats (technical)](https://github.com/bbfox0703/UE5CEDumper#readme) — Full CE XML specification and format details

@@ -26,6 +26,7 @@
 | **[Class Struct](Class-Struct-ja-JP)** | 1 つのクラスの完全な静的レイアウト — すべての UPROPERTY（オフセット、型、サイズ、継承チェーン）— ライブインスタンスは不要です。 |
 | **[Instances](Instances-ja-JP)** | クラス・オブジェクト名でクラスを見つけ、アドレスを貼り付けてオブジェクトを逆引きし、**Locate in GWorld** でライブワールドに到達可能かチェックします。 |
 | **[Live Walker](Live-Walker-ja-JP)** | コアブラウザ — **Start from GWorld**、フィールド/ポインタにドリルダウン、動作を変更するオプション、および Cheat Engine データの生成方法（**Copy CE XML** vs **Copy CE Field**）。 |
+| **[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** | 項目ごとのリファレンス：ツールバーの **⚙ Options** ポップアップ（配列/プレビュー上限、ドリル深度、CE 文字列長、ロケート深度）と Live Walker の **Options** メニュー（*CE Export Options* — 説明フォーマット、チェーン折りたたみ、構造体フラット化、重複排除）の各項目が何をするか。 |
 | **[Related](Related-ja-JP)** | 1 つのシードオブジェクトから直接所有する関係（クラス・外部、Controller↔Pawn、コンポーネント、GAS ASC/AttributeSet）と 🎯 ターゲット検出を表示する *ヘルパー* — 補助専用の制限事項を説明しています。 |
 
 **検索と分析**
