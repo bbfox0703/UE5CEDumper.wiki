@@ -38,4 +38,4 @@ Many UCheatManager commands (Fly, Ghost, God, Walk, Slomo, etc.) appear to invok
 - [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props) for broader function discovery
 - [Live-Walker](Live-Walker) to inspect instances
 - [Class-Struct](Class-Struct) to view class definitions
-- The **Teleport** tab — cursor / marker-based movement (includes BugItGo interop when CheatManager teleport isn't available)
+- The **[Teleport](Teleport)** tab — cursor / marker-based movement (includes BugItGo interop when CheatManager teleport isn't available)

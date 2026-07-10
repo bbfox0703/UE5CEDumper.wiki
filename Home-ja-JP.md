@@ -38,6 +38,12 @@
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP)** | スコア付き候補リストが存在する理由 — 何千もの手動スキャンの代わりに、テレポート/ダメージ/マネー関数、HP/ゴールド/ステータトプロパティに直接ジャンプします。 |
 | **[Console](Console-ja-JP)** | **UFUNCTION(exec)** コマンド（開発者がキュレートしたチートサーフェス）を発見し、ワンクリックで呼び出します — およびほとんどのエンジン `UCheatManager` チートがシッピングビルドで何もしない理由（本体がコンパイル出力される）、一方ゲーム固有のコマンドがしばしば機能し続ける理由について。 |
 
+**ライブツール**
+
+| ページ | 内容 |
+|--------|------|
+| **[Teleport](Teleport-ja-JP)** | ライブのプレイヤーツールキット — pawn／カメラのポーズを読み、動き回り（markers、カーソル、座標、向いている方向）、一般的なチート（God Mode、Move Speed、Gravity、Super Jump）を強制、加えて Global Pointers → CE symbols と CE エクスポート。一部のカードは実験的です。 |
+
 **Cheat Engine 統合**
 
 | ページ | 内容 |

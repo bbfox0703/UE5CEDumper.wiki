@@ -38,6 +38,12 @@
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props)** | Why the scored candidate lists exist — jump straight to teleport/damage/money functions and HP/gold/stat properties instead of hand-scanning thousands. |
 | **[Console](Console)** | Discover and one-click invoke **UFUNCTION(exec)** commands (the dev-curated cheat surface) — and why most engine `UCheatManager` cheats do nothing in shipping builds (their bodies are compiled out), while game-specific ones often still work. |
 
+**Live tools**
+
+| Page | What it covers |
+|------|----------------|
+| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction), and force common cheats (God Mode, Move Speed, Gravity, Super Jump), plus Global Pointers → CE symbols and CE export. Some cards are experimental. |
+
 **Cheat Engine integration**
 
 | Page | What it covers |

@@ -39,4 +39,4 @@ Console 分頁掃描 UFUNCTION(exec) 主控台指令，並透過 ProcessEvent �
 - [Interesting-Funcs-and-Props-zh-TW](Interesting-Funcs-and-Props-zh-TW) 以尋求更廣泛的函式發現
 - [Live-Walker-zh-TW](Live-Walker-zh-TW) 以檢查實例
 - [Class-Struct-zh-TW](Class-Struct-zh-TW) 以檢視類別定義
-- **Teleport** 分頁 — 遊標/標記型移動（當 CheatManager 傳送不可用時包括 BugItGo 互操作性）
+- **[Teleport](Teleport-zh-TW)** 分頁 — 遊標/標記型移動（當 CheatManager 傳送不可用時包括 BugItGo 互操作性）

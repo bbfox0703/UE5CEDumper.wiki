@@ -38,4 +38,4 @@ Debug Camera の状態追跡が必要なのは、ToggleDebugCamera がステー�
 - [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-ja-JP) より広い関数発見用
 - [Live Walker](Live-Walker-ja-JP) インスタンスを検査するため
 - [Class Struct](Class-Struct-ja-JP) クラス定義を表示するため
-- **Teleport** タブ — カーソル / マーカーベースの移動（CheatManager テレポートが利用できない場合は BugItGo 相互運用を含みます）
+- **[Teleport](Teleport-ja-JP)** タブ — カーソル / マーカーベースの移動（CheatManager テレポートが利用できない場合は BugItGo 相互運用を含みます）

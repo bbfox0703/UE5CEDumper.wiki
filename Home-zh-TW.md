@@ -38,6 +38,12 @@
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW)** | 利用評估分數來列出候選清單——直接跳至傳送/傷害/金錢函式和 HP/黃金/統計屬性，而不是手動掃描數千個。 |
 | **[Console](Console-zh-TW)** | 發現並單擊調用 **UFUNCTION(exec)** 指令（開發人員策劃的作弊介面）——以及為什麼大多數引擎 `UCheatManager` 作弊在發行版本中不起作用（其主體被編譯出去），而遊戲特定的作弊通常仍然有效。 |
 
+**即時工具**
+
+| 頁面 | 涵蓋內容 |
+|------|----------------|
+| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、四處跳躍（markers、游標、座標、面向方向），並強制常見作弊（God Mode、Move Speed、Gravity、Super Jump），外加 Global Pointers → CE symbols 與 CE 匯出。部分卡片為實驗性功能。 |
+
 **Cheat Engine 整合**
 
 | 頁面 | 涵蓋內容 |
