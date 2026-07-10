@@ -59,6 +59,7 @@
 | ページ | 内容 |
 |--------|------|
 | **[Detect Stats](Detect-Stats-ja-JP)** | dump メタデータのスコアリング（任意で snapshot の「値が下がった」シグナルで強化）によりプレイヤーの HP / MP / Gold プロパティを自動検出し、各々をライブゲームに対して確認します。低精度の候補リスト。 |
+| **[Snapshot](Snapshot-ja-JP)** | すべてのオブジェクトのすべての数値プロパティをディスクにキャプチャし、2 つの snapshot を **diff** するか複数の値を **group-match**（「HP↓、MaxHP 変化なし」向けの時間的 *Compare-with* 付き）。容量コントロール（Scope / Type / クォータ / max-size / estimate）で大きなゲームを抑制。 |
 
 > この wiki は **Home** をインデックスとして使用します。上記の各トピックは独自のページです。
 

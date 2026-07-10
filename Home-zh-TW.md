@@ -59,6 +59,7 @@
 | 頁面 | 涵蓋內容 |
 |------|----------------|
 | **[Detect Stats](Detect-Stats-zh-TW)** | 透過對 dump 中繼資料評分（可選由 snapshot「數值下降」訊號加強）來自動偵測玩家的 HP / MP / Gold 屬性，然後對即時遊戲逐一確認。低準確度的候選清單。 |
+| **[Snapshot](Snapshot-zh-TW)** | 把每個物件的每個數值屬性擷取到磁碟，然後 **diff** 兩個 snapshot 或 **group-match** 數個值（含時間性的 *Compare-with*，用於「HP↓、MaxHP 不變」）。容量控制（Scope / Type / 配額 / max-size / estimate）讓大型遊戲維持在可控範圍。 |
 
 > 本 Wiki 以 **Home** 作為索引。上述每個主題都是獨立頁面。
 
