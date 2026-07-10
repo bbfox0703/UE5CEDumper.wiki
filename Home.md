@@ -60,6 +60,7 @@
 |------|----------------|
 | **[Detect Stats](Detect-Stats)** | Auto-detect the player's HP / MP / Gold properties by scoring dumped metadata (optionally boosted by a snapshot "value went down" signal), then confirm each against the live game. A low-accuracy shortlist. |
 | **[Snapshot](Snapshot)** | Capture every numeric property of every object to disk, then **diff** two snapshots or **group-match** several values (with a temporal *Compare-with* for "HP↓, MaxHP unchanged"). Capacity controls (Scope / Type / quota / max-size / estimate) keep big games bounded. |
+| **[SPC Query](SPC-Query)** | Cheat Engine's "Unknown Initial Value + Increased/Decreased" over *N* snapshots: find a field (or a group of fields) whose value followed a **direction chain** — Increased / Decreased / Unchanged / Changed — across a snapshot sequence, even across game restarts. |
 
 > This wiki uses **Home** as the index. Each topic above is its own page.
 
