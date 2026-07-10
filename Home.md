@@ -48,6 +48,7 @@
 
 | Page | What it covers |
 |------|----------------|
+| **[System](System)** | The status dashboard — the located **GObjects / GNames / GWorld** pointers (with HEX/ASM/SYM push), UE-version badge + override, object count, build-match, AOBMaker status, a ProcessEvent self-test, and a live pipe-traffic log. |
 | **[AOBMaker Integration](AOBMaker-Integration)** | The optional AOBMaker CE plugin — which features push straight into Cheat Engine vs **fall back to the clipboard**, and which are **AOBMaker-only** (HEX/+CE/ASM/SYM, Freeze, helper-Lua inject, Teleport→CE). |
 
 > This wiki uses **Home** as the index. Each topic above is its own page.

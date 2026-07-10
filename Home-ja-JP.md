@@ -48,6 +48,7 @@
 
 | ページ | 内容 |
 |--------|------|
+| **[System](System-ja-JP)** | ステータスダッシュボード — 特定した **GObjects / GNames / GWorld** ポインタ（HEX/ASM/SYM プッシュ付き）、UE バージョンバッジ + override、オブジェクト数、build 一致チェック、AOBMaker ステータス、ProcessEvent セルフテスト、ライブ pipe トラフィックログ。 |
 | **[AOBMaker Integration](AOBMaker-Integration-ja-JP)** | オプションの AOBMaker CE プラグイン — Cheat Engine に直接プッシュされるフィーチャ vs **クリップボードにフォールバック**、および **AOBMaker のみ**（HEX/+CE/ASM/SYM、Freeze、ヘルパー Lua インジェクト、Teleport→CE）。 |
 
 > この wiki は **Home** をインデックスとして使用します。上記の各トピックは独自のページです。
