@@ -52,6 +52,14 @@
 | **[System](System-ja-JP)** | ステータスダッシュボード — 特定した **GObjects / GNames / GWorld** ポインタ（HEX/ASM/SYM プッシュ付き）、UE バージョンバッジ + override、オブジェクト数、build 一致チェック、AOBMaker ステータス、ProcessEvent セルフテスト、ライブ pipe トラフィックログ。 |
 | **[AOBMaker Integration](AOBMaker-Integration-ja-JP)** | オプションの AOBMaker CE プラグイン — Cheat Engine に直接プッシュされるフィーチャ vs **クリップボードにフォールバック**、および **AOBMaker のみ**（HEX/+CE/ASM/SYM、Freeze、ヘルパー Lua インジェクト、Teleport→CE）。 |
 
+**上級（実験的）**
+
+> これらのタブは実験的で、デフォルトでは非表示です。
+
+| ページ | 内容 |
+|--------|------|
+| **[Detect Stats](Detect-Stats-ja-JP)** | dump メタデータのスコアリング（任意で snapshot の「値が下がった」シグナルで強化）によりプレイヤーの HP / MP / Gold プロパティを自動検出し、各々をライブゲームに対して確認します。低精度の候補リスト。 |
+
 > この wiki は **Home** をインデックスとして使用します。上記の各トピックは独自のページです。
 
 ---

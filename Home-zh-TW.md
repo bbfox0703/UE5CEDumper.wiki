@@ -52,6 +52,14 @@
 | **[System](System-zh-TW)** | 狀態儀表板——定位到的 **GObjects / GNames / GWorld** 指標（含 HEX/ASM/SYM 推送）、UE 版本徽章 + override、物件數量、build 相符檢查、AOBMaker 狀態、一個 ProcessEvent 自我測試，以及即時 pipe 流量記錄。 |
 | **[AOBMaker Integration](AOBMaker-Integration-zh-TW)** | 可選的 AOBMaker CE 外掛——哪些功能直接推送到 Cheat Engine vs **遞補到剪貼板**，哪些是 **AOBMaker 專屬** (**HEX**/**+CE**/ASM/SYM、**Freeze**、輔助 Lua 注入、Teleport→CE）。 |
 
+**進階（實驗性）**
+
+> 這些分頁為實驗性功能，預設為隱藏。
+
+| 頁面 | 涵蓋內容 |
+|------|----------------|
+| **[Detect Stats](Detect-Stats-zh-TW)** | 透過對 dump 中繼資料評分（可選由 snapshot「數值下降」訊號加強）來自動偵測玩家的 HP / MP / Gold 屬性，然後對即時遊戲逐一確認。低準確度的候選清單。 |
+
 > 本 Wiki 以 **Home** 作為索引。上述每個主題都是獨立頁面。
 
 ---
