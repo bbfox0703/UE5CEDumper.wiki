@@ -44,31 +44,31 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、四處跳躍（markers、游標、座標、面向方向），並強制常見作弊（God Mode、Move Speed、Gravity、Super Jump），外加 Global Pointers → CE symbols 與 CE 匯出。部分卡片為實驗性功能。 |
+| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、到處傳送（markers、游標、座標、面向方向），並強制常見的作弊功能 (如果存在)（God Mode、Move Speed、Gravity、Super Jump），外加 Global Pointers → CE symbols 與 CE 匯出。部分為實驗性功能。 |
 
 **Cheat Engine 整合**
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[System](System-zh-TW)** | 狀態儀表板——定位到的 **GObjects / GNames / GWorld** 指標（含 HEX/ASM/SYM 推送）、UE 版本徽章 + override、物件數量、build 相符檢查、AOBMaker 狀態、一個 ProcessEvent 自我測試，以及即時 pipe 流量記錄。 |
-| **[AOBMaker Integration](AOBMaker-Integration-zh-TW)** | 可選的 AOBMaker CE 外掛——哪些功能直接推送到 Cheat Engine vs **遞補到剪貼板**，哪些是 **AOBMaker 專屬** (**HEX**/**+CE**/ASM/SYM、**Freeze**、輔助 Lua 注入、Teleport→CE）。 |
+| **[System](System-zh-TW)** | 狀態儀表板——定位到 **GObjects / GNames / GWorld** 指標（含 HEX/ASM/SYM 推送）、UE 版本 + override、物件數量、build 相符檢查、AOBMaker 狀態、一個 ProcessEvent 自我測試，以及即時 pipe 流量記錄。 |
+| **[AOBMaker Integration](AOBMaker-Integration-zh-TW)** | 選擇性的 AOBMaker CE DLL 外掛——某些功能可直接推送到 Cheat Engine vs **推送到剪貼簿**，這些是 **AOBMaker 專屬功能** (**HEX**/**+CE**/ASM/SYM、**Freeze**、輔助 Lua 注入、Teleport→CE）。 |
 
 **進階（實驗性）**
 
-> 這些分頁為實驗性功能，預設為隱藏。
+> 這些分頁為實驗性功能，預設為隱藏不啟用。
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Detect Stats](Detect-Stats-zh-TW)** | 透過對 dump 中繼資料評分（可選由 snapshot「數值下降」訊號加強）來自動偵測玩家的 HP / MP / Gold 屬性，然後對即時遊戲逐一確認。低準確度的候選清單。 |
-| **[Snapshot](Snapshot-zh-TW)** | 把每個物件的每個數值屬性擷取到磁碟，然後 **diff** 兩個 snapshot 或 **group-match** 數個值（含時間性的 *Compare-with*，用於「HP↓、MaxHP 不變」）。容量控制（Scope / Type / 配額 / max-size / estimate）讓大型遊戲維持在可控範圍。 |
-| **[SPC Query](SPC-Query-zh-TW)** | 在*多個* snapshot 上執行 Cheat Engine 的「Unknown Initial Value + Increased/Decreased」：找出其值在一連串 snapshot 中遵循**方向鏈**（Increased / Decreased / Unchanged / Changed）的欄位（或一組欄位），甚至能跨遊戲重啟。 |
-| **[Class Pivot](Class-Pivot-zh-TW)** | 把一個類別的實例依 key（`ItemID`／身分／複合 `Team·Slot`）樞紐分組，並逐組投影其欄位——一張作用於已擷取 snapshot 的試算表。**🔍 Discover** 會把某動作前後改變的 (class, property) 排名，讓你不必猜類別。 |
+| **[Detect Stats](Detect-Stats-zh-TW)** | 透過對 dump 中繼資料評分（可選由 snapshot「數值下降」訊號加強）來自動偵測玩家的 HP / MP / Gold 屬性，然後對即時遊戲逐一確認。是一種較低準確度的候選清單。 |
+| **[Snapshot](Snapshot-zh-TW)** | 把每個物件的每個數值屬性擷取到磁碟，然後 **diff** 兩個 snapshot 或 **group-match** 數個值（含時間性的 *Compare-with*，用於「HP↓、MaxHP 不變」）。容量控制（Scope / Type / 使用空間配額 / max-size / estimate）讓大型遊戲維持在可控範圍。 |
+| **[SPC Query](SPC-Query-zh-TW)** | 在*多個* snapshot 上執行 Cheat Engine 的「Unknown Initial Value + Increased/Decreased」：找出其值在一連串 snapshot 中遵循的**走勢鏈**（Increased / Decreased / Unchanged / Changed）的欄位（或一組欄位），甚至能跨遊戲分析。 |
+| **[Class Pivot](Class-Pivot-zh-TW)** | 把一個類別的實例依 key（`ItemID`／身分／複合 `Team·Slot`）樞紐分組，並逐組投影其欄位於一張作用於已擷取 snapshot 的試算表。**🔍 Discover** 會把某動作前後改變的 (class, property) 排名，讓你不必猜類別。 |
 
 > 本 Wiki 以 **Home** 作為索引。上述每個主題都是獨立頁面。
 
 ---
 
-## 🔗 更多資訊
+## 🔗 其它資訊
 
 - **[存放庫 README](https://github.com/bbfox0703/UE5CEDumper#readme)** ——完整功能清單、螢幕截圖、已測試遊戲矩陣。
 - **[發行版本](https://github.com/bbfox0703/UE5CEDumper/releases)** ——預編譯 Windows x64 二進位檔。
