@@ -123,6 +123,7 @@
 ### Context Menu (Right-Click on Grid)
 
 - **Find functions using this field** – 與按列 "Find Funcs" 按鈕相同。
+- **Pivot this property…** *（實驗性）* – 把這個欄位送到 [Class Pivot](Class-Pivot-zh-TW) 分頁，作為跨擁有類別實例來檢視的**投影值（projected value）**（Class Pivot 依身分或另外選定的 key 欄位分組，而非依這個欄位）。僅在實驗性 Class Pivot 分頁可用時顯示。
 
 ### Batch Actions
 
@@ -160,6 +161,7 @@
 | **⚙** 按鈕 | Live Walker | 從 GameEngine 到實況實例的指標路徑 |
 | **Props**（Funcs）/ **Find Funcs**（Props） | 模態對話方塊 | 位元組碼交叉參考結果（無分頁變更） |
 | **📦 Generate CT** | 儲存對話方塊 | 生成的 .CT 檔（baked-invoke 或凍結格式） |
+| **Pivot this property…**（Props，右鍵）*（實驗性）* | [Class Pivot](Class-Pivot-zh-TW) 分頁 | 該欄位，作為投影值跨其類別的實例（僅在 Class Pivot 可用時顯示） |
 
 ---
 

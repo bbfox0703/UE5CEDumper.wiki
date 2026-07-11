@@ -54,6 +54,7 @@
 ## コンテキストメニュー（右クリック）
 
 - **Find functions using this field**：インライン Find Funcs ボタンと同じ。
+- **Pivot this property…** *(実験的)*：このフィールドを [Class Pivot](Class-Pivot-ja-JP) タブに、所有クラスのインスタンス全体で検証する**射影値（projected value）**として送ります（Class Pivot は同一性または別途選んだ key フィールドでグループ化し、このフィールドではしません）。実験的 Class Pivot タブが利用可能なときのみ表示。
 
 ## バッチ Find Funcs（オプション、検索後）
 
@@ -101,6 +102,7 @@
 - **finder ボタン** → [Instances](Instances-ja-JP) タブ（クラス名を事前入力）。
 - **Find Funcs** → PropertyXrefDialog（モーダル；このタブに留まります）。
 - **Batch Funcs** → インライン **Funcs** 列を更新します。
+- **Pivot this property…**（右クリック）→ [Class Pivot](Class-Pivot-ja-JP) タブ *(実験的 — Class Pivot が利用可能なときのみ表示)*。
 
 ## Interesting Funcs and Props との違い
 

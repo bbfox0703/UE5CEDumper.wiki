@@ -55,6 +55,7 @@ Columns: Class.Field | Type | Origin (Reflected vs Native-C) | Value | Offset | 
 - **🔗** — show related objects (components, GAS AttributeSets, etc.) for this instance in the Related tab.
 - **🌍** — Locate in GWorld: find the shortest pointer path from GWorld down to this instance, open in Live-Walker.
 - **⚙** — Locate in GameEngine: same as GWorld but rooted at UGameEngine (reaches engine-owned objects GWorld can't).
+- **📊 Pivot** *(experimental)* — send this field to the [Class Pivot](Class-Pivot) tab as a **projected value** across its class's instances (Class Pivot groups by identity or a separately-chosen key field, not by this field). Shown only when the experimental Class Pivot tab is available.
 
 **Filter & Sort** (bottom row, server-side over full result set):
 - Keyword filter (any column, case-insensitive).
@@ -97,7 +98,7 @@ Top grid: rows = matched objects. Columns: Class | Instance | Matched values (su
 
 **Select a row** to expand and see the **detail panel** below:
 - **Locked offset table** (when all slots have converged to a single offset each) — e.g. "🔒 Class — Str@0x20, Def@0x24, Dex@0x28, Int@0x2C".
-- Per-slot matched field entries: Lock status | Class.Field path | Value | buttons (**Live** / **Addr** / **🌍** / **⚙**).
+- Per-slot matched field entries: Lock status | Class.Field path | Value | buttons (**Live** / **Addr** / **🌍** / **⚙** / **📊 Pivot** *(experimental — sends the slot to [Class Pivot](Class-Pivot), shown only when that tab is available)*).
 
 All handoffs (**Live**, **Locate**, **Copy**) reuse single-value events; cross-object slots open the owning sub-object (component/AttributeSet).
 

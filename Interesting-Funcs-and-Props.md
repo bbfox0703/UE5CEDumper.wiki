@@ -123,6 +123,7 @@ The **Interesting Props** panel searches for high-value properties using a keywo
 ### Context Menu (Right-Click on Grid)
 
 - **Find functions using this field** – same as the per-row "Find Funcs" button.
+- **Pivot this property…** *(experimental)* – send this field to the [Class Pivot](Class-Pivot) tab as a **projected value** to inspect across the owning class's instances (Class Pivot groups by identity or a separately-chosen key field, not by this field). Shown only when the experimental Class Pivot tab is available.
 
 ### Batch Actions
 
@@ -160,6 +161,7 @@ Thresholds: Funcs default to 5, Props default to 4. Tune via **Show All** toggle
 | **⚙** button | Live Walker | Pointer path from GameEngine to a live instance |
 | **Props** (Funcs) / **Find Funcs** (Props) | Modal dialog | Bytecode cross-reference results (no tab change) |
 | **📦 Generate CT** | Save dialog | Generated .CT file (baked-invoke or freeze format) |
+| **Pivot this property…** (Props, right-click) *(experimental)* | [Class Pivot](Class-Pivot) tab | The field, projected as a value across its class's instances (shown only when Class Pivot is available) |
 
 ---
 

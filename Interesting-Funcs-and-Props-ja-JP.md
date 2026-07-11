@@ -123,6 +123,7 @@
 ### コンテキストメニュー（グリッドを右クリック）
 
 - **Find functions using this field** – 行ごとの「Find Funcs」ボタンと同じ。
+- **Pivot this property…** *(実験的)* – このフィールドを [Class Pivot](Class-Pivot-ja-JP) タブに、所有クラスのインスタンス全体で検証する**射影値（projected value）**として送ります（Class Pivot は同一性または別途選んだ key フィールドでグループ化し、このフィールドではしません）。実験的 Class Pivot タブが利用可能なときのみ表示。
 
 ### バッチアクション
 
@@ -160,6 +161,7 @@
 | **⚙**ボタン | Live Walker | GameEngineからライブインスタンスへのポインタパス |
 | **Props**（Funcs）/  **Find Funcs**（Props） | モーダルダイアログ | バイトコードクロスリファレンス結果（タブ変更なし） |
 | **📦 Generate CT** | 保存ダイアログ | 生成された.CTファイル（baked-invokeまたはフリーズ形式） |
+| **Pivot this property…**（Props、右クリック）*(実験的)* | [Class Pivot](Class-Pivot-ja-JP) タブ | そのフィールド、そのクラスのインスタンス全体で射影される値として（Class Pivot が利用可能なときのみ表示） |
 
 ---
 

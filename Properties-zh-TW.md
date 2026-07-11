@@ -55,6 +55,7 @@
 ## 內容功能表（按右鍵）
 
 - **Find functions using this field**：與內嵌的 Find Funcs 按鈕相同。
+- **Pivot this property…** *（實驗性）*：把這個欄位送到 [Class Pivot](Class-Pivot-zh-TW) 分頁，作為跨擁有類別實例來檢視的**投影值（projected value）**（Class Pivot 依身分或另外選定的 key 欄位分組，而非依這個欄位）。僅在實驗性 Class Pivot 分頁可用時顯示。
 
 ## 批次 Find Funcs（搜尋後選擇性）
 
@@ -102,6 +103,7 @@
 - **finder 按鈕** → [Instances](Instances-zh-TW) 分頁（類別名稱預先填入）。
 - **Find Funcs** → PropertyXrefDialog（模態；留在此分頁中）。
 - **Batch Funcs** → 更新內嵌的 **Funcs** 欄。
+- **Pivot this property…**（右鍵）→ [Class Pivot](Class-Pivot-zh-TW) 分頁 *（實驗性——僅在 Class Pivot 可用時顯示）*。
 
 ## 與 Interesting Funcs and Props 的差異
 

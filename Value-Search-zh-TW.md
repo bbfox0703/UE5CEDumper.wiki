@@ -56,6 +56,7 @@ Value Search 分頁掃描反射的 (UPROPERTY) 欄位，遍歷所有 UObject 實
 - **🔗** — 在 Related 分頁中顯示此實例的相關物件（元件、GAS AttributeSet 等）。
 - **🌍** — Locate in GWorld：從全域 `GWorld` 查找至此實例的最短指標路徑，在 Live Walker 中開啟。
 - **⚙** — Locate in GameEngine：與 GWorld 相同但從 UGameEngine 為根（可以到達 GWorld 無法到達的引擎擁有的物件）。
+- **📊 Pivot** *（實驗性）* — 把這個欄位送到 [Class Pivot](Class-Pivot-zh-TW) 分頁，作為跨該類別實例的**投影值（projected value）**（Class Pivot 依身分或另外選定的 key 欄位分組，而非依這個欄位）。僅在實驗性 Class Pivot 分頁可用時顯示。
 
 **Filter & Sort**（底列，在完整結果集上的伺服器端）：
 - 關鍵詞過濾（任何欄位，不區分大小寫）。
@@ -98,7 +99,7 @@ Value Search 分頁掃描反射的 (UPROPERTY) 欄位，遍歷所有 UObject 實
 
 **選擇一列**以展開並查看下方的**詳細面板**：
 - **Locked offset table**（當所有槽都已匯聚到單個位移時）— 例如 "🔒 Class — Str@0x20, Def@0x24, Dex@0x28, Int@0x2C"。
-- 各槽符合的欄位項目：Lock status | Class.Field path | Value | 按鈕（**Live** / **Addr** / **🌍** / **⚙**）。
+- 各槽符合的欄位項目：Lock status | Class.Field path | Value | 按鈕（**Live** / **Addr** / **🌍** / **⚙** / **📊 Pivot** *（實驗性——把該槽送到 [Class Pivot](Class-Pivot-zh-TW)，僅在該分頁可用時顯示）*）。
 
 所有切換（**Live**、**Locate**、**Copy**）重複使用單值事件；跨物件槽開啟擁有的子物件（元件/AttributeSet）。
 
