@@ -6,7 +6,7 @@ UE5CEDumper 有**兩組獨立的設定**，用來控制它讀取什麼、以及�
 
 | 選單 | 位置 | 控制什麼 |
 |------|------|----------|
-| **⚙ Options**（頂部工具列） | 視窗頂部工具列，位於 **Address:** 選擇器旁邊 —— 在每個分頁都可見 | 全域的讀取／顯示／匯出**形狀**上限（陣列／預覽上限、鑽取深度、CE 字串長度、定位深度）。每個匯出工作階段設定一次即可。 |
+| **⚙ Options**（頂部工具列） | 視窗頂部工具列，位於 **Address:** 選擇器旁邊 —— 在每個分頁都可見 | 全域的讀取／顯示／匯出等設定**限制**上限（陣列／預覽上限、鑽取深度、CE 字串長度、定位深度）。每個匯出工作階段設定一次即可。 |
 | **Options**（Live Walker） | 位於 **Live Walker** 分頁的工具列內，一旦遊走載入資料後才出現 | 針對 **Copy CE XML** 與 **Copy CE Field** 的逐次匯出 **CE 記憶體記錄塑形**（描述格式、鏈折疊、結構攤平、去重等）—— 這就是一般稱為 *CE Export Options* 的面板。 |
 
 兩個選單都會**在重啟後保留**（儲存於 `%LOCALAPPDATA%\UE5CEDumper\ui-options.json`），僅有下述兩個例外（**AOB** 與 **Guess?** 為單一工作階段有效）。
@@ -56,30 +56,30 @@ UE5CEDumper 有**兩組獨立的設定**，用來控制它讀取什麼、以及�
 
 ### Drill Depth
 
-滑桿（範圍 **0 – 8**，預設 **0**）。**CSX export** 與 **Copy CE XML / Copy CE Field** 的指標鑽取深度：每一層中，每個物件指標欄位都會展開成自己的子樹。
+滑桿調節介面（範圍 **0 – 8**，預設 **0**）。**CSX export** 與 **Copy CE XML / Copy CE Field** 的指標鑽取深度：每一層中，每個物件指標欄位都會展開成自己的子樹。
 
-- **0** = 平坦（不鑽取）。
+- **0** = 平坦（不向子節點鑽取）。
 - **1 – 4** = 一般。
-- **5 – 6** = 深層 —— 輸出大小每一層**呈指數成長**（在 `UWorld` 上深度 6 可能產生數 MB 的 CE XML）。深度偏高時，滑桿數值會轉為**琥珀色／紅色**以提示大小影響。
+- **5 – 6** = 深層 —— 輸出大小每一層的節點數可能**呈指數成長**（在 `UWorld` 上深度 6 可能產生數 MB 的 CE XML）。深度過高時，滑桿數值會轉為**琥珀色／紅色**以提示大小影響。
 
 ### Locate in GWorld depth
 
 滑桿（範圍 **1 – 32**，預設 **7**），下方附有 **Deep (nested containers)** 核取方塊。控制 **Locate in GWorld** / **Locate in GameEngine** 前向搜尋（見 [Live Walker](Live-Walker-zh-TW) 頁面）：
 
-- **Depth** —— 廣度優先搜尋從 GWorld 向下追蹤的指標跳躍數上限。愈大能找到愈深的目標，但也愈慢。
-- **Deep (nested containers)** —— 預設關閉。開啟時，搜尋*也會*追蹤儲存在一層 struct-array / struct-set / struct-map 元素內的物件指標（例如只從 `Inventory[3].ItemActor` 被參照的 Actor），讓原本無法抵達的物件仍能被定位。較耗資源，因為它會在每個造訪的節點讀取各個 struct-array 的元素。
+- **Depth** —— 從 GWorld 向下追蹤的指標跳躍節點數上限。設定愈大愈能找到深層的目標，但也愈慢。
+- **Deep (nested containers)** —— 預設關閉。開啟時，搜尋*也會*追蹤儲存在一層 struct-array / struct-set / struct-map 元素內的物件指標（例如只從 `Inventory[3].ItemActor` 被參照的 Actor），讓原本無法抵達的物件仍能被定位。較耗資源，因為它會在巡視每個節點、讀取各個 struct-array 的元素。
 
 即使在未連線時這些設定仍可編輯，因此您可以在執行定位前先調好。
 
 ### Deep container scan cap
 
-滑桿，`2^N`（範圍 **16 – 4096**，預設 **256**）。**Instances** 分頁 **Lookup** *deep* 掃描的每容器元素探測上限 —— 即那種找出埋在巢狀容器（例如 `SaveSlotList[1]…Tunes[N]`）中數值的遞迴下探。只有在快速的淺層查找一無所獲時才會執行。愈高能觸及愈高元素索引的數值，但也愈慢。
+滑桿，`2^N`（範圍 **16 – 4096**，預設 **256**）。**Instances** 分頁 **Lookup** *deep* 掃描的每容器元素探測上限值 —— 即那種找出埋在多重容器（例如 `SaveSlotList[1]…Tunes[N]`）中的深度資料。只有在快速的淺層一無所獲時才會建議設定。數值愈高、能觸及更深的容器，但也愈慢。
 
 ---
 
 ## Part 2 —— Live Walker：Options / CE Export Options 選單
 
-在 **Live Walker** 分頁中，一旦遊走載入資料後，面板工具列就會出現一個 **Options** 下拉選單（其工具提示稱它為 *Copy CE XML / Copy CE Field options*）。這裡的每一項都會改變您匯出的欄位如何變成 **Cheat Engine 記憶體記錄** —— 它**不會**改變您瀏覽時所見的內容。
+在 **Live Walker** 分頁中，一旦載入資料後，面板工具列就會出現一個 **Options** 下拉選單（其工具提示稱它為 *Copy CE XML / Copy CE Field options*）。這裡的每一項都會改變您匯出的欄位如何變成 **Cheat Engine 資料欄位** —— 它**不會**改變您瀏覽時所見的內容。
 
 除非另有說明，每一項都同時套用於 **Copy CE XML** 與 **Copy CE Field**。
 
@@ -89,33 +89,33 @@ UE5CEDumper 有**兩組獨立的設定**，用來控制它讀取什麼、以及�
 
 ### Append +Type
 
-將每個節點的類別／結構／元素類型附加到其 CE **Description** —— 例如 `AbilitySystemComponent (LSAbilitySystemComponent)` 或 `[0] (ShieldAttributeSet)`。被折疊（**Collapse chain**）的主幹永遠不會加上類型。關閉 = 僅名稱。
+將每個節點的類別／結構／元素類型附加到其 CE **Description** —— 例如 `AbilitySystemComponent (LSAbilitySystemComponent)` 或 `[0] (ShieldAttributeSet)`。被折疊（**Collapse chain**）的主幹永遠不會加上類型。關閉 = 不顯示。
 
 *（一條分隔線將上述兩個 Description 選項與下方的結構性選項分開。）*
 
 ### AOB
 
-使用 **AOB** 掃描得到的 GWorld 符號來錨定匯出的根位址，而非寫死的絕對值，使匯出能**在遊戲重啟後存活**。僅當遊走根為 GWorld **且**有可用的 AOB 符號時才可選取 —— 否則此項會被灰化。*（單一工作階段有效 —— 不會在重啟後保留。）*
+使用 **AOB** 掃描得到的 GWorld 符號來定錨匯出的根位址，而非寫死成一個絕對值，使匯出的資料能**在遊戲重啟後正常顯示**。僅當由 GWorld 開始、**且**有可用的 AOB 符號時才可選取 —— 否則此項會被禁用。*（單一工作階段有效 —— 不會在重啟後保留。）*
 
 ### Collapse chain
 
-將多層的 `GWorld → … → target` 指標跳躍折疊成**單一 CE 多層指標項目**（基址 + 一個合併的主幹節點 + 目標欄位及其鑽取）。產生更平坦、更易讀的 CE 結構。僅限 Copy CE XML / Copy CE Field。
+將多層的 `GWorld → … → target` 指標跳躍折疊成**單一 CE 多層指標項目**（基底位址 + 一個合併的主幹節點 + 目標欄位及其子節點展開）。產生更平坦、更易讀的 CE 結構。僅限 Copy CE XML / Copy CE Field。
 
 ### Flatten GAS attributes
 
-針對 GAS 的 `GameplayAttributeData` 結構（HealthPoint、Mana、…），它通常匯出成一個帶有 `BaseValue` / `CurrentValue` 子項的父節點：將這些子項提升為在合併位移處、名為例如 `HealthPoint ▸ BaseValue` 的**同層葉節點** —— 節點更少，在 CE 中更易讀寫。僅限 `GameplayAttributeData` 結構；其他結構保留其巢狀群組。`▸` 段落會遵循 **Append +Offset**；結構類型（**Append +Type**）只在最後顯示一次。
+針對 GAS (`GameplayAttributeData`) 結構（HealthPoint、Mana、…），它通常匯出成一個帶有 `BaseValue` / `CurrentValue` 子項的父節點：將這些子項壓平、減少一層節點、例如將名為 `HealthPoint ▸ BaseValue` 的**同層數值節點**壓平，不用再點擊一層展開樹狀資料，在 CE 中更易閱讀。僅限 `GameplayAttributeData` 結構；其他結構保留其多層次節點狀態。`▸` 段落會遵循 **Append +Offset**；結構類型（**Append +Type**）只在最後顯示一次。
 
 ### Flatten primitive-leaf structs
 
-**Flatten GAS attributes 的超集。** 攤平**任何**其全部內容皆為基本內嵌值（int / float / bool / enum）的終端結構 —— 例如 `Vector`（X/Y/Z）、`Rotator`，或單純的 `{Min, Max}` 配對 —— 成為在合併位移處的 `Struct ▸ Field` 同層葉節點。若結構含有指標／物件、字串（`FString` / `FName` / `FText`）或容器，則保留其巢狀群組（有指標支撐的值永遠不會被攤平）。
+**Flatten GAS attributes 的超集合。** 攤平**任何**其全部內容皆為基本數值（int / float / bool / enum）的未端節點 —— 例如 `Vector`（X/Y/Z）、`Rotator`，或單純的 `{Min, Max}` 組合 —— 壓平為和上一層同一個深度位置、例如變成 `Struct ▸ Field` 同層節點。若結構含有指標／物件、字串（`FString` / `FName` / `FText`）或容器，則保留其巢狀群組（有指標支撐的值永遠不會被攤平）。
 
 ### Flatten leaf records (names/strings)
 
-**Flatten primitive-leaf structs 的超集。** 除了基本純量之外，它也接受 `FName` 與 `FString`（`FString` / `FUtf8String` / `FAnsiString`）欄位作為葉節點 —— 因此像 `{Score, Time, Rank, MsID (FName), PilotName (FString)}` 這樣的存檔資料記錄，其**每一個**欄位都會被提升為 `Struct ▸ Field` 同層葉節點，包括儲存在 `TMap` / `TArray` 內的記錄（每元素群組會折疊成平坦列）。`FName` 呈現為其 4 位元組索引；`FString` 呈現為 CE String（一次 Data 指標解參）。若結構仍含有指標／物件、`FText`、容器，或未解析的巢狀結構，則保留其巢狀群組。
+**Flatten primitive-leaf structs 的超集合。** 除了基本純量之外，它也接受 `FName` 與 `FString`（`FString` / `FUtf8String` / `FAnsiString`）欄位作為葉節點 —— 因此像 `{Score, Time, Rank, MsID (FName), PilotName (FString)}` 這樣的存檔資料記錄，其**每一個**欄位都會被提升為 `Struct ▸ Field` 同層葉節點，包括儲存在 `TMap` / `TArray` 內的記錄（每元素群組會折疊成平坦列）。`FName` 呈現為其 4 位元組索引；`FString` 呈現為 CE String（一次 Data 指標解參）。若結構仍含有指標／物件、`FText`、容器，或未解析的巢狀結構，則保留其巢狀群組。
 
 ### Record Colors…
 
-開啟 **Record Colors** 編輯器。當一個記錄的 `TMap` / `TArray` 被攤平（由上述選項）時，每個元素的列會依**索引奇偶**上色，讓記錄在每元素資料夾消失後仍能在 CE 中視覺上區分。偶數索引（`struct[0]`、`[2]`、…）與奇數索引（`struct[1]`、`[3]`、…）的列會得到不同的文字顏色 —— 從中性的預設調色盤或十六進位值挑選，或按 **Reset** 使用 CE 的主題。預設：偶數 = 天藍色（azure），奇數 = 未設定。會保留。
+開啟 **Record Colors** 不同顏色顯示。當一個記錄的 `TMap` / `TArray` 被攤平（由上述選項）時，每個元素的列會依**索引值的奇數、偶數**而上不同顏色，讓原本同節點的資料，在壓平後，仍能在 CE 中視覺上區分。例如原本有16個陣列結構、每個結構有三筆資料、在一般設計上是分開成16個節點，但是壓平後變成48筆資料在同一層樹狀結構上，使用顏色區分，可以較容易判別資料是原本的哪一組群組。偶數索引（`struct[0]`、`[2]`、…）與奇數索引（`struct[1]`、`[3]`、…）的列會得到不同的文字顏色 —— 可以從預設調色盤或十六進位值自行挑選顏色，或按 **Reset** 使用 CE 的預設顏色。預設：偶數 = 天藍色（azure），奇數 = 未設定。設定會保留下來。
 
 ### Collapse single-leaf pointers
 
@@ -131,7 +131,7 @@ UE5CEDumper 有**兩組獨立的設定**，用來控制它讀取什麼、以及�
 
 ### Guess?
 
-用**猜測的**資料類型（pointer、float、int 等）填補已知 `UPROPERTY` 欄位之間的空隙 —— 對於揭露沒有反射中繼資料的原生（非反射）C++ 成員很有用，但雜訊較多。預設關閉；面板在某些情境下可能會自動勾選它。*（單一工作階段有效 —— 不會在重啟後保留。）*
+用**猜測**資料類型（pointer、float、int 等）填補已知 `UPROPERTY` 欄位之間的記憶體空隙 —— 對於揭露沒有反射中繼資料的原生（非反射）C++ 成員很有用，但雜訊較多。預設關閉；面板在某些情境下可能會自動啟用它。*（單一工作階段有效 —— 不會在重啟後保留。）*
 
 ---
 
