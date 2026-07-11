@@ -177,6 +177,7 @@
 
 ## Related Pages
 
+- [Live Funcs](Live-Funcs-zh-TW) — **行為式**的對應工具：用「執行動作、看什麼被觸發」來找函式，而不是猜名字。
 - [Live Walker](Live-Walker-zh-TW) — 在 GWorld 圖中走動並檢查實況物件；用於深入挖掘此處發現的函數/屬性目標。
 - [Value Search](Value-Search-zh-TW) — 原始記憶體值掃描器；通過查找您知道但不知道其屬性名稱的值來補充 Interesting Props。
 - [Instances](Instances-zh-TW) — 實例查詢；由按列 **inst 交付使用以預填充類別名稱並搜尋實況物件。

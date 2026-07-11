@@ -177,6 +177,7 @@
 
 ## 関連ページ
 
+- [Live-Funcs](Live-Funcs-ja-JP) — **挙動ベース**の対になる機能：名前を推測する代わりに、アクションを *実行* して何が発火したかで関数を見つけます。
 - [Live-Walker](Live-Walker-ja-JP) — GWorldグラフ内のライブオブジェクトをウォークして検査。ここで発見された関数/プロパティターゲットをドリルダウンするのに使用。
 - [Value-Search](Value-Search-ja-JP) — 生メモリ値スキャナ。プロパティ名は知らないがあなたが知っている値を見つけることでInteresting Propsを補完。
 - [Instances](Instances-ja-JP) — インスタンスファインダー。行ごと**inst**ハンドオフで使用してクラス名を事前入力してライブオブジェクトを検索。

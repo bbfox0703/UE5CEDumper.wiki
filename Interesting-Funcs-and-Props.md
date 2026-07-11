@@ -177,6 +177,7 @@ Thresholds: Funcs default to 5, Props default to 4. Tune via **Show All** toggle
 
 ## Related Pages
 
+- [Live-Funcs](Live-Funcs) — the **behaviour-based** counterpart: find a function by *performing* the action and seeing what fired, instead of guessing its name.
 - [Live-Walker](Live-Walker) — walk and inspect live objects in the GWorld graph; used to drill into function/property targets discovered here.
 - [Value-Search](Value-Search) — raw memory value scanner; complements Interesting Props by finding values you know but whose property name you don't.
 - [Instances](Instances) — instance finder; used by the per-row **inst** handoff to pre-fill class name and search for live objects.
