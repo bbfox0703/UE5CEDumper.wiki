@@ -20,6 +20,18 @@ Starting a recording forces the game-thread ProcessEvent hook to install, so no 
 6. **Earliest first**: an action's entry point fires *before* the reactions it triggers, so turn on **Earliest first** (sort by the **Order** column, ascending) to float the true opener to the top. This is the causal, name-independent signal.
 7. **Act**: click **Live** on a row to open that function in [Live-Walker](Live-Walker) on a live instance (it falls back to Class Struct if no instance is live), where you can invoke it. **Name** copies the function name.
 
+## Finding periodic timer callbacks (idle window)
+
+The workflow above finds the function behind a **one-off** action. The **inverse** finds a function that fires on a **repeating timer** — the callback driving a cooldown, a respawn, a damage-over-time tick, or a periodic AI decision.
+
+1. Get into the state you want to inspect (e.g. stand in a damage-over-time area, or somewhere a value regenerates on a timer).
+2. Press **Start** and stand **idle for ~15–20 seconds** — long enough for the slowest timer of interest to fire at least ~4 times.
+3. Press **Stop**, then turn on **Periodic only**.
+
+What remains are functions firing at a **regular cadence** outside the per-frame Tick band — tagged **Timer** in the **Kind** column, with the measured interval in the **Period** column. The tab measures each function's inter-arrival regularity, so per-frame Tick (and irregular, input-driven functions) are filtered out. Example: an idle recording on one UE4 game flagged a Blueprint's `TryAttackEnable` at a steady **~325 ms** — a real ~3 Hz timer — out of ~90 functions.
+
+**Limit:** only **UFUNCTION-bound** timers are visible (a Blueprint *Set Timer by Event / Function Name*, or a dynamic-delegate timer). A native C++ `SetTimer(this, &UClass::Method)` calls its callback directly and **bypasses ProcessEvent**, so it never appears here — the same fundamental limit as the rest of this tab.
+
 ## Reading the results / Columns
 
 | Column | Meaning |
@@ -28,10 +40,11 @@ Starting a recording forces the game-thread ProcessEvent hook to install, so no 
 | **Calls** | How many times the function fired during the window. |
 | **Δ vs base** | **NEW** if it never fired at baseline, or **+N** if it fired more than baseline. |
 | **Type** | **Event** / **Deleg** / **Call** / native — derived from FunctionFlags. |
-| **Kind** | **UI** marks a transient widget method. |
+| **Kind** | **Timer** marks a periodic timer-cadence callback; **UI** marks a transient widget method. |
 | **Class** | The class that owns the function. |
 | **Function** | The UFunction name. |
 | **Params** | The function's parameters. |
+| **Period** | For a periodic function, the measured firing interval (e.g. `325 ms`, `1 s`); blank otherwise. |
 
 A keyword filter box narrows the list (space = AND over function + class name). **Refresh** re-pulls the current counts and **Clear** resets the recording. **Live** and **Name** are per-row actions.
 

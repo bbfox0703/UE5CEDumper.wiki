@@ -105,6 +105,20 @@
 
 透過設定各軸分量（每個 **−100 % … +100 %**）來傾斜重力。這是**僅方向**——DLL 會正規化為單位向量，因此單軸值會塌縮成該軸；它**不會**改變強度（那請用 Gravity 卡）。混合各軸來傾斜：例如 `X=+100 %, Z=−100 %` → 對角線；`X=+100 %, Z=0` 讓重力沿 +X 拉（在牆上走）。預設 `(0, 0, −100 %)` = 正下方。**Apply / Reset / ↻ / 🌍 Locate**。需要 UE5.4+ 且有反射的 `GravityDirection`（5.4 之前的遊戲顯示 *Unavailable*）。
 
+### Time Dilation
+
+以反射解析的時間膨脹 float 來放慢、凍結或加速**遊戲時間**，每 ~250 ms 重新確立一次，讓 slow-mo 能力或過場動畫的時間軌無法把它還原。
+
+- **Player only**——*關閉*時寫入整個世界的 `AWorldSettings.TimeDilation`，因此**一切**都變慢（敵人、投射物、物理）；*開啟*時只寫入玩家 pawn 的 `AActor.CustomTimeDilation`。
+- 拖動滑桿（**0 – 3×**）或按下一個 preset（**Freeze / ¼× / ½× / 1× / 2×**），然後 **Apply**。**Reset** 還原遊戲的自然值並貼回 1×；**↻** 重新讀取即時狀態。
+- `1×` = 正常、`0.5×` = 半速、`0` = 凍結。字面上的 `0` 在某些遊戲上可能讓物理不穩定——用像 `0.05×` 這樣的小值來做近乎凍結的效果。
+
+保持的值存在 DLL 中，因此能撐過 UI 重新連線（重新連線時會顯示目前所啟用的狀態），而你上次的滑桿值 + 目標會在 UI 重啟後仍被記住。**Add to CE / Save .CT** 會把它以一筆開／關記錄送出。
+
+> 被遊戲自己的選單暫停的世界無法用這種方式推進，而作用中的 Sequencer／過場動畫時間軌會在覆寫與其相爭時短暫閃動。僅限單人遊戲。
+
+要找出某個時間膨脹所影響的*冷卻／倒數計時*，或驅動它的 timer callback，見 [Live Funcs](Live-Funcs-zh-TW)。
+
 ### Force Mouse Cursor
 
 **Force ON / OFF / ↻** 會寫入本地 PlayerController 的 `bShowMouseCursor`——當遊戲隱藏了游標但你想用 Cursor Teleport 時很方便。一次性：每幀重設該旗標的遊戲可能把它還原，而被捕捉的 input mode 仍可能隱藏游標。
@@ -126,9 +140,9 @@
 
 ### CE Export
 
-**Add action records to CE** 會把 **17 筆瞬時傳送記錄**（Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all）**加上 3 個移動開／關切換**（Move Speed / Gravity / Super Jump，以目前滑桿 % 烘焙）透過 AOBMaker 送入開啟的 Cheat Engine 表格。傳送記錄觸發一次後自動取消勾選；移動記錄在勾選時保持啟用（由 DLL 保持該值）。需要 AOBMaker 外掛已連線。
+**Add action records to CE** 會把 **17 筆瞬時傳送記錄**（Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all）**加上 3 個移動開／關切換**（Move Speed / Gravity / Super Jump，以目前滑桿 % 烘焙）**以及 2 個時間膨脹開／關切換**（World / Player，以目前的時間膨脹值烘焙）透過 AOBMaker 送入開啟的 Cheat Engine 表格。傳送記錄觸發一次後自動取消勾選；移動／時間記錄在勾選時保持啟用（由 DLL 保持該值）。需要 AOBMaker 外掛已連線。
 
-**Save .CT…** 是 AOBMaker 未連線時的後備：它寫出一個含相同 17 筆記錄 + 3 個切換的 Cheat Engine `.CT` 檔。透過 CE **File → Open** 匯入。
+**Save .CT…** 是 AOBMaker 未連線時的後備：它寫出一個含相同 17 筆記錄 + 3 個移動 + 2 個時間膨脹切換的 Cheat Engine `.CT` 檔。透過 CE **File → Open** 匯入。
 
 ---
 

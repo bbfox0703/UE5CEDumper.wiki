@@ -105,6 +105,20 @@ markers（Save / Recall / Recall-last）、BugItGo、Debug Camera、および Go
 
 軸ごとの成分（各 **−100 % … +100 %**）を設定して重力を傾けます。これは**方向のみ**です — DLL は単位ベクトルに正規化するので単一軸の値はその軸に収束します；強度は**変えません**（それは Gravity カードで）。傾けるには軸を混ぜます：例：`X=+100 %, Z=−100 %` → 対角線；`X=+100 %, Z=0` は重力を +X 方向に引きます（壁を歩く）。デフォルト `(0, 0, −100 %)` = 真下。**Apply / Reset / ↻ / 🌍 Locate**。反射された `GravityDirection` を持つ UE5.4+ が必要です（5.4 より前のゲームは *Unavailable* と表示）。
 
+### Time Dilation
+
+リフレクションで解決した dilation の float を強制することで、**ゲーム内時間**を遅く／停止／速くします。約 250 ms ごとに再確立するので、スロー系アビリティやカットシーンのタイムトラックでも元に戻せません。
+
+- **Player only** — *オフ*ではワールド全体の `AWorldSettings.TimeDilation` を書き込むので、**すべて**（敵、投射物、物理）が遅くなります；*オン*ではプレイヤー pawn の `AActor.CustomTimeDilation` だけを書き込みます。
+- スライダー（**0 – 3×**）をドラッグするか、プリセット（**Freeze / ¼× / ½× / 1× / 2×**）を押してから **Apply**。**Reset** はゲーム本来の値を復元しスライダーを 1× にスナップ；**↻** はライブ状態を再読み取りします。
+- `1×` = 通常、`0.5×` = 半速、`0` = 停止。素の `0` は一部のゲームで物理を不安定にすることがあります — ほぼ停止させたい場合は `0.05×` のような小さな値を使ってください。
+
+保持される値は DLL 内にあるので UI 再接続を生き延び（再接続すると現在有効な状態が表示されます）、最後のスライダー値 + 対象は UI 再起動をまたいで記憶されます。**Add to CE / Save .CT** は on/off レコードとして送ります。
+
+> ゲーム自身のメニューで一時停止したワールドはこの方法ではステップできません；アクティブな Sequencer／カットシーンのタイムトラックは、オーバーライドと競合して一瞬ちらつきます。シングルプレイヤー専用。
+
+dilation が影響する*クールダウン／カウントダウン*、あるいはそれを駆動するタイマーコールバックを探すには、[Live Funcs](Live-Funcs-ja-JP) を参照してください。
+
 ### Force Mouse Cursor
 
 **Force ON / OFF / ↻** はローカル PlayerController の `bShowMouseCursor` を書き込みます — ゲームがカーソルを隠すが Cursor Teleport を使いたいときに便利です。ワンショット：毎フレームこのフラグを再設定するゲームは元に戻す場合があり、キャプチャされた入力モードは依然としてカーソルを隠せます。
@@ -126,9 +140,9 @@ markers（Save / Recall / Recall-last）、BugItGo、Debug Camera、および Go
 
 ### CE Export
 
-**Add action records to CE** は **17 個の瞬間的テレポートレコード**（Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all）**プラス 3 個の移動 on/off トグル**（Move Speed / Gravity / Super Jump、現在のスライダー % で焼き込み）を AOBMaker 経由で開いている Cheat Engine テーブルに送ります。テレポートレコードは一度発火して自動でチェックが外れ、移動レコードはチェック中は有効なまま（DLL が値を保持）です。AOBMaker プラグインの接続が必要です。
+**Add action records to CE** は **17 個の瞬間的テレポートレコード**（Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all）**プラス 3 個の移動 on/off トグル**（Move Speed / Gravity / Super Jump、現在のスライダー % で焼き込み）**および 2 個の時間膨張 on/off トグル**（World / Player、現在の dilation で焼き込み）を AOBMaker 経由で開いている Cheat Engine テーブルに送ります。テレポートレコードは一度発火して自動でチェックが外れ、移動／時間レコードはチェック中は有効なまま（DLL が値を保持）です。AOBMaker プラグインの接続が必要です。
 
-**Save .CT…** は AOBMaker が未接続のときのバックアップです：同じ 17 レコード + 3 トグルを持つ Cheat Engine `.CT` ファイルを書き出します。CE **File → Open** でインポートしてください。
+**Save .CT…** は AOBMaker が未接続のときのバックアップです：同じ 17 レコード + 3 個の移動 + 2 個の時間膨張トグルを持つ Cheat Engine `.CT` ファイルを書き出します。CE **File → Open** でインポートしてください。
 
 ---
 

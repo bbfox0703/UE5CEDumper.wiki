@@ -38,13 +38,13 @@
 | **[Properties](Properties-zh-TW)** | 透過 **名稱** 跨所有類別搜尋 UPROPERTY 欄位（可選深層結構體/容器下降）——用於當你知道欄位叫「Health」但不知道哪個類別持有它時。 |
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW)** | 利用評估分數來列出候選清單——直接跳至傳送/傷害/金錢函式和 HP/黃金/統計屬性，而不是手動掃描數千個。 |
 | **[Console](Console-zh-TW)** | 發現並單擊調用 **UFUNCTION(exec)** 指令（開發人員策劃的作弊介面）——以及為什麼大多數引擎 `UCheatManager` 作弊在發行版本中不起作用（其主體被編譯出去），而遊戲特定的作弊通常仍然有效。 |
-| **[Live Funcs](Live-Funcs-zh-TW)** | **行為式**函式發現——錄下你做某個動作（開商店、衝刺）時遊戲實際呼叫了哪些 UFunction，再把因果入口排到最上面。當名字猜不出來時，Interesting Functions 的互補工具。 |
+| **[Live Funcs](Live-Funcs-zh-TW)** | **行為式**函式發現——錄下你做某個動作（開商店、衝刺）時遊戲實際呼叫了哪些 UFunction，再把因果入口排到最上面——或以一次閒置視窗錄製標記出**週期性 timer** callback。當名字猜不出來時，Interesting Functions 的互補工具。 |
 
 **即時工具**
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、到處傳送（markers、游標、座標、面向方向），並強制常見的作弊功能 (如果存在)（God Mode、Move Speed、Gravity、Super Jump），外加 Global Pointers → CE symbols 與 CE 匯出。部分為實驗性功能。 |
+| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、到處傳送（markers、游標、座標、面向方向），並強制常見的作弊功能 (如果存在)（God Mode、Move Speed、Gravity、Super Jump、Time Dilation），外加 Global Pointers → CE symbols 與 CE 匯出。部分為實驗性功能。 |
 
 **Cheat Engine 整合**
 

@@ -22,16 +22,29 @@
 6. **Earliest first** — 一個動作的入口點會「早於」它所觸發的那些反應被呼叫，因此依呼叫順序（Order 欄，遞增）排序會讓真正的開啟者浮到最上方。這就是那個與名稱無關的因果訊號。
 7. 動手 — 對某一列點 **Live**，即可在 Live Walker 中以一個 live instance 開啟該函式（若無 live instance 則退回 Class Struct），你可以在那裡對它做 invoke；**Name** 則複製函式名稱。
 
+## Finding periodic timer callbacks (idle window)
+
+上面的流程能找出某個**一次性**動作背後的函式。**反過來**，則能找出以**重複 timer** 觸發的函式——驅動冷卻、重生、持續傷害（DoT）tick，或週期性 AI 決策的那個 callback。
+
+1. 進入你想檢查的狀態（例如站在持續傷害的區域裡，或某個數值會依 timer 回復的地方）。
+2. 按 **Start**，然後**靜置不動約 15–20 秒**——長到足以讓你關注的最慢 timer 至少觸發 ~4 次。
+3. 按 **Stop**，然後開啟 **Periodic only**。
+
+留下來的，就是在每幀 Tick 範圍之外、以**規律節奏**觸發的函式——在 **Kind** 欄標記為 **Timer**，並在 **Period** 欄顯示測得的間隔。本分頁會量測每個函式到達間隔的規律性，因此每幀的 Tick（以及不規律、由輸入驅動的函式）都會被濾掉。實際例子：在某款 UE4 遊戲上做一次閒置錄製，從 ~90 個函式中標記出一個 Blueprint 的 `TryAttackEnable`，其穩定維持在 **~325 ms**——一個真正的 ~3 Hz timer。
+
+**限制：** 只有**綁定 UFUNCTION** 的 timer 才看得到（一個 Blueprint 的 *Set Timer by Event / Function Name*，或一個 dynamic-delegate timer）。native C++ 的 `SetTimer(this, &UClass::Method)` 會直接呼叫它的 callback 並**繞過 ProcessEvent**，因此永遠不會出現在這裡——與本分頁其餘部分相同的根本限制。
+
 ## Columns
 
 - **Order** — 第一次觸發時在呼叫串流中的位置（越小＝越早＝越可能是入口點）
 - **Calls** — 觸發次數
 - **Δ vs base** — NEW，或當它比 baseline 觸發得更頻繁時顯示 +N
 - **Type** — Event／Deleg／Call／native（取自 FunctionFlags）
-- **Kind** — "UI" 標記一個短命 widget 的方法
+- **Kind** — "Timer" 標記一個週期性 timer 節奏的 callback；"UI" 標記一個短命 widget 的方法
 - **Class**
 - **Function**
 - **Params**
+- **Period** — 對週期性函式，測得的觸發間隔（例如 `325 ms`、`1 s`）；否則留空
 
 ## Limits — What It Can and Can't See
 

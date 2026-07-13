@@ -38,13 +38,13 @@
 | **[Properties](Properties-ja-JP)** | すべてのクラス全体で UPROPERTY フィールドを **名前で** 検索します（オプションの深いストラクト/コンテナ降下付き）— フィールドが「Health」と呼ばれることはわかっているが、どのクラスが所有しているかわからない場合。 |
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP)** | スコア付き候補リストが存在する理由 — 何千もの手動スキャンの代わりに、テレポート/ダメージ/マネー関数、HP/ゴールド/ステータトプロパティに直接ジャンプします。 |
 | **[Console](Console-ja-JP)** | **UFUNCTION(exec)** コマンド（開発者がキュレートしたチートサーフェス）を発見し、ワンクリックで呼び出します — およびほとんどのエンジン `UCheatManager` チートがシッピングビルドで何もしない理由（本体がコンパイル出力される）、一方ゲーム固有のコマンドがしばしば機能し続ける理由について。 |
-| **[Live Funcs](Live-Funcs-ja-JP)** | **挙動ベース**の関数発見 — アクション（ショップを開く、ダッシュ）を実行したときにゲームが実際に呼び出す UFunction を記録し、原因となるエントリポイントを先頭にランク付けします。名前が推測できない場合の Interesting Functions の対になる存在。 |
+| **[Live Funcs](Live-Funcs-ja-JP)** | **挙動ベース**の関数発見 — アクション（ショップを開く、ダッシュ）を実行したときにゲームが実際に呼び出す UFunction を記録し、原因となるエントリポイントを先頭にランク付けします — あるいはアイドルウィンドウの記録で**周期的なタイマー**コールバックをフラグ付けします。名前が推測できない場合の Interesting Functions の対になる存在。 |
 
 **ライブツール**
 
 | ページ | 内容 |
 |--------|------|
-| **[Teleport](Teleport-ja-JP)** | ライブのプレイヤーツールキット — pawn／カメラのポーズを読み、動き回り（markers、カーソル、座標、向いている方向）、一般的なチート（God Mode、Move Speed、Gravity、Super Jump）を強制、加えて Global Pointers → CE symbols と CE エクスポート。一部のカードは実験的です。 |
+| **[Teleport](Teleport-ja-JP)** | ライブのプレイヤーツールキット — pawn／カメラのポーズを読み、動き回り（markers、カーソル、座標、向いている方向）、一般的なチート（God Mode、Move Speed、Gravity、Super Jump、Time Dilation）を強制、加えて Global Pointers → CE symbols と CE エクスポート。一部のカードは実験的です。 |
 
 **Cheat Engine 統合**
 

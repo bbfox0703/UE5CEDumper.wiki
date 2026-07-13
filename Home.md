@@ -38,13 +38,13 @@
 | **[Properties](Properties)** | Search UPROPERTY fields **by name** across all classes (with optional deep struct/container descent) — for when you know the field is called "Health" but not which class owns it. |
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props)** | Why the scored candidate lists exist — jump straight to teleport/damage/money functions and HP/gold/stat properties instead of hand-scanning thousands. |
 | **[Console](Console)** | Discover and one-click invoke **UFUNCTION(exec)** commands (the dev-curated cheat surface) — and why most engine `UCheatManager` cheats do nothing in shipping builds (their bodies are compiled out), while game-specific ones often still work. |
-| **[Live Funcs](Live-Funcs)** | **Behaviour-based** function discovery — record which UFunctions the game actually calls when you perform an action (open a shop, dash), then rank the causal entry point to the top. The counterpart to Interesting Functions when the name is unguessable. |
+| **[Live Funcs](Live-Funcs)** | **Behaviour-based** function discovery — record which UFunctions the game actually calls when you perform an action (open a shop, dash), then rank the causal entry point to the top — or flag **periodic timer** callbacks with an idle-window recording. The counterpart to Interesting Functions when the name is unguessable. |
 
 **Live tools**
 
 | Page | What it covers |
 |------|----------------|
-| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction), and force common cheats (God Mode, Move Speed, Gravity, Super Jump), plus Global Pointers → CE symbols and CE export. Some cards are experimental. |
+| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction), and force common cheats (God Mode, Move Speed, Gravity, Super Jump, Time Dilation), plus Global Pointers → CE symbols and CE export. Some cards are experimental. |
 
 **Cheat Engine integration**
 

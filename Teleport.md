@@ -105,6 +105,20 @@ A persistent high-jump toggle over `JumpZVelocity`. The slider is jump **height*
 
 Tilts gravity by setting per-axis components (each **−100 % … +100 %**). This is **direction only** — the DLL normalizes to a unit vector, so a single-axis value collapses to the axis; it does **not** change strength (use the Gravity card for that). Mix axes to tilt: e.g. `X=+100 %, Z=−100 %` → diagonal; `X=+100 %, Z=0` pulls gravity along +X (walk on a wall). Default `(0, 0, −100 %)` = straight down. **Apply / Reset / ↻ / 🌍 Locate**. Needs UE5.4+ with a reflected `GravityDirection` (pre-5.4 games show *Unavailable*).
 
+### Time Dilation
+
+Slow, freeze, or speed up **game time** by forcing a reflected dilation float, re-asserted every ~250 ms so a slow-mo ability or a cutscene time track can't revert it.
+
+- **Player only** — *off* writes the whole world's `AWorldSettings.TimeDilation`, so **everything** slows (enemies, projectiles, physics); *on* writes just the player pawn's `AActor.CustomTimeDilation`.
+- Drag the slider (**0 – 3×**) or press a preset (**Freeze / ¼× / ½× / 1× / 2×**), then **Apply**. **Reset** restores the game's natural value and snaps back to 1×; **↻** re-reads the live state.
+- `1×` = normal, `0.5×` = half speed, `0` = frozen. A literal `0` can destabilise physics on some games — use a small value like `0.05×` for a near-freeze.
+
+The held value lives in the DLL, so it survives a UI reconnect (reconnecting shows whatever is engaged), and your last slider value + target are remembered across UI restarts. **Add to CE / Save .CT** ship it as an on/off record.
+
+> A world paused by the game's own menu can't be stepped this way, and an active Sequencer/cutscene time track will briefly flicker as the override fights it. Single-player only.
+
+To find the *cooldown/countdown* a dilation affects, or the timer callback that drives it, see [Live Funcs](Live-Funcs).
+
 ### Force Mouse Cursor
 
 **Force ON / OFF / ↻** writes the local PlayerController's `bShowMouseCursor` — handy when a game hides the cursor but you want Cursor Teleport. One-shot: a game that re-sets the flag every frame may revert it, and a captured input mode can still hide the cursor.
@@ -126,9 +140,9 @@ Enable = register the symbol; disable = unregister (and free any buffer). Pushed
 
 ### CE Export
 
-**Add action records to CE** ships **17 momentary teleport records** (Save 1-3, Recall 1-3, Recall last, BugIt, BugItGo, Cursor, Get POV, Get current coords, TP facing direction, TP to coordinates, Cursor ON, Cursor OFF, Clear all) **plus 3 movement on/off toggles** (Move Speed / Gravity / Super Jump, baked at the current slider %) into the open Cheat Engine table via AOBMaker. Teleport records fire once and auto-untick; movement records stay on while ticked (the DLL holds the value). Requires the AOBMaker plugin connected.
+**Add action records to CE** ships **17 momentary teleport records** (Save 1-3, Recall 1-3, Recall last, BugIt, BugItGo, Cursor, Get POV, Get current coords, TP facing direction, TP to coordinates, Cursor ON, Cursor OFF, Clear all) **plus 3 movement on/off toggles** (Move Speed / Gravity / Super Jump, baked at the current slider %) **and 2 time-dilation on/off toggles** (World / Player, baked at the current dilation) into the open Cheat Engine table via AOBMaker. Teleport records fire once and auto-untick; movement/time records stay on while ticked (the DLL holds the value). Requires the AOBMaker plugin connected.
 
-**Save .CT…** is the backup for when AOBMaker isn't connected: it writes a Cheat Engine `.CT` file with the same 17 records + 3 toggles. Import via CE **File → Open**.
+**Save .CT…** is the backup for when AOBMaker isn't connected: it writes a Cheat Engine `.CT` file with the same 17 records + 3 movement + 2 time-dilation toggles. Import via CE **File → Open**.
 
 ---
 
