@@ -55,6 +55,7 @@
 
 - **Find functions using this field**：インライン Find Funcs ボタンと同じ。
 - **Pivot this property…** *(実験的)*：このフィールドを [Class Pivot](Class-Pivot-ja-JP) タブに、所有クラスのインスタンス全体で検証する**射影値（projected value）**として送ります（Class Pivot は同一性または別途選んだ key フィールドでグループ化し、このフィールドではしません）。実験的 Class Pivot タブが利用可能なときのみ表示。
+- **Force field ▸** *(実験的)*：このフィールドを、行のクラスの**すべてのライブインスタンス**全体で特定の値に保持します。DLL によって再適用されるため、ゲームが元に戻すことはできません — **Force ON / OFF**（`BoolProperty`、例：`bIsInvisible`）、**Force → null**（強参照の `ObjectProperty`、例：敵の `TargetActor` — ゲームが後でそのポインタをデリファレンスするとクラッシュする可能性があると確認ダイアログが警告します）、または **Force value…**（入力した値に保持される数値フィールド）。タブ下部の **"Forced fields (N held)"** ストリップにアクティブな保持が一覧表示されます（それぞれ ✕ 付き、加えて **Clear all**）。**N held = 0** は、そのクラス/フィールドが現時点で何にもマッチしなかったことを意味します — 正直な no-op のシグナルなので、戦闘に入る/対象をスポーンさせてから再度 force してください。**Freeze**（AOBMaker を介したクラス全体の Cheat Engine スクリプト）とは異なり、これはアプリ内 DLL 保持であり、CE プラグインは不要です。実験的機能のオプトインがオンのときのみ表示。
 
 ## バッチ Find Funcs（オプション、検索後）
 

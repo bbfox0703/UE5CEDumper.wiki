@@ -55,6 +55,7 @@ Each result row has a button bar (right side):
 
 - **Find functions using this field**: Same as the inline Find Funcs button.
 - **Pivot this property…** *(experimental)*: Send this field to the [Class Pivot](Class-Pivot) tab as a **projected value** to inspect across the owning class's instances (Class Pivot groups by identity or a separately-chosen key field, not by this field). Shown only when the experimental Class Pivot tab is available.
+- **Force field ▸** *(experimental)*: Hold this field at a value across **every live instance** of the row's class, re-asserted by the DLL so the game can't revert it — **Force ON / OFF** (a `BoolProperty`, e.g. `bIsInvisible`), **Force → null** (a strong `ObjectProperty`, e.g. an enemy's `TargetActor` — a confirm warns it can crash if the game later dereferences that pointer), or **Force value…** (a numeric field held at a value you enter). A **"Forced fields (N held)"** strip at the bottom of the tab lists the active holds (each with a ✕, plus **Clear all**); **N held = 0** means the class/field matched nothing right now — an honest no-op signal, so enter combat / spawn the target and re-force. Unlike **Freeze** (a class-wide Cheat Engine script via AOBMaker), this is an in-app DLL hold and needs no CE plugin. Shown only when the experimental features opt-in is on.
 
 ## Batch Find Funcs (optional post-search)
 

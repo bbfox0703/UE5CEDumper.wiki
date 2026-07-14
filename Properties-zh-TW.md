@@ -56,6 +56,7 @@
 
 - **Find functions using this field**：與內嵌的 Find Funcs 按鈕相同。
 - **Pivot this property…** *（實驗性）*：把這個欄位送到 [Class Pivot](Class-Pivot-zh-TW) 分頁，作為跨擁有類別實例來檢視的**投影值（projected value）**（Class Pivot 依身分或另外選定的 key 欄位分組，而非依這個欄位）。僅在實驗性 Class Pivot 分頁可用時顯示。
+- **Force field ▸** *（實驗性）*：把這個欄位在該列類別的**所有即時實例**上 hold 在某個值，並由 DLL 重新斷言（re-assert），讓遊戲無法將其還原 — **Force ON / OFF**（`BoolProperty`，例如 `bIsInvisible`）、**Force → null**（強參考的 `ObjectProperty`，例如敵人的 `TargetActor` — 確認對話方塊會警告：若遊戲之後解參考該指標，可能會造成崩潰），或 **Force value…**（將數值欄位 hold 在您輸入的值）。分頁底部有一條 **「Forced fields (N held)」** 狀態列，列出目前作用中的 hold（每一項都附一個 ✕，另有 **Clear all**）；**N held = 0** 表示該類別/欄位目前沒有比對到任何東西 — 這是一個誠實的 no-op 訊號，因此請進入戰鬥／生成目標後再重新 force。不同於 **Freeze**（透過 AOBMaker 的全類別 Cheat Engine 指令碼），這是應用程式內的 DLL hold，不需要 CE 外掛程式。僅在開啟實驗性功能後顯示。
 
 ## 批次 Find Funcs（搜尋後選擇性）
 

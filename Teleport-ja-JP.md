@@ -162,6 +162,10 @@ pawn の CharacterMovement を `MOVE_Flying` に強制し、キーボードで�
 
 毎 tick、カメラから視線方向に線をトレースし、遮っている最も近いものがワールドジオメトリ（壁／柱）なら不可視にします。敵、NPC、自分のキャラクターは決して隠されません。**Pierce depth** は隠す最も近いオブジェクトの数を設定します（1 = 最も近いもの、2 = それ＋その奥の壁、…）。**See-through ON / OFF / ↻**、加えて **Add to CE**（AOBMaker のみ）。衝突と可視メッシュを別々のアクターに分けるゲーム（例：FF7 Rebirth の `CollisionAssetActor`）では、線が不可視のプロキシに当たるので可視効果はありません。
 
+### Stealth Meter *(実験的)*
+
+プレイヤー pawn（およびその所有コンポーネント）上の数値の「visibility / noise / detection / awareness」メーターを自動検出し、**0** に保持することで、そのメーターを読む検知が満たされないようにします。Unreal には**汎用的な検知フラグは存在しません** — これはゲームがそのようなリフレクションで公開されたフィールドを持つ場合にのみ機能します。**Detect meter**（読み取り専用 — ロックオンしたフィールド、例：`BP_Player_C::Visibility` を表示するので確認できます）をクリックし、次に **Hold @0**；**Reset** で解放します。何も見つからない場合は、代わりに [Properties](Properties-ja-JP) タブで検索し（例：`visib`、`detect`、`noise`、`aware`）、そこで数値フィールドを 0 に Force してください。この保持はそのフィールドのクラスのすべてのライブインスタンスに適用されます（バッジがその数を表示）。シングルプレイヤー専用。
+
 ### Experimental Hotkeys *(実験的)*
 
 実験的トグル（Keep Foreground ON/OFF、Fly toggle、See-through toggle）のグローバルホットキー。Hotkey Settings と同じ方法でバインドします（**Set** してコンボを押す）。
@@ -169,6 +173,10 @@ pawn の CharacterMovement を `MOVE_Flying` に強制し、キーボードで�
 ### Standalone Trainer (no DLL) *(実験的)*
 
 このゲームの GWorld ポインタチェーン + オフセットを自己完結型の Cheat Engine Lua トレーナー（Move Speed / Gravity / Super Jump / God Mode / 座標 TP）に焼き込み、AOBMaker 経由で Cheat Engine にプッシュします。その後は **DLL なしで**動作します。この正確なゲームビルドでのみ有効 — パッチ後は再生成してください。AOBMaker プラグインが必要です。
+
+### Quick-jump navigation *(実験的)*
+
+Teleport タブ内の任意の場所を右クリックすると、そのタブのカードのメニューがポップアップします；いずれかをクリックするとそこへ直接スクロールします。リストは現在表示されているカードから構築されるため、非表示／実験的なカードは決して表示されません。
 
 ---
 

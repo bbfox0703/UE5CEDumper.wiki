@@ -162,6 +162,10 @@
 
 每一 tick 從攝影機沿視線方向射出一條線，若擋路的最近物件是世界幾何體（牆／柱），就讓它隱形。敵人、NPC 與你自己的角色永遠不會被隱藏。**Pierce depth** 設定要隱藏多少個最近的物件（1 = 最近的、2 = 它加上後面的牆、…）。**See-through ON / OFF / ↻**，外加 **Add to CE**（僅限 AOBMaker）。在把碰撞與可見網格拆成獨立 actor 的遊戲上（例如 FF7 Rebirth 的 `CollisionAssetActor`），射線會命中隱形的代理，因此沒有可見效果。
 
+### Stealth Meter *（實驗性）*
+
+自動在玩家 pawn（及其所擁有的 components）上找出一個數值型的「visibility／noise／detection／awareness」計量值並把它保持在 **0**，讓讀取該計量值的偵測系統永遠不會累積。Unreal **沒有通用的偵測旗標**——這只在遊戲有暴露這樣一個反射欄位時才有效。點擊 **Detect meter**（唯讀——它會顯示它鎖定到的欄位，例如 `BP_Player_C::Visibility`，讓你可以核對），然後 **Hold @0**；**Reset** 釋放它。若找不到任何東西，改到 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`）並在那裡把一個數值欄位 Force 成 0。此保持會套用到該欄位類別的每一個 live instance（徽章顯示有多少個）。僅限單人遊戲。
+
 ### Experimental Hotkeys *（實驗性）*
 
 實驗性切換的全域熱鍵（Keep Foreground ON/OFF、Fly toggle、See-through toggle）。綁定方式與 **Hotkey Settings** 相同（**Set**，然後按下組合鍵）。
@@ -169,6 +173,10 @@
 ### Standalone Trainer (no DLL) *（實驗性）*
 
 把這個遊戲的 GWorld 指標鏈 + 位移烘焙成一個自足的 Cheat Engine Lua trainer（Move Speed / Gravity / Super Jump / God Mode / 座標 TP），並透過 AOBMaker 推送進 Cheat Engine。之後它**不需要 DLL** 即可運作。僅對這個精確的遊戲 build 有效——修補後需重新產生。需要 AOBMaker 外掛。
+
+### Quick-jump navigation *（實驗性）*
+
+在 Teleport 分頁的任何地方按右鍵，即可彈出一個列出該分頁各卡片的選單；點擊其中一個就會直接捲動到它。清單是依目前可見的卡片建立的，因此隱藏／實驗性的卡片永遠不會出現。
 
 ---
 

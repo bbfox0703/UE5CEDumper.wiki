@@ -162,13 +162,19 @@ Forces the pawn's CharacterMovement into `MOVE_Flying` and steers it with the ke
 
 Each tick traces a line from the camera along the view direction and, if the nearest thing in the way is world geometry (wall/pillar), makes it invisible. Enemies, NPCs and your own character are never hidden. **Pierce depth** sets how many nearest objects to hide (1 = the nearest, 2 = it plus the wall behind it, …). **See-through ON / OFF / ↻**, plus **Add to CE** (AOBMaker-only). On games that split collision and visible mesh into separate actors (e.g. FF7 Rebirth's `CollisionAssetActor`) the ray hits the invisible proxy, so it has no visible effect.
 
-### Experimental Hotkeys *(experimental)*
+### Stealth Meter *(experimental)*
+
+Auto-finds a numeric "visibility / noise / detection / awareness" meter on the player pawn (and its owned components) and holds it at **0**, so detection that reads that meter never fills. Unreal has **no universal detection flag** — this only works when the game exposes such a reflected field. Click **Detect meter** (read-only — it shows the field it locked onto, e.g. `BP_Player_C::Visibility`, so you can verify it), then **Hold @0**; **Reset** releases it. If nothing is found, search the [Properties](Properties) tab (e.g. `visib`, `detect`, `noise`, `aware`) and Force a numeric field to 0 there instead. The hold applies across every live instance of the field's class (the badge shows how many). Single-player only.
 
 Global hotkeys for the experimental toggles (Keep Foreground ON/OFF, Fly toggle, See-through toggle). Bound the same way as **Hotkey Settings** (**Set**, then press the combo).
 
 ### Standalone Trainer (no DLL) *(experimental)*
 
 Bakes this game's GWorld pointer chain + offsets into a self-contained Cheat Engine Lua trainer (Move Speed / Gravity / Super Jump / God Mode / coordinate TP) and pushes it into Cheat Engine via AOBMaker. It then runs **without the DLL**. Valid only for this exact game build — regenerate after a patch. Requires the AOBMaker plugin.
+
+### Quick-jump navigation *(experimental)*
+
+Right-click anywhere in the Teleport tab to pop up a menu of the tab's cards; click one to scroll straight to it. The list is built from the currently-visible cards, so hidden/experimental cards never appear.
 
 ---
 
