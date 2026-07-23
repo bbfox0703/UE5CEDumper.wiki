@@ -44,7 +44,7 @@
 
 | Page | What it covers |
 |------|----------------|
-| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction), and force common cheats (God Mode, Move Speed, Gravity, Super Jump, Time Dilation), plus Global Pointers → CE symbols and CE export. Some cards are experimental. |
+| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction, or a saved **Coordinate Library**), and force common cheats (God Mode, Move Speed, Gravity, Super Jump, Time Dilation), plus Global Pointers → CE symbols and CE export. Some cards are experimental. |
 
 **Cheat Engine integration**
 

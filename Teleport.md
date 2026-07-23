@@ -150,6 +150,24 @@ Enable = register the symbol; disable = unregister (and free any buffer). Pushed
 
 > **These cards are experimental and are hidden by default.** They are documented here for reference; behavior may change and some depend on the AOBMaker plugin.
 
+### Coordinate Library *(experimental)*
+
+An unlimited, labelled and grouped list of positions, **saved per game**. It is separate from the 3 **Markers** above: those live in the DLL and are hotkey-driven, while this is a curated list that survives game patches. The card is collapsed by default — click the header to open it.
+
+**Building the list.** **＋ Save current pos** reads your live pose and adds it, labelled after the current map; **＋ From fields** adds whatever is typed in **Teleport to Coordinates (force)**. **Duplicate**, **Delete** and **Clear all** do what they say (**Clear all** has no undo). Select a row to edit its **Label:** and **Group:**, then **Apply**; **Update coords from current** overwrites just the coordinates of the selected row with your live position, keeping its name.
+
+**Finding an entry.** The **Filter:** box is *space = AND* over label, group and map — `chest map01` matches rows containing both. **Group:** narrows to one group, and **Current map only** (on by default) hides entries saved on other maps.
+
+**Going there.** Select a row, then **Teleport**. Positions from a *different map* are refused with a message: the tool can only move you **within the level the game already has open** — it cannot load another map. **Force teleport** overrides that check; **→ Fields** copies the row into the coordinate boxes above instead of jumping.
+
+**Z tolerance:** adds extra height (uu) to Z **on arrival only** — the saved entry keeps its exact captured Z. Landing exactly on the floor a position was captured on can drop you through it, and a few units of clearance avoids that. `0` = off.
+
+**CSV round-trip.** **Export CSV** writes the whole library (not just the filtered rows) as UTF-8 CSV that Excel opens correctly; **Sample CSV** writes a small template to fill in by hand. **Import CSV…** is deliberately **two-stage**: it first shows what *would* change — added / changed / removed, down to individual cells — and nothing is written until you press **Apply import** (**Cancel import** discards it). A backup of the previous library is written first. **Replace (not merge)** makes the file become the whole library; left off, it only adds new rows and updates matching ones.
+
+**Cheat Engine picker.** **Push to CE** emits the library as a Cheat Engine script with its own filterable picker window — a list you can filter, select from and teleport with, entirely inside CE. **Save .lua** writes the same script to a file. **Push to CE (no DLL)** produces a picker that teleports by raw memory write, so the DLL does not have to be injected; it needs the **Standalone Trainer**'s Setup record and is therefore only available with the AOBMaker plugin connected (see [AOBMaker Integration](AOBMaker-Integration)). The no-DLL picker has no map check and is the weaker path — on some games the coordinates change but the character does not visibly move.
+
+**Editing outside the app.** A generated script carries its coordinates in a fenced `@UE5CD:COORDS` block that you can hand-edit. Paste the whole script back into the box and press **Parse pasted script** (or **Import .lua…** for a file) to load it — only that block is read, and it goes through the same preview-then-**Apply import** flow as CSV. Field order does not matter and unknown keys are ignored.
+
 ### Keep Foreground *(experimental)*
 
 Forces the game to always behave as the foreground app so it doesn't idle/pause its game thread when unfocused (`t.IdleWhenNotForeground`). This keeps POV reads and UFunction invokes working on games that halt when backgrounded (e.g. Persona 3 Reload). **Force ON / OFF / ↻**, plus **Add to CE**.

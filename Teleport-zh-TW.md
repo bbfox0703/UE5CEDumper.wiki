@@ -150,6 +150,24 @@
 
 > **這些卡片為實驗性功能，預設為隱藏。** 此處僅作參考記錄；其行為可能變更，且部分依賴 AOBMaker 外掛。
 
+### Coordinate Library *（實驗性）*
+
+**依遊戲分別保存**的座標清單，數量不限，每筆都可加標籤與群組。它與上方的 3 個 **Markers** 是分開的：那些存在 DLL 裡、由熱鍵驅動，而這份清單是你自己整理的，且能跨遊戲更新保留。此卡片預設為收合，點標題即可展開。
+
+**建立清單。** **＋ Save current pos** 讀取目前姿態並新增一筆，以目前地圖命名；**＋ From fields** 則新增 **Teleport to Coordinates (force)** 欄位中目前輸入的座標。**Duplicate**、**Delete**、**Clear all** 如其名（**Clear all** 無法復原）。選取一列即可編輯其 **Label:** 與 **Group:**，再按 **Apply**；**Update coords from current** 只以目前位置覆寫選取列的座標，保留名稱不變。
+
+**尋找項目。** **Filter:** 欄位採 *空白 = AND*，同時比對標籤、群組與地圖 —— 輸入 `chest map01` 會找出同時含這兩者的列。**Group:** 可限定單一群組，**Current map only**（預設開啟）則隱藏儲存於其他地圖的項目。
+
+**前往該處。** 選取一列後按 **Teleport**。若該位置屬於*其他地圖*，會被擋下並顯示訊息：本工具只能在**遊戲目前已載入的關卡內**移動你，無法載入另一張地圖。**Force teleport** 可略過該檢查；**→ Fields** 則是把該列複製到上方的座標欄位，而不直接傳送。
+
+**Z tolerance:** 只在**抵達時**替 Z 加上額外高度（uu）—— 儲存的項目仍保留當初擷取到的精確 Z 值。若剛好落在當初擷取位置的地板平面上，角色可能會直接穿過去掉落，加幾個單位的餘裕即可避免。`0` = 關閉。
+
+**CSV 往返。** **Export CSV** 會匯出整份清單（而非僅過濾後的列），格式為 Excel 能正確開啟的 UTF-8 CSV；**Sample CSV** 則寫出一份可手動填寫的小範本。**Import CSV…** 刻意設計成**兩階段**：先顯示*將會*變更的內容 —— 新增／變更／移除，細到個別欄位 —— 在你按下 **Apply import** 之前不會寫入任何東西（**Cancel import** 則捨棄）。套用前會先備份前一份清單。勾選 **Replace (not merge)** 表示以該檔案取代整份清單；不勾選則只新增列與更新相符的列。
+
+**Cheat Engine 挑選器。** **Push to CE** 會把整份清單輸出成一個 Cheat Engine 腳本，內含可過濾的挑選視窗 —— 完全在 CE 內就能過濾、選取並傳送。**Save .lua** 把同一份腳本寫成檔案。**Push to CE (no DLL)** 產生的挑選器改以直接寫入記憶體來傳送，因此不需要注入 DLL；但它需要 **Standalone Trainer** 的 Setup 記錄，故僅在 AOBMaker 外掛已連線時可用（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。無 DLL 版沒有地圖檢查，且屬於較弱的路徑 —— 在某些遊戲上座標會改變，但角色不會實際移動。
+
+**在應用程式外編輯。** 產生出來的腳本會把座標放在一段以 `@UE5CD:COORDS` 標記包住的區塊中，可以直接手動編輯。把整份腳本貼回輸入框並按 **Parse pasted script**（檔案則用 **Import .lua…**）即可載入 —— 只有該區塊會被讀取，且與 CSV 一樣會先預覽再由 **Apply import** 套用。欄位順序無關緊要，未知的鍵值會被忽略。
+
 ### Keep Foreground *（實驗性）*
 
 強制遊戲一律表現為前景 app，使其在未聚焦時不會讓遊戲執行緒閒置／暫停（`t.IdleWhenNotForeground`）。這讓 POV 讀取與 UFunction invoke 在會於背景化時停擺的遊戲上仍可運作（例如 Persona 3 Reload）。**Force ON / OFF / ↻**，外加 **Add to CE**。

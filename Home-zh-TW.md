@@ -44,7 +44,7 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、到處傳送（markers、游標、座標、面向方向），並強制常見的作弊功能 (如果存在)（God Mode、Move Speed、Gravity、Super Jump、Time Dilation），外加 Global Pointers → CE symbols 與 CE 匯出。部分為實驗性功能。 |
+| **[Teleport](Teleport-zh-TW)** | 即時的玩家工具箱——讀取你的 pawn／攝影機 pose、到處傳送（markers、游標、座標、面向方向，或已存的 **Coordinate Library**），並強制常見的作弊功能 (如果存在)（God Mode、Move Speed、Gravity、Super Jump、Time Dilation），外加 Global Pointers → CE symbols 與 CE 匯出。部分為實驗性功能。 |
 
 **Cheat Engine 整合**
 

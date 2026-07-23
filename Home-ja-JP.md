@@ -44,7 +44,7 @@
 
 | ページ | 内容 |
 |--------|------|
-| **[Teleport](Teleport-ja-JP)** | ライブのプレイヤーツールキット — pawn／カメラのポーズを読み、動き回り（markers、カーソル、座標、向いている方向）、一般的なチート（God Mode、Move Speed、Gravity、Super Jump、Time Dilation）を強制、加えて Global Pointers → CE symbols と CE エクスポート。一部のカードは実験的です。 |
+| **[Teleport](Teleport-ja-JP)** | ライブのプレイヤーツールキット — pawn／カメラのポーズを読み、動き回り（markers、カーソル、座標、向いている方向、保存済みの **Coordinate Library**）、一般的なチート（God Mode、Move Speed、Gravity、Super Jump、Time Dilation）を強制、加えて Global Pointers → CE symbols と CE エクスポート。一部のカードは実験的です。 |
 
 **Cheat Engine 統合**
 
