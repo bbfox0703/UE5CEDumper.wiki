@@ -28,6 +28,7 @@
 | [Live Walker](Live-Walker-zh-TW) | **Copy CE AA Script**（物件資訊標頭中的 **AA** 按鈕） | AA 指令碼會註冊當前物件的位址並注入至 CE 的表格 | 複製到剪貼簿 |
 | [Console](Console-zh-TW) | exec 命令上的 **Copy AA Script (Baked)** (**AA(B)**)，以及 Debug Camera 的 **Copy CE Script** | 自含式 AA 指令碼會注入至 CE | 複製到剪貼簿 |
 | [Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW) | 函式的 **Copy AA Script (Baked)** (**AA(B)**) (Baked Invoke) | invoke AA 指令碼會注入至 CE | 複製到剪貼簿 — 橫幅會提示*「AOBMaker 外掛程式未找到 — AA 指令碼匯出將回退至剪貼簿」* |
+| [Teleport](Teleport-zh-TW) | **Coordinate Library** 卡片上的 **Push to CE** | 整份清單連同其可過濾的挑選視窗會以單一記錄注入至 CE | 以可貼上的 CE 記憶體記錄形式複製到剪貼簿（位址清單 → 按右鍵 → Paste） |
 
 ---
 
@@ -70,6 +71,8 @@
 | 功能 | 需要 AOBMaker 做... | 不使用時 |
 |---------|--------------------|-----------|
 | **Add action records to CE** | 將所有傳送動作指令碼（Save/Recall 姿勢、BugItGo、到遊標、TP 朝向、TP 到座標、遊標 ON/OFF、清除標記、…）直接推送至 CE 的位址清單 | 使用 **Save .CT** 將相同動作寫入 `.CT` 檔案，您可在 CE 中開啟 |
+| **Coordinate Library** 卡片上的 **Push to CE (no DLL)** | 推送一個以直接寫入記憶體來傳送的挑選器，因此不需要注入 DLL | **該按鈕會停用。** 此處刻意不提供剪貼簿退路：該指令碼會呼叫由 **Standalone Trainer** 的 Setup 記錄所定義的輔助函式，而那只有 AOBMaker 推送才能送達 —— 貼上的複本永遠不會生效。請改用 **Push to CE**（需 DLL 的版本） |
+| **Standalone Trainer (no DLL)** *（實驗性）* | 推送已烘焙的無 DLL trainer 記錄（Setup 加上 Move Speed／Gravity／Super Jump／God Mode／座標 TP） | 按鈕會停用 —— 原因相同：這些記錄是一組必須一起落地的集合，且 Setup 需自動啟用 |
 
 ---
 
@@ -85,4 +88,5 @@
 - [Properties](Properties-zh-TW) — **Freeze** 按鈕
 - [Console](Console-zh-TW) — Baked Invoke **AA(B)** + Debug Camera
 - [Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW) — Baked Invoke **AA(B)**
+- [Teleport](Teleport-zh-TW) — **Add action records to CE**，以及 **Coordinate Library** 的推送
 - [Quick Start](Quick-Start-zh-TW)

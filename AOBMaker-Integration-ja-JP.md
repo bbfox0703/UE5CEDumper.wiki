@@ -28,6 +28,7 @@
 | [Live Walker](Live-Walker-ja-JP) | **Copy CE AA Script**（オブジェクト情報ヘッダーの **AA** ボタン） | AA スクリプトが現在のオブジェクトのアドレスを登録して CE テーブルに注入されます | クリップボードにコピーされます |
 | [Console](Console-ja-JP) | exec コマンド上の **Copy AA Script (Baked)** (**AA(B)**)、および Debug Camera **Copy CE Script** | 自己完結した AA スクリプトが CE に注入されます | クリップボードにコピーされます |
 | [Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP) | 関数（Baked Invoke）の **Copy AA Script (Baked)** (**AA(B)**) | invoke AA スクリプトが CE に注入されます | クリップボードにコピーされます。バナーには*「AOBMaker プラグインが見つかりません。AA スクリプトエクスポートはクリップボードにフォールバックします」*と表示されます |
+| [Teleport](Teleport-ja-JP) | **Coordinate Library** カードの **Push to CE** | ライブラリ全体と絞り込み可能なピッカー画面が 1 つのレコードとして CE に注入されます | 貼り付け可能な CE メモリレコードとしてクリップボードにコピーされます（アドレスリスト → 右クリック → Paste） |
 
 ---
 
@@ -70,6 +71,8 @@
 | 機能 | AOBMaker が必要な理由 | 使用なし |
 |------|----------|-------|
 | **Add action records to CE** | すべてのテレポートアクションスクリプト（Save/Recall pose、BugItGo、To cursor、TP facing、TP to coords、Cursor ON/OFF、Clear markers など）を CE のアドレスリストに直接プッシュします | **Save .CT** を使用して同じアクションを `.CT` ファイルに書き込んで、CE で開きます |
+| **Coordinate Library** カードの **Push to CE (no DLL)** | メモリへの直接書き込みで転送するピッカーをプッシュします。DLL の注入は不要です | **ボタンは無効になります。** クリップボードへのフォールバックは意図的にありません — このスクリプトは **Standalone Trainer** の Setup レコードが定義するヘルパーを呼び出し、それは AOBMaker のプッシュでしか届けられないため、貼り付けたコピーは決して動作しません。代わりに **Push to CE**（DLL 版）を使ってください |
+| **Standalone Trainer (no DLL)** *(実験的)* | ベイク済みの DLL 不要トレーナーレコード（Setup と Move Speed／Gravity／Super Jump／God Mode／座標 TP）をプッシュします | ボタンは無効になります — 理由は同じで、これらは Setup を自動有効化した状態でまとめて配置される必要があるレコード群だからです |
 
 ---
 
@@ -85,4 +88,5 @@
 - [Properties](Properties-ja-JP) — **Freeze** ボタン
 - [Console](Console-ja-JP) — Baked Invoke **AA(B)** + Debug Camera
 - [Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP) — Baked Invoke **AA(B)**
+- [Teleport](Teleport-ja-JP) — **Add action records to CE**、および **Coordinate Library** のプッシュ
 - [Quick Start](Quick-Start-ja-JP)

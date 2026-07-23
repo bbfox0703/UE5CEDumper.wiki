@@ -28,6 +28,7 @@ These work whether or not AOBMaker is connected. **Connected → pushed straight
 | [Live Walker](Live-Walker) | **Copy CE AA Script** (the **AA** button in the object-info header) | The AA script that registers the current object's address is injected into CE's table | Copied to the clipboard |
 | [Console](Console) | **Copy AA Script (Baked)** (**AA(B)**) on an exec command, and the Debug Camera **Copy CE Script** | The self-contained AA script is injected into CE | Copied to the clipboard |
 | [Interesting Functions & Properties](Interesting-Funcs-and-Props) | **Copy AA Script (Baked)** (**AA(B)**) for a function (Baked Invoke) | The invoke AA script is injected into CE | Copied to the clipboard — a banner notes *"AOBMaker plugin not found — AA Script export will fall back to clipboard"* |
+| [Teleport](Teleport) | **Push to CE** on the **Coordinate Library** card | The whole library plus its filterable picker window is injected into CE as one record | Copied to the clipboard as a paste-able CE memory record (address list → right-click → Paste) |
 
 ---
 
@@ -70,6 +71,8 @@ The **System** tab (global pointers) exposes the engine globals with direct CE n
 | Feature | Needs AOBMaker to… | Without it |
 |---------|--------------------|-----------|
 | **Add action records to CE** | Push all the teleport action scripts (Save/Recall pose, BugItGo, To cursor, TP facing, TP to coords, Cursor ON/OFF, Clear markers, …) straight into CE's address list | Use **Save .CT** to write the same actions to a `.CT` file you open in CE instead |
+| **Push to CE (no DLL)** on the **Coordinate Library** card | Push a picker that teleports by raw memory write, so the DLL need not be injected | **The button is disabled.** There is deliberately no clipboard fallback: the script calls helpers defined by the **Standalone Trainer**'s Setup record, which only an AOBMaker push can deliver — a pasted copy could never work. Use **Push to CE** (the DLL flavour) instead |
+| **Standalone Trainer (no DLL)** *(experimental)* | Push the baked no-DLL trainer records (Setup + Move Speed / Gravity / Super Jump / God Mode / coordinate TP) | The button is disabled — same reason: the records are a set that must land together, with Setup auto-activated |
 
 ---
 
@@ -85,4 +88,5 @@ The bridge sends newline-free JSON messages (length-prefixed) to the plugin: `Na
 - [Properties](Properties) — the **Freeze** button
 - [Console](Console) — Baked Invoke **AA(B)** + Debug Camera
 - [Interesting Functions & Properties](Interesting-Funcs-and-Props) — Baked Invoke **AA(B)**
+- [Teleport](Teleport) — **Add action records to CE**, and the **Coordinate Library** pushes
 - [Quick Start](Quick-Start)
