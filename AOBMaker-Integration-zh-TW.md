@@ -2,7 +2,7 @@
 
 # AOBMaker Integration
 
-[AOBMaker](https://opencheattables.com/viewtopic.php?t=1788) 是一個**選擇性的** Cheat Engine DLL 外掛程式。載入後，UE5CEDumper 可以直接驅動 Cheat Engine — 跳至記憶體檢視器的指定位址、新增輸入型位址清單記錄、註冊符號，並將 Auto Assembler / 輔助指令碼注入開啟的表格 — 而不用讓您手動複製貼上。
+[AOBMaker](https://github.com/bbfox0703/AOBMaker-Release) 是一個**選擇性的** Cheat Engine DLL 外掛程式。載入後，UE5CEDumper 可以直接驅動 Cheat Engine — 跳至記憶體檢視器的指定位址、新增輸入型位址清單記錄、註冊符號，並將 Auto Assembler / 輔助指令碼注入開啟的表格 — 而不用讓您手動複製貼上。
 
 這**純粹是一項增強功能**：UE5CEDumper 的所有核心功能都無需它也能運作。某些功能在沒有 AOBMaker 時會*回退至剪貼簿*；少數幾個*僅限 AOBMaker* 功能會自動停用。
 
@@ -10,7 +10,7 @@
 
 ## 連線 AOBMaker
 
-1. 下載 AOBMaker（需註冊）：https://opencheattables.com/viewtopic.php?t=1788
+1. 下載 AOBMaker：https://github.com/bbfox0703/AOBMaker-Release
 2. （可選）將其 DLL 複製到 Cheat Engine 的 `autorun/` 資料夾並重啟 Cheat Engine。
 3. 在 CE 外掛程式設定中，將 DLL 新增為 CE 外掛程式。
 4. 執行遊戲並附加 Cheat Engine。UE5CEDumper 會自動探測橋接。

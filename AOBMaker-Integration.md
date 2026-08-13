@@ -2,7 +2,7 @@
 
 # AOBMaker Integration
 
-[AOBMaker](https://opencheattables.com/viewtopic.php?t=1788) is an **optional** Cheat Engine DLL plugin. When it's loaded, UE5CEDumper can drive Cheat Engine directly — jump its memory viewer to an address, add typed address-list records, register symbols, and inject Auto Assembler / helper scripts into the open table — instead of leaving you to copy-paste.
+[AOBMaker](https://github.com/bbfox0703/AOBMaker-Release) is an **optional** Cheat Engine DLL plugin. When it's loaded, UE5CEDumper can drive Cheat Engine directly — jump its memory viewer to an address, add typed address-list records, register symbols, and inject Auto Assembler / helper scripts into the open table — instead of leaving you to copy-paste.
 
 It is **purely an enhancement**: every core feature of UE5CEDumper works without it. Some features simply *fall back to the clipboard* when AOBMaker isn't there; a handful are *AOBMaker-only* and disable themselves.
 
@@ -10,7 +10,7 @@ It is **purely an enhancement**: every core feature of UE5CEDumper works without
 
 ## Connecting AOBMaker
 
-1. Download AOBMaker (registration required): https://opencheattables.com/viewtopic.php?t=1788
+1. Download AOBMaker: https://github.com/bbfox0703/AOBMaker-Release
 2. (optional) Copy its DLL into Cheat Engine's `autorun/` folder and restart Cheat Engine.
 3. In CE plugin settings, add the DLL as a CE plugin.
 4. Run the game with Cheat Engine attached. UE5CEDumper auto-probes the bridge.

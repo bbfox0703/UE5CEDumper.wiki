@@ -2,7 +2,7 @@
 
 # AOBMaker Integration
 
-[AOBMaker](https://opencheattables.com/viewtopic.php?t=1788) は、**任意の** Cheat Engine DLL プラグインです。読み込まれると、UE5CEDumper は Cheat Engine を直接操作できます。メモリビューアをアドレスに移動させたり、型付きアドレスリストレコードを追加したり、シンボルを登録したり、Auto Assembler / ヘルパースクリプトを開いているテーブルに注入したりできます。コピー&ペーストを手動で行う必要はありません。
+[AOBMaker](https://github.com/bbfox0703/AOBMaker-Release) は、**任意の** Cheat Engine DLL プラグインです。読み込まれると、UE5CEDumper は Cheat Engine を直接操作できます。メモリビューアをアドレスに移動させたり、型付きアドレスリストレコードを追加したり、シンボルを登録したり、Auto Assembler / ヘルパースクリプトを開いているテーブルに注入したりできます。コピー&ペーストを手動で行う必要はありません。
 
 **完全に拡張機能です**。UE5CEDumper のすべてのコア機能は、これなしで動作します。AOBMaker がないと、一部の機能は*クリップボードにフォールバック*し、少数の機能は*AOBMaker のみ*で自動的に無効になります。
 
@@ -10,7 +10,7 @@
 
 ## AOBMaker の接続
 
-1. AOBMaker をダウンロードします（登録が必要）: https://opencheattables.com/viewtopic.php?t=1788
+1. AOBMaker をダウンロードします: https://github.com/bbfox0703/AOBMaker-Release
 2. （任意）DLL を Cheat Engine の `autorun/` フォルダにコピーして、Cheat Engine を再起動します。
 3. CE プラグイン設定で、DLL を CE プラグインとして追加します。
 4. Cheat Engine をアタッチしてゲームを実行します。UE5CEDumper は橋の自動プローブを行います。
