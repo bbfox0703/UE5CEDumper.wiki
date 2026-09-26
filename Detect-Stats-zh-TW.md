@@ -2,53 +2,53 @@
 
 # Detect Stats
 
-> ⚗ **實驗性分頁**（預設關閉）。Detect Stats 是一個**低準確度的啟發式**——一份幫你省去手動掃描的候選清單，而非答案。
+> ⚗ **實驗性分頁**（預設關閉）。Detect Stats 是**準確度不高的推測方法**：它給您一份候選清單，省去手動一個個找的工夫，但不是答案。
 
-**Detect Stats** 分頁會嘗試猜測哪些屬性持有**玩家的數值**（HP / MP / Gold / …），做法是對遊戲的 dump 類別中繼資料評分，然後對即時遊戲逐一確認每個猜測。它是一個起點，把每個候選項交給能驗證它的工具。
+**Detect Stats** 分頁會替遊戲傾印出來的類別資訊評分，猜測哪些屬性存放**玩家的能力值**（HP / MP / 金錢…），再逐一到執行中的遊戲確認。它只是一個起點，每個候選都可以交給其他能驗證它的工具。
 
-> ⚠ **僅供參考——低準確度。** 這些是自動偵測的猜測，並非保證。在使用前，請務必透過 [Live Walker](Live-Walker-zh-TW) / [Value Search](Value-Search-zh-TW) 驗證即時值與位址。
+> ⚠ **僅供參考，準確度低。** 這些都是自動推測的結果，不保證正確。使用前請務必透過 [Live Walker](Live-Walker-zh-TW) / [Value Search](Value-Search-zh-TW) 確認即時數值和位址。
 
 ## 執行偵測
 
-- **🔎 Detect Player Stats**——列出可能的玩家數值候選清單，並對即時遊戲逐一確認（它會找到擁有類別的一個即時實例，並讀取該屬性的目前值）。
-- **Use snapshot signal** *（選用）*——交叉比對你最近的兩個 [snapshot](Snapshot-zh-TW)，並**提升數值下降的欄位**的分數。工作流程：**capture** 一個 snapshot → 在遊戲中**受傷／花費** → 再次 **capture** → 然後 Detect。需要 **≥ 2 個可用的 snapshot**。這會把「我受傷時下降的數字」變成一個強力訊號。
-- **Filter**——對 Property / Class / Category 欄位的不分大小寫子字串篩選。
+- **🔎 Detect Player Stats**：列出可能是玩家能力值的屬性，並逐一在執行中的遊戲確認（找出擁有它的類別的一個存在中實例，讀取屬性目前的值）。清單最多保留分數最高的 80 個欄位，而且只會實際檢查前 30 個類別；如果某個關鍵字的搜尋達到 200 列的上限，或有類別沒有檢查到，狀態列會提示。
+- **Use snapshot signal (capture → take damage / spend → capture again)**（選用）：比對最近的兩份[快照](Snapshot-zh-TW)，替**數值減少的欄位加分**。流程：**擷取**快照 → 在遊戲中**受到傷害或花錢** → **再擷取一次** → 然後執行偵測。需要**至少 2 份可用的快照**。這樣一來，「受傷時減少的數字」就成了很有力的線索。
+- **Filter by property / class / category…**：篩選 Property / Class / Category 欄，不分大小寫；空格代表 AND，欄位會記住曾經找到結果的關鍵字。
 
-## 解讀結果
+## 看懂結果
 
-候選項會被排名，**已確認的優先**。欄位：
+候選依分數排序，**已確認的排在最前面**。各欄說明：
 
-| 欄位 | 意義 |
+| 欄位 | 說明 |
 |------|------|
-| **Result** | 這個猜測是否已對即時遊戲確認（有找到一個即時實例並讀取其值）。 |
-| **Conf** | 啟發式的信心分數。 |
-| **Category** | 它被比對到的數值（HP / MP / Gold / …）。 |
+| **Result** | **✓ confirmed**：找到存在中的實例，數值看起來合理，信心分數也達到門檻。**· guess**：有實際檢查，但沒有確認。**? not checked**：它的類別超過 30 個類別的檢查上限，所以完全沒有量測。 |
+| **Conf** | 推測的信心分數。 |
+| **Category** | 對應到的能力值類型（HP / MP / 金錢…）。 |
 | **Property** | 屬性名稱。 |
-| **Class** | 擁有它的類別。 |
-| **Type** | 屬性型別。 |
-| **Offset** | 該屬性在其類別內的位移。 |
-| **Live / signals** | 從遊戲讀取的即時值，加上為這一列評分的訊號。 |
-| **Δ snapshot** | 兩個比對的 snapshot 之間該值的變化（僅在開啟 **Use snapshot signal** 時）。 |
+| **Class** | 擁有這個屬性的類別。 |
+| **Type** | 屬性的型別。 |
+| **Offset** | 屬性在類別中的位移。 |
+| **Live / signals** | 從遊戲讀到的即時數值，以及這一列得分的依據。 |
+| **Δ snapshot** | 數值減少的欄位，在兩份比較的快照之間的變化（只有開啟 **Use snapshot signal** 時才會顯示）。 |
 
-分數是對 dump 中繼資料的一個啟發式——屬性名稱與型別、GAS attribute 形狀、`Current` / `Max` 配對，以及屬性旗標（標記為 SaveGame / BlueprintVisible 的欄位分數較高；僅限編輯器的分數較低）。它刻意保守：高信心度仍代表「驗證這個」，而非「就是它」。
+分數是依傾印的類別資訊推測的，依據包括屬性名稱和型別、是否為 GAS 屬性的結構、`Current` / `Max` 是否成對，以及屬性旗標（標記為 SaveGame / BlueprintVisible 的欄位加分，只在編輯器使用的欄位扣分）。這個評分刻意保守：信心分數高，仍然只代表「請確認這個」，不代表「就是它」。
 
-### 每列的操作
+### 每一列的按鈕
 
-| 按鈕 | 動作 |
+| 按鈕 | 作用 |
 |------|------|
-| **🌍** | 在 GWorld 物件圖中定位這個類別的一個即時實例——會開啟 [Live Walker](Live-Walker-zh-TW)，你可以在那裡 **Copy CE Field**。 |
-| **finder** | 在 [Instances](Instances-zh-TW) 分頁中找到這個類別的所有即時實例。 |
+| **🌍** | 在 GWorld 物件關係中找到這個類別的一個存在中實例，並開啟 [Live Walker](Live-Walker-zh-TW)，可以在那裡用 **Copy CE Field**。 |
+| **finder** | 在 [Instances](Instances-zh-TW) 分頁找出這個類別所有存在中的實例。 |
 | **copy** | 把屬性名稱複製到剪貼簿。 |
 
-## 建議工作流程
+## 建議的操作流程
 
-1. **🔎 Detect Player Stats**（可選在一組 capture → 變化 → capture 的 snapshot 之後、開啟 **Use snapshot signal**）。
-2. 挑一個合理的列（高信心度、合理的即時值，以及若你用了 snapshot 則配對的 **Δ snapshot**）。
-3. **🌍** 或 **finder** → 抵達一個即時實例，然後在 [Live Walker](Live-Walker-zh-TW) 或 [Value Search](Value-Search-zh-TW) 中**驗證**該值，再凍結或編輯它。
+1. 按 **🔎 Detect Player Stats**（也可以先依「擷取 → 改變數值 → 再擷取」取得兩份快照，並開啟 **Use snapshot signal**）。
+2. 挑一列看起來合理的（信心分數高、即時數值合理，有用快照的話 **Δ snapshot** 也要對得上）。
+3. 用 **🌍** 或 **finder** 找到存在中的實例，然後在 [Live Walker](Live-Walker-zh-TW) 或 [Value Search](Value-Search-zh-TW) **確認**數值，再進行鎖定或修改。
 
 ## 相關頁面
 
-- [Live Walker](Live-Walker-zh-TW)——為已確認的候選項驗證值並 **Copy CE Field**。
-- [Value Search](Value-Search-zh-TW)——猜測錯誤時的後備：直接掃描該值。
-- [Instances](Instances-zh-TW)——**finder** 的落腳處；接著用 [Related](Related-zh-TW) ▸ Locate。
-- [Snapshot](Snapshot-zh-TW)——為 **Use snapshot signal** 提供「數值下降」訊號。
+- [Live Walker](Live-Walker-zh-TW)：確認數值，並對確認過的候選使用 **Copy CE Field**。
+- [Value Search](Value-Search-zh-TW)：推測錯誤時的備案，直接掃描數值。
+- [Instances](Instances-zh-TW)：**finder** 跳過去的地方；接著可以用 [Related](Related-zh-TW) ▸ Locate。
+- [Snapshot](Snapshot-zh-TW)：提供 **Use snapshot signal** 所需的「數值減少」訊號。

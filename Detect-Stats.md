@@ -10,9 +10,9 @@ The **Detect Stats** tab tries to guess which properties hold the **player's sta
 
 ## Running a detection
 
-- **🔎 Detect Player Stats** — shortlist likely player stats and confirm each against the live game (it finds a live instance of the owning class and reads the property's current value).
-- **Use snapshot signal** *(optional)* — cross-references your two most-recent [snapshots](Snapshot) and **boosts fields whose value decreased**. Workflow: **capture** a snapshot → **take damage / spend** in-game → **capture again** → then Detect. Needs **≥ 2 usable snapshots**. This turns "a number that went down when I took damage" into a strong signal.
-- **Filter** — a case-insensitive substring filter over the Property / Class / Category columns.
+- **🔎 Detect Player Stats** — shortlist likely player stats and confirm each against the live game (it finds a live instance of the owning class and reads the property's current value). The shortlist keeps the 80 best-scoring fields, and only the top 30 classes are checked live; the status line says when a keyword search hit its 200-row cap or when some classes were not checked.
+- **Use snapshot signal (capture → take damage / spend → capture again)** *(optional)* — cross-references your two most-recent [snapshots](Snapshot) and **boosts fields whose value decreased**. Workflow: **capture** a snapshot → **take damage / spend** in-game → **capture again** → then Detect. Needs **≥ 2 usable snapshots**. This turns "a number that went down when I took damage" into a strong signal.
+- **Filter by property / class / category…** — a case-insensitive filter over the Property / Class / Category columns; space = AND, and the box remembers keywords that found results.
 
 ## Reading the results
 
@@ -20,7 +20,7 @@ Candidates are ranked, **confirmed first**. Columns:
 
 | Column | Meaning |
 |--------|---------|
-| **Result** | Whether the guess was confirmed against the live game (a live instance was found and its value read). |
+| **Result** | **✓ confirmed** — a live instance was found, its value looks plausible, and the confidence cleared the bar. **· guess** — checked live but not confirmed. **? not checked** — its class was past the 30-class live-check cap, so nothing was measured. |
 | **Conf** | The heuristic confidence score. |
 | **Category** | The stat it was matched to (HP / MP / Gold / …). |
 | **Property** | The property name. |
@@ -28,7 +28,7 @@ Candidates are ranked, **confirmed first**. Columns:
 | **Type** | The property type. |
 | **Offset** | The property offset within its class. |
 | **Live / signals** | The live value read from the game, plus the signals that scored this row. |
-| **Δ snapshot** | The value's change between the two compared snapshots (only when **Use snapshot signal** is on). |
+| **Δ snapshot** | The value's change between the two compared snapshots, for fields that decreased (only when **Use snapshot signal** is on). |
 
 The score is a heuristic over the dumped metadata — property name and type, GAS attribute shape, `Current` / `Max` pairing, and property flags (a field marked SaveGame / BlueprintVisible scores higher; editor-only scores lower). It is deliberately conservative: a high confidence still means "verify this", not "this is it".
 
