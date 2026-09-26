@@ -2,137 +2,142 @@
 
 # Related
 
-**Related 分頁** 顯示與種子物件透過固定向前所有權關係直接連接的物件：其類別、Outer、Controller↔Pawn 連結，以及已擁有的元件 / GAS AbilitySystemComponent / AttributeSet。這是一個 **輔助功能**，而非詳盡的參考圖表——它只遍歷面板明確蒐集的關係，**不會** 找到每一個反向參考。
+**Related 分頁**會列出和某個起點物件直接相關的物件，範圍限定在幾種固定的「往下擁有」關係：它的 Class、Outer、Controller 與 Pawn 的對應，以及它擁有的元件、GAS 的 AbilitySystemComponent 和 AttributeSet。這是一個**輔助功能**，不是完整的參照關係圖：它只走訪這個面板明確收集的那幾種關係，**不會**找出所有反向參照。
 
-## 何時使用
+## 什麼時候用
 
-- 您有一個 actor/物件的位址（來自 [Instances]、[Value-Search]、[Live-Walker] 或 CE），並想快速跳轉到相關物件，如其元件、GAS AttributeSet 或 Controller/Pawn 對應。
-- 您想自動偵測目前的目標敵人或 NPC，並檢查其相關物件，而無需知道其類別名稱。
-- **何時不使用**：若要詳盡的「誰參考此物件」查詢，請在 [Live-Walker] 中使用 **Find Refs**；若要基於值的探索，請使用 [Value-Search] 或 [Instances]；若要完整的圖表遍歷，請使用 [Live-Walker] 手動導航。
+- 您已經有某個 Actor 或物件的位址（來自 [Instances](Instances-zh-TW)、[Value-Search](Value-Search-zh-TW)、[Live-Walker](Live-Walker-zh-TW)、[Object-Tree](Object-Tree-zh-TW) 或 CE），想快速跳到它的元件、GAS 的 AttributeSet，或對應的 Controller / Pawn。
+- 想自動找出目前鎖定的敵人或 NPC，並查看它的相關物件，但不知道它的類別名稱。
+- **不適合的情況**：要完整查出「誰參照了這個物件」，請用 [Live-Walker](Live-Walker-zh-TW) 的 **Find Refs**；要依數值找物件，請用 [Value-Search](Value-Search-zh-TW) 或 [Instances](Instances-zh-TW)；要完整走訪物件關係，請在 [Live-Walker](Live-Walker-zh-TW) 手動瀏覽。
 
-## 工作流程
+## 操作流程
 
-### 1. 提供種子物件
+### 1. 指定起點物件
 
-在 **Address** 欄位中輸入 UObject 位址（十六進位，例如 `0x7FF6AA000000`），或從 [Instances]、[Value-Search] 或 [Live-Walker] 按一下 **🔗 Related** 按鈕，以自動交接位址。
+在位址欄輸入 UObject 位址（十六進位，例如 `0x7FF6AA000000`），或從其他分頁把位址送過來（見〈[從其他分頁送到 Related](#從其他分頁送到-related)〉），Related 分頁就會自動開啟並載入。
 
-**地址提示：**「UObject / actor 位址（十六進位）——或從另一個分頁交接」
+**位址欄提示文字：**「UObject / actor address (hex) — or hand off from another tab」
 
 ### 2. 載入相關物件
 
-按一下 **Load**（或在地址欄位中按 Enter）以掃描種子物件的關係。
+按 **Load**（或在位址欄按 Enter），掃描起點物件的相關物件。
 
 面板會顯示：
-- 目前的類別名稱（青藍色文字，載入後來自「Self」列）
-- 掃描時的進度條
+- 目前的類別名稱（藍綠色文字，載入後取自「Self」那一列）
+- 掃描時的進度列
 - 狀態文字（例如「5 related object(s).」）
 
-### 3. （選用）自動偵測目前目標
+如果走訪不得不提早停止，狀態列會說明原因，例如「⚠ Not the whole graph: it ran out of its 8 s time budget, so owned objects past that point were not examined.」（8 秒的時間用完了，之後的子物件沒有檢查到）。其他可能的原因包括：清單達到 128 列的上限、擁有的子物件達到 128 個、遇到非常大的容器（已追蹤 20 萬個指標），或是被取消。
 
-按一下 **🎯 Detect target** 讓 DLL 猜測玩家目前的目標 actor。啟發式方法：
+### 3.（選用）自動偵測目前的目標
 
-- 追蹤玩家鏈（GWorld → LocalPlayer → PlayerController → Pawn）
-- 按正面關鍵字（「Enemy」、「Target」、「Creature」）、is-Actor/is-Pawn 結構門閘和負面關鍵字（「ViewTarget」、「Owner」、「Camera」）對候選項目評分
-- 如果最高分數得分明確獲勝（≥20 分超過亞軍），則傳回最佳候選項，且 `resolved: true`
-- 將較弱的候選項顯示為「灰化猜測」，使用者可點擊以瀏覽（如果自動選擇錯誤）
+按 **🎯 Detect target**，讓 DLL 推測玩家目前鎖定的是哪個 Actor。判斷方式如下：
 
-候選項會出現在 Load 按鈕下方的清單方塊中（最佳優先）。按一下候選項會將其載入下方的網格。
+- 沿著玩家的鏈結往下找（GWorld → PlayerController → Pawn）
+- 檢查 PlayerController、Pawn 以及它們的元件所持有的物件指標（玩家自己的 Controller 和 Pawn 不算）；指向的東西如果不是 Actor，會被大幅扣分
+- 依**指向它的欄位名稱**替每個候選對象打分數：加分的關鍵字例如「Target」、「Focus」、「LockOn」、「Enemy」、「Hostile」、「CurrentTarget」；扣分的例如「ViewTarget」、「Owner」、「Camera」、「Controller」。另外依結構判斷是不是 Pawn / Actor 來加分
+- 只有第一名明顯勝出（比第二名高 20 分以上，或只有一個候選）時，才會自動選它並載入到表格
+- 否則只列出幾個最可能的猜測（「No clear current target (multiple / weak candidates). Showing best guesses — click one to inspect; verify before trusting.」），不會自動載入
 
-**工具提示：**「自動偵測玩家目前的目標 actor（GWorld → PlayerController → Pawn → target 欄位）並載入其相關物件——無需猜測類別名稱」
+候選對象（最多 8 個）會列在狀態列下方，標題是 **Target candidates (best first — click one to inspect):**，每一個都附上分數。點選其中一個，就會載入到下方的表格。偵測失敗時，狀態列也會說明卡在哪一步（沒有 World、沒有 PlayerController、沒有 Pawn，或找不到像是目標的參照）。
 
-## 相關物件網格
+**工具提示：**「Auto-detect the actor the player is currently targeting (GWorld → PlayerController → Pawn → target field) and load its related objects — no class-name guessing」
 
-表格每列顯示一個相關物件：
+## 相關物件表格
 
-| 欄位 | 描述 |
+表格中每一列是一個相關物件：
+
+| 欄位 | 說明 |
 |--------|---|
 | **Relation** | 關係類型：`Self`、`Class`、`Outer`、`Controller`、`Pawn`、`AbilitySystem (ASC)`、`AttributeSet`、`Owned Component`、`Owned Object` |
-| **Object** | 顯示標籤（Name : ClassName，或任一非空值） |
-| **Field** | 父物件上指向此處的欄位/路徑（Self/Class/Outer 時為空；已知位移時顯示位移提示，例如 `AbilitySystem @ 0x2A8`） |
-| **Address** | 此物件的十六進位位址 |
-| **Action buttons** （最右側） | 每列五個快速存取按鈕（見下方 [Row Actions](#row-actions)） |
+| **Object** | 顯示名稱（「Name : ClassName」，只有其中一個時就顯示那一個） |
+| **Field** | 上層物件中指向它的欄位或路徑（Self / Class / Outer 為空白；知道位移時會一併顯示，例如 `AbilitySystem @ 0x2A8`；容器元素則顯示索引，例如 `SpawnedAttributes[0]`） |
+| **Address** | 這個物件的十六進位位址 |
+| **按鈕**（最右側） | 每一列有五個快捷按鈕（見下方〈[每一列的按鈕](#每一列的按鈕)〉） |
 
 ### 關係類型
 
-- **Self** — 種子物件本身（起點）
-- **Class** — 物件的 UClass 定義
-- **Outer** — 物件的 Outer（UE 階層中的容器/擁有者）
-- **Controller** — 針對 Pawn：控制的 PlayerController / AIController
-- **Pawn** — 針對 Controller：被控制的 Pawn
-- **AbilitySystem (ASC)** — 已擁有的 AbilitySystemComponent（僅限 GAS 遊戲）；在深度 1 到達
-- **AttributeSet** — 連接到 ASC 的屬性；在深度 2–3 到達（以防 ASC 嵌套在統計元件後面）
-- **Owned Component** — 種子直接擁有的任何 UActorComponent（深度 1）
-- **Owned Object** — 由有界遍歷發現的其他已擁有子物件（深度 1–3）
+- **Self**：起點物件本身
+- **Class**：物件的 UClass 定義
+- **Outer**：物件的 Outer（在 UE 階層中的外層容器或擁有者）
+- **Controller**：起點是 Pawn 時，控制它的 PlayerController / AIController（讀取反射資訊中的 `Controller` 欄位）
+- **Pawn**：起點是 Controller 時，它控制的 Pawn（`AcknowledgedPawn` 欄位，沒有的話用 `Pawn`）
+- **AbilitySystem (ASC)**：擁有的 AbilitySystemComponent（只有使用 GAS 的遊戲才有）
+- **AttributeSet**：掛在 ASC 上的屬性集，在第 2～3 層找到（有些遊戲的 ASC 藏在一個屬性元件後面）
+- **Owned Component**：類別名稱含有「Component」的子物件
+- **Owned Object**：其他擁有的子物件
 
-面板使用 **Outer-chain 所有權測試** 遍歷至深度 3——只有其 Outer 鏈追溯到種子的子物件才會被包括。
+擁有的子物件是用一個有上限的走訪找出來的，最多往下 3 層。它會跟著物件指標走，包括直接的欄位，以及物件陣列、集合、映射；只保留通過 **Outer 鏈擁有權檢查**的子物件，也就是 Outer 一路往上追得回起點物件的那些。上面的分類名稱是依類別名稱判斷的，但走訪本身只看結構。
 
-## 列動作
+## 每一列的按鈕
 
-每列有五個按鈕（從左到右）：
+每一列有五個按鈕（由左到右）：
 
-| 按鈕 | 工具提示 / 動作 |
+| 按鈕 | 工具提示 / 作用 |
 |--------|---|
-| **🌍** （在 GWorld 中定位） | 尋找從 GWorld 下到此物件的最短指標路徑，並在 [Live-Walker] 中顯示。適用於世界 actor（pawns、敵人、物品）。 |
-| **⚙** （在 GameEngine 中定位） | 尋找從即時 UGameEngine 下到此物件的最短指標路徑。到達 GWorld 圖表無法到達的引擎層物件（GameInstance、LocalPlayer、引擎子系統）。對於非世界物件，請使用此項而非在 GWorld 中定位。 |
-| **Live** （在 Live Walker 中開啟） | 直接跳轉到 [Live-Walker] 分頁中此物件進行欄位對欄位檢查和鑽研。 |
-| **finder** （尋找實例） | 開啟 [Instances] 分頁並搜尋此物件類別的所有即時實例。 |
-| **Addr** （複製位址） | 將此物件的位址複製到剪貼簿並顯示狀態訊息。 |
+| **🌍**（Locate in GWorld） | 找出從 GWorld 到這個物件最短的指標路徑，並在 [Live-Walker](Live-Walker-zh-TW) 顯示。適合世界中的 Actor（Pawn、敵人、道具）。 |
+| **⚙**（Locate in GameEngine） | 找出從執行中的 UGameEngine 到這個物件最短的指標路徑。可以找到 GWorld 找不到的引擎層物件（GameInstance、LocalPlayer、引擎子系統），但大部分世界中的 Actor 找不到。不在遊戲世界裡的物件，請改用這個。 |
+| **Live**（Open in Live Walker） | 直接在 [Live-Walker](Live-Walker-zh-TW) 分頁開啟這個物件，逐一查看欄位並往下展開。 |
+| **finder**（Find Instances） | 開啟 [Instances](Instances-zh-TW) 分頁，搜尋這個物件所屬類別的所有實例。 |
+| **Addr**（Copy Address） | 把這個物件的位址複製到剪貼簿，並顯示狀態訊息。 |
 
 ## 欄位與排序
 
-按一下任何欄標題（**Relation**、**Object**、**Address**）按該欄排序；再次按一下反轉順序。**Field** 欄無法排序（其為可變長度的中繼資料）。
+按欄位標題（**Relation**、**Object**、**Address**）可以依該欄排序，再按一次會反向排列。**Field** 欄不能排序（內容長短不一，只是參考資訊）。
 
-## 交接與工作流程整合
+## 與其他分頁的串接
 
-### 從其他分頁 → Related
+### 從其他分頁送到 Related
 
-- **[Instances]：** 選取一列，按一下 🔗 **Related** 按鈕 → 物件的位址交接到 Related 分頁，自動載入。
-- **[Value-Search]：** 在命中列上，按一下 🔗 **Related** 按鈕 → 擁有物件（非值的欄位）被載入。
-- **[Live-Walker]：** 選取指標或物件列，按一下 🔗 **Related** 按鈕 → 目標物件被載入。
+- **[Instances](Instances-zh-TW)**：選取一列，再按欄位表上方的 **🔗 Related** 按鈕，物件位址就會送到 Related 分頁並自動載入。
+- **[Value-Search](Value-Search-zh-TW)**：在搜尋結果的列上按 **🔗** 按鈕，載入的是擁有這個值的物件（不是那個欄位本身）。
+- **[Live-Walker](Live-Walker-zh-TW)**：按工具列上的 **🔗 Related**，會載入目前顯示的物件。
+- **[Object-Tree](Object-Tree-zh-TW)**：在某一列按右鍵 → **Show Related Objects**。
 
-### Related → 其他分頁（透過列按鈕）
+### 從 Related 到其他分頁（透過每一列的按鈕）
 
-- **在 GWorld / GameEngine 中定位：** 結果以麵包屑路徑形式出現在 [Live-Walker] 中（最近點擊時出現）。
-- **在 Live Walker 中開啟：** 切換到 [Live-Walker] 分頁並顯示物件。
-- **尋找實例：** 切換到 [Instances] 分頁，其類別名稱預先填入，並執行搜尋。
-- **複製位址：** 位址被複製到剪貼簿；狀態文字確認動作。
+- **Locate in GWorld / GameEngine**：結果會以路徑列（breadcrumb）的形式出現在 [Live-Walker](Live-Walker-zh-TW)（以最後一次點選的為準）。
+- **Open in Live Walker**：切換到 [Live-Walker](Live-Walker-zh-TW) 分頁並顯示這個物件。
+- **Find Instances**：切換到 [Instances](Instances-zh-TW) 分頁，自動填入類別名稱並執行搜尋。
+- **Copy Address**：把位址複製到剪貼簿，狀態文字會確認已複製。
 
-## 它找不到什麼
+## 找不到的東西
 
-此面板 **刻意限制** 為向前所有權關係：
+這個面板**刻意只處理**往下擁有的關係：
 
-- **無反向參考：** 它找不到所有指向種子的物件。請使用 [Live-Walker] 中的 **Find Refs**。
-- **無弱/軟指標：** 弱指標、軟物件指標和延遲指標不被遍歷（僅強所有指標）。
-- **無任意圖表遍歷：** 它不遍歷未擁有的欄位（例如 pawn 的 Target 欄位指向不同的 actor）。請改用 [Live-Walker] 手動鑽研。
-- **依賴種子：** 面板需要物件位址才能啟動；它無法列舉遊戲中的所有物件。請先使用 [Instances] 或 [Value-Search] 探索種子。
-- **啟發式目標偵測：** 🎯 **Detect target** 功能使用關鍵字評分和結構啟發式方法。它可能選擇錯誤的 actor（例如與真實目標共享關鍵字的 NPC）——如果失敗，請回到 [Instances]（搜尋類別名稱）或 [Live-Walker] 手動導航。
+- **沒有反向參照**：它**不會**找出所有指向起點物件的物件。要查這個，請用 [Live-Walker](Live-Walker-zh-TW) 的 **Find Refs**。
+- **不屬於它的一律不算**：Weak / Soft / Lazy 指標只有在指向已載入的物件時才會跟著走，而且和其他指標一樣，必須通過擁有權檢查。
+- **不會任意走訪**：它**不會**走進不屬於起點物件的欄位（例如 Pawn 的 Target 欄位指向另一個 Actor）。這種情況請在 [Live-Walker](Live-Walker-zh-TW) 手動往下點。
+- **需要起點**：這個面板必須有一個物件位址才能開始，沒辦法列出遊戲中的所有物件。請先用 [Instances](Instances-zh-TW) 或 [Value-Search](Value-Search-zh-TW) 找到起點。
+- **目標偵測是推測**：🎯 **Detect target** 是依欄位名稱的關鍵字和結構規則打分數，可能選錯 Actor（例如某個 NPC 和真正的目標有相同的關鍵字）。偵測失敗時，請改用 [Instances](Instances-zh-TW)（搜尋類別名稱）或在 [Live-Walker](Live-Walker-zh-TW) 手動瀏覽。
 
-## 範例：具有 AttributeSet 的 GAS actor
+## 範例：有 AttributeSet 的 GAS Actor
 
-給定位址為 `0x7FF6AA000000` 的敵人 actor `BP_Enemy_C_0`：
+假設有一個敵人 Actor `BP_Enemy_C_0`，位址是 `0x7FF6AA000000`：
 
-1. 輸入位址並按一下 **Load**
-2. 您會看到列：
-   - **Self：** `BP_Enemy_C_0` @ `0x7FF6AA000000`
-   - **Class：** `BP_Enemy_C` @ `0x7FF6BB000000`
-   - **Outer：** `PersistentLevel`（或層級）
-   - **Owned Component：** Health 元件 @ `0x7FF6CC000000`
-   - **AbilitySystem (ASC)：** `AbilitySystem` @ `0x7FF6DD000000`（欄位 @ 位移 0x2A8）
-   - **AttributeSet：** `HealthAttributeSet` @ `0x7FF6EE000000`（由 ASC 擁有）
+1. 輸入位址並按 **Load**
+2. 會看到這些列：
+   - **Self:** `BP_Enemy_C_0` @ `0x7FF6AA000000`
+   - **Class:** `BP_Enemy_C` @ `0x7FF6BB000000`
+   - **Outer:** `PersistentLevel`（或所在的關卡）
+   - **Owned Component:** 生命值元件 @ `0x7FF6CC000000`
+   - **AbilitySystem (ASC):** `AbilitySystem` @ `0x7FF6DD000000`（欄位位移 0x2A8）
+   - **AttributeSet:** `HealthAttributeSet` @ `0x7FF6EE000000`（屬於 ASC）
 
-3. 在 AttributeSet 列上按一下 **Live** 按鈕 → [Live-Walker] 開啟，顯示其欄位（MaxHealth、CurrentHealth 等）
-4. 在 AbilitySystem 列上按一下 **⚙** 按鈕 → [Live-Walker] 尋找從 GameEngine 到 ASC 的路徑
+3. 按 AttributeSet 那一列的 **Live** 按鈕 → [Live-Walker](Live-Walker-zh-TW) 會開啟並顯示它的欄位（MaxHealth、CurrentHealth 等）
+4. 按 AbilitySystem 那一列的 **⚙** 按鈕 → [Live-Walker](Live-Walker-zh-TW) 會找出從 GameEngine 到這個 ASC 的路徑
 
-## 限制與邊界情況
+## 限制與特殊情況
 
-- **離線 / 非即時物件：** 如果位址不是即時（已配置）UObject，狀態顯示「No related objects found (is the address a live UObject?)。」
-- **Outer 鏈損毀：** 如果物件的 Outer 指標無效或指向已釋放的記憶體，遍歷可能會提前停止。
-- **未使用 GAS：** 在非 GAS 遊戲上，AbilitySystem / AttributeSet 列不出現（遍歷跳過它們）。
-- **深層嵌套（深度 3 上限）：** 如果遊戲將元件嵌套超過 3 層，則無法到達這些。
+- **不是存在中的物件**：位址如果不是一個存在中（已配置）的 UObject，狀態列會顯示「No related objects found (is the address a live UObject?).」。
+- **Outer 鏈損壞**：某個物件的 Outer 指標無效或指向已釋放的記憶體時，走訪可能會提早停止。
+- **沒有使用 GAS**：不使用 GAS 的遊戲不會出現 AbilitySystem / AttributeSet 列（走訪時會略過）。
+- **層數太深（最多 3 層）**：遊戲把元件放在超過 3 層深的地方時，就找不到。
+- **走訪上限**：最多 128 列、128 個擁有的子物件、8 秒的時間，以及追蹤 20 萬個指標；碰到任何一個上限，狀態列都會說明。
 
-## 另見
+## 另請參閱
 
-- [Live-Walker](Live-Walker-zh-TW) — 欄位對欄位檢查、指標鑽研、路徑搜尋和 **Find Refs**
-- [Instances](Instances-zh-TW) — 基於類別的物件探索，支援篩選和查詢
-- [Value-Search](Value-Search-zh-TW) — 值驅動搜尋，具有群組模式和深層容器掃描
-- [Object-Tree](Object-Tree-zh-TW) — 完整的類別/物件階層瀏覽
+- [Live-Walker](Live-Walker-zh-TW)：逐一查看欄位、往下追蹤指標、找路徑，以及 **Find Refs**
+- [Instances](Instances-zh-TW)：依類別找物件，並提供篩選與位址反查
+- [Value-Search](Value-Search-zh-TW)：依數值搜尋，支援群組模式與容器深層掃描
+- [Object-Tree](Object-Tree-zh-TW)：瀏覽完整的類別與物件階層
