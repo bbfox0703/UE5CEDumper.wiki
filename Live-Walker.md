@@ -78,7 +78,7 @@ Toggle **Auto** to periodically re-read the current object's fields from game me
 
 ## Bookmarks
 
-Save your navigation position to one of **8 numbered slots** so you can jump back to it later. Click the **★** button to enter bookmark-save mode, then click a slot (1–8) to store the current object, selected rows, and scroll position (click **★** again to cancel). Bookmarks are remembered **per game** and reload automatically the next time you connect to the same game. Right-click a slot → **Clear this bookmark** to clear one; **✕** clears all bookmarks for this game.
+Save your navigation position to one of **8 numbered slots** so you can jump back to it later. Click the **★** button to enter bookmark-save mode, then click a slot (1–8) to store the current object, selected rows, and scroll position (click **★** again to cancel). Bookmarks are remembered **per game** and reload automatically the next time you connect to the same game. If a bookmarked row no longer exists (for example after a game update), loading it selects the first of its rows that is still there, or else stays at the top. Right-click a slot → **Clear this bookmark** to clear one; **✕** clears all bookmarks for this game.
 
 ## Exporting to Cheat Engine
 
