@@ -31,9 +31,9 @@ Console 分頁會掃描 UFUNCTION(exec) 主控台指令，並透過 ProcessEvent
 
 ## 為什麼有些 exec 指令在 Shipping 版本沒有作用
 
-很多 UCheatManager 指令（Fly、Ghost、God、Walk、Slomo 等）看起來執行成功，實際上在 Shipping 版本中卻沒有任何效果。原因是這些函式的**主體**在編譯時就被拿掉了（UE 原始碼中的 `#if !UE_BUILD_SHIPPING`）：Epic 發行時設定 `UE_BUILD_SHIPPING=1`，函式主體就不會被編譯進去。但 UFUNCTION(exec) 的中繼資料在打包後仍保留在反射資訊中，所以指令還是找得到、也能透過 ProcessEvent 呼叫；只是執行的是一個空的原生函式，回傳 0，遊戲中什麼也不會發生。
+很多 UCheatManager 指令（Fly、Ghost、God、Walk、Slomo 等）看起來執行成功（Result=0），在 Shipping 版本中卻沒有任何效果。問題不在函式本身，函式主體其實都還在，缺的是 **CheatManager 物件**。引擎只有在遊戲模式允許作弊時（例如單機遊戲）才會建立 CheatManager，而很多已發行的遊戲根本不會建立。UFUNCTION(exec) 的中繼資料仍保留在反射資訊中，所以指令找得到、也呼叫得了，但呼叫會落在該類別的預設物件（CDO）上。CDO 沒有對應的玩家或 Pawn 可以操作，函式就直接結束，什麼也沒做。
 
-**因應方式**：當您選取的 exec 指令所屬類別（或它的父類別）名稱包含「CheatManager」時，會出現一條警告，提醒這類引擎內建的作弊指令在 Shipping 版本中通常已被拿掉。遊戲自己定義的 exec 指令（例如宣告在 `BP_GameMode_C` 或自訂 subsystem 裡的開發用作弊指令）通常都保有函式主體，可以正常使用。勾選 **Game Only** 就能隱藏這些被拿掉的引擎指令，專注在遊戲自己的指令上。
+**因應方式**：選取的 exec 指令所屬類別（或它的父類別）名稱包含「CheatManager」時，下方會出現一條警告說明這個情況。遊戲自己定義的 exec 指令（例如宣告在 `BP_GameMode_C` 或自訂 subsystem 裡的開發用作弊指令）通常可以正常使用，建議先試一個，確認呼叫流程本身沒問題。勾選 **Game Only** 可以隱藏引擎內建的指令。如果要的是無敵，**Teleport** 分頁的 God Mode 卡片做的事和 `UCheatManager::God` 一樣（把 Pawn 的 `bCanBeDamaged` 關掉），而且不需要 CheatManager。
 
 ## 相關頁面
 

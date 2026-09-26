@@ -31,9 +31,9 @@ The Debug Camera state tracking is necessary because ToggleDebugCamera is statef
 
 ## Why Some Exec Commands Do Nothing in Shipping
 
-Many UCheatManager commands (Fly, Ghost, God, Walk, Slomo, etc.) appear to invoke successfully but do nothing in Shipping builds. This happens because their function **bodies** are compiled out (`#if !UE_BUILD_SHIPPING` in UE source code) — Epic ships with `UE_BUILD_SHIPPING=1`, so the bodies compile away. The UFUNCTION(exec) metadata survives the cooker and lives in reflection, so the command can be found and invoked via ProcessEvent; it just runs an empty native thunk and returns 0 with no in-game effect.
+Many UCheatManager commands (Fly, Ghost, God, Walk, Slomo, etc.) appear to invoke successfully (Result=0) but have no effect in a Shipping build. The command bodies are still there — what is missing is the **CheatManager object itself**. The engine only creates a live CheatManager when the game mode allows cheats (for example in a standalone game), and many shipped games never do. The UFUNCTION(exec) metadata is still in reflection, so the command can be found and invoked, but the call lands on the class's default object (CDO), which has no player or pawn to act on, so it returns without doing anything.
 
-**Workaround**: When you select an exec whose class (or its parent class) name contains "CheatManager", a warning bar appears noting that these engine-side cheats are usually stripped in Shipping. Game-specific exec commands (e.g. dev cheats declared in `BP_GameMode_C` or a custom subsystem) often DO have bodies and work fine. Tick **Game Only** to hide the stripped engine commands so you can focus on game-specific ones.
+**What to do**: When you select an exec whose class (or a parent class) name contains "CheatManager", a warning bar explains this. Exec commands the game defines itself (e.g. dev cheats declared in `BP_GameMode_C` or a custom subsystem) usually still work — try one of those first to confirm that invoking works at all. Tick **Game Only** to hide the engine commands. For god mode specifically, the **Teleport** tab's God Mode card does what `UCheatManager::God` does (it clears the pawn's `bCanBeDamaged`) without needing a CheatManager.
 
 ## Related
 
