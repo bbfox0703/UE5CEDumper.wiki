@@ -24,9 +24,9 @@
 | **[Object Tree](Object-Tree-ja-JP)** | 名前を持つすべての UObject を表示する、左側の階層です。キーワードで絞り込み、クラスを **Instances** タブに引き継げます。 |
 | **[Classes](Classes-ja-JP)** | クラスの一覧のブラウザーです。**Load** でゲームの UClass を読み込み、名前、親クラス、パッケージで絞り込んでから、クラスごとに **inst** / **Walk Class** / **Find Func** に移動します。 |
 | **[Class Struct](Class-Struct-ja-JP)** | 1 つのクラスの静的な構造全体です。すべての UPROPERTY のオフセット、型、サイズと、継承のチェーンを表示します。生存中のインスタンスは必要ありません。 |
-| **[Instances](Instances-ja-JP)** | クラス名やオブジェクト名でクラスを探し、アドレスを貼り付けてオブジェクトを逆引きし、**Locate in GWorld** で実行中のワールドからたどり着けるかを確認します。 |
+| **[Instances](Instances-ja-JP)** | クラス名やオブジェクト名でインスタンスを探し、アドレスを貼り付けてオブジェクトを逆引きし、**Locate in GWorld** で実行中のワールドからたどり着けるかを確認します。 |
 | **[Live Walker](Live-Walker-ja-JP)** | 中心となるオブジェクトブラウザーです。**Start from GWorld**（または **GameEngine**）から始めてフィールドやポインターをドリルダウンし、値を編集します。動作を変える Options と、Cheat Engine 用のデータの生成方法（**Copy CE XML** と **Copy CE Field** の違い）も説明します。 |
-| **[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** | ツールバーの **⚙ Options** フライアウト（配列やプレビューの上限、ドリルダウンの深さ、CE の文字列長、検索の深さ）と、Live Walker の **Options** メニュー（*CE Export Options*。説明文の形式、チェーンの折りたたみ、構造体の平坦化、重複の排除）の、項目ごとの解説です。各項目の働きを説明します。 |
+| **[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** | ツールバーの **⚙ Options** フライアウト（配列やプレビューの上限、ドリルダウンの深さ、CE の文字列長、検索の深さ）と、Live Walker の **Options** メニュー（*CE Export Options*。説明文の形式、チェーンの折りたたみ、構造体の平坦化、重複の排除）について、各項目の働きを項目ごとに解説します。 |
 | **[Related](Related-ja-JP)** | 1 つの起点のオブジェクトから、直接所有している関係（Class / Outer、Controller↔Pawn、コンポーネント、GAS の ASC / AttributeSet）を表示する *補助的な機能* で、🎯 によるターゲットの検出もあります。補助的な機能としての制限も明記しています。 |
 | **[Dump Explorer](Dump-Explorer-ja-JP)** | 「Dump All」でエクスポートした `.jsonl` を閲覧する **オフラインのブラウザー** です。1 つのキーワード検索ですべてのクラス、プロパティ、関数を探し、**現在のゲームで生存している** もの（🡒 Jump / 🔍 Instances）とそうでないものに分けて表示します。ゲームに接続していなくても使えます。 |
 
@@ -37,7 +37,7 @@
 | **[Value Search](Value-Search-ja-JP)** | 単一の値と複数の値（グループ）のスキャン、条件、**Locate in GWorld** を説明します。さらに、**Native-C** のデータとは何か、なぜゲームにそうしたデータがあるのか、通常のスキャンではなぜ見つからないのかも説明します。 |
 | **[Properties](Properties-ja-JP)** | すべてのクラスを対象に、UPROPERTY フィールドを **名前で** 検索します（必要に応じて、構造体やコンテナーの中まで深く探せます）。フィールドの名前が「Health」だとわかっていても、どのクラスが持っているかがわからない場合に使います。 |
 | **[Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP)** | スコアを付けた候補の一覧がある理由を説明します。何千もの項目を手作業で調べる代わりに、テレポート、ダメージ、所持金に関する関数や、HP、ゴールド、ステータスのプロパティに直接たどり着けます。 |
-| **[Console](Console-ja-JP)** | **UFUNCTION(exec)** のコマンド（開発者が選別したチート機能の入り口）を見つけ出し、ワンクリックで呼び出します。エンジンの `UCheatManager` のチートの多くが Shipping ビルドでは何もしない理由（チートを実行する対象となる実体の CheatManager を、ゲームが作らないため）も説明します。一方、ゲーム固有のコマンドは、それでも動作することがよくあります。 |
+| **[Console](Console-ja-JP)** | **UFUNCTION(exec)** のコマンド（開発者が選んで用意したチート機能の入り口）を見つけ出し、ワンクリックで呼び出します。エンジンの `UCheatManager` のチートの多くが Shipping ビルドでは何もしない理由（チートを実行するための、実体のある CheatManager をゲームが作らないため）も説明します。一方、ゲーム固有のコマンドは、それでも動作することがよくあります。 |
 | **[Live Funcs](Live-Funcs-ja-JP)** | **動作に基づいて** 関数を見つけます。操作（ショップを開く、ダッシュする）を行ったときにゲームが実際に呼び出した UFunction を記録し、原因となった入り口を上位に順位付けします。何もしない間の記録で、**周期的なタイマー** のコールバックに印を付けることもできます。名前から推測できない場合に使う、Interesting Functions と対になる機能です。 |
 
 **実行中のゲームで使うツール**
