@@ -6,7 +6,7 @@
 
 AOBMaker は **あくまで機能拡張** です。UE5CEDumper の主要な機能は、AOBMaker がなくてもすべて動作します。AOBMaker がない場合、一部の機能は *クリップボードへのコピーに切り替わり*、*AOBMaker 専用* のいくつかの機能は無効になります。
 
-> この接続は、ゲームとのメインの接続とは **別** のものです。UE5CEDumper は、ゲームに注入した DLL とは `\\.\pipe\UE5DumpBfx` で、AOBMaker プラグインとは `\\.\pipe\AOBMakerCEBridge` で通信します。ツールバーの「Connect」はゲームの DLL との接続を指し、AOBMaker のステータスチップ（後述）はこれとは独立しています。
+> この接続は、ゲームとのメインの接続とは **別** のものです。UE5CEDumper は、ゲームに注入した DLL とは `\\.\pipe\UE5DumpBfx` で、AOBMaker プラグインとは `\\.\pipe\AOBMakerCEBridge` で通信します。ツールバーの **Connect** はゲームの DLL との接続を指し、AOBMaker のステータスチップ（後述）はこの接続とは独立しています。
 
 ## AOBMaker の接続
 
