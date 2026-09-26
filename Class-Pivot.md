@@ -16,16 +16,16 @@ The **🔍 Suggest targets — find what changed** panel is the automatic front 
 
 1. Capture **2–4 snapshots** around an in-game action you want to isolate (spend gold, take damage, …) — tick them in the picker (**oldest → newest = Before … After**).
 2. **🔍 Discover** ranks the **(class, property)** targets that **moved** — scored by how much each looks like game state (named fields, specific changes, low noise).
-3. Pick a row and **Use → (pivot this)** to load it into the pivot below. No class/key guessing.
+3. Pick a row and **Use → (pivot this)** to load it into the pivot below (a struct-array target loads under the **Snapshot Array** source). No class/key guessing.
 
 Discover result columns: **Class · Property · Changed · Δ · Category · Shape · Sample (oldest → newest) · Score**.
 
-> **How it works & limits:**
+> **ⓘ How it works & limits:**
 > - Capture 2–4 snapshots around the action (Before … After).
 > - Use **3–4** to separate a one-time change from constant per-frame noise (rotation, timers, positions); with only 2, both just look "changed".
 > - Only fields that **moved** appear — a value that never changed between your captures won't show.
 > - Across a game restart, only objects that re-appear with a **stable identity** (GameInstance / PlayerState / Pawn / components / GAS) re-join reliably; randomly-spawned actors may not.
-> - The scan runs **server-side** over the snapshot's numeric fields; on a large capture it can take several seconds (cancellable).
+> - The scan covers the numeric fields captured in the snapshots and runs as a query over the snapshot database; on a large capture it can take several seconds (cancellable).
 
 ---
 
@@ -36,17 +36,21 @@ The **⚙ Pivot target** section (collapsible) chooses what to pivot. Pick a **S
 | Source | What it pivots | Key |
 |--------|----------------|-----|
 | **Snapshot** | One class's instances in a captured snapshot. | A **key field** value, or object **identity** (see Group by). |
-| **Snapshot Array** | A captured **struct array** (e.g. `Cargo`) by its inner-key value. | **Key = inner-key value** — reorder- and session-immune. |
-| **DataTable** | A live game **DataTable** (use **🔄 Find DataTables** to list them). | **Key = RowName** — zero-config, no discovery needed. |
+| **Snapshot Array** | A captured **struct array** (e.g. `Cargo`), chosen in **Array field:**, by its inner-key value. | **Key = inner-key value** — reorder- and session-immune. |
+| **DataTable** | A live game **DataTable** (use **🔄 Find DataTables** to list them; needs a live connection). | **Key = RowName** — zero-config, no discovery needed. |
 
-For the Snapshot sources, pick the **Snapshot** and filter the **Class** list (type to filter, then pick). Then **Run Pivot**. To reach the underlying object, select a group and use **Open in Live Walker** / **Copy Address** (hands the group's representative instance to Cheat Engine), or **🌍** / **⚙** to Locate it in GWorld / GameEngine.
+For the Snapshot sources, pick the **Snapshot** and filter the **Class** list (type to filter, then pick; space = AND, and the box remembers keywords that found classes). Then **Run Pivot**. To reach the underlying object, select a group and use **Open in Live Walker** / **Copy Address** (hands the group's representative instance to Cheat Engine), or **🌍** / **⚙** to Locate it in GWorld / GameEngine. These buttons work only when the pivoted results come from the current game session — an address from an earlier launch is stale.
 
 ### Group by (key mode)
 
 For the plain **Snapshot** source, **Group by** chooses how instances are keyed (the **Snapshot Array** and **DataTable** sources have no Group by — they always key by the inner-key value / RowName respectively):
 
 - **Identity (object path)** — groups spawn-normalised siblings (`BP_Enemy_C_0` / `_1` / …) together. Good for "all instances of this class".
-- **Field** — group by a **Key field** value. This is the right choice for **transient objects** whose object path is identical (e.g. `//Engine/Transient/Item`) — Identity mode would merge them all into one group, but a Field key like `ItemID` keeps them separate.
+- **Field** — group by the **Key field:** value (the best key field is suggested automatically from type, name and cardinality). This is the right choice for **transient objects** whose object path is identical (e.g. `//Engine/Transient/Item`) — Identity mode would merge them all into one group, but a Field key like `ItemID` keeps them separate.
+
+### From another tab: Pivot this property…
+
+Right-clicking a field in [Live Walker](Live-Walker), [Properties](Properties), [Value Search](Value-Search) (**📊 Pivot**) or [Interesting Properties](Interesting-Funcs-and-Props) offers **Pivot this property…**. It switches to this tab with the **Snapshot** source, selects that class in the newest snapshot and ticks the field as a value; then press **Run Pivot**. A field that is part of a struct array is pointed to the **Snapshot Array** source instead.
 
 ---
 
@@ -54,18 +58,18 @@ For the plain **Snapshot** source, **Group by** chooses how instances are keyed 
 
 Tick which columns matter:
 
+- **Key** — add this field to the group **key**. The key becomes the **Key field** plus every ticked field, so ticking one builds a **composite key** — e.g. `(Team · Slot)` groups by the combination (**Field mode only**).
 - **Value** — project this field's value per group (the pivot's output columns).
-- **Key** — add this field to the group **key**. Ticking more than one builds a **composite key** — e.g. `(Team · Slot)` groups by the combination (**Field mode only**).
 
 The picker also shows each field's **Type · Distinct · Instances · Key score** — the **Key score** hints which field makes a good key (high-cardinality, ID-shaped fields score best).
 
 ## Results
 
-One row per group, with columns **Count · Key · Projected values**, and a **filter results…** box. A group whose members disagree on a projected value shows the collision form `⟨N: v1, v2, +M⟩`, which is itself a signal (a field that's constant within a group but varies across groups is likely that group's identity/stat).
+One row per group, with columns **Count · Key · Projected values**, and a **filter results…** box (space = AND, with keyword memory). A group whose members disagree on a projected value shows the collision form `⟨N: v1, v2, +M⟩`, which is itself a signal (a field that's constant within a group but varies across groups is likely that group's identity/stat).
 
 ## Hidden classes (Pivot only)
 
-You can **Hide selected class from picker** to keep the class list focused; hidden classes appear as removable chips under **Hidden classes (Pivot only)**. This denylist is scoped to the Pivot tab.
+Right-click a class in the class list and choose **Hide selected class from picker** to keep the list focused; hidden classes appear as removable chips under **Hidden classes (Pivot only):**, with **Clear all** to restore them all. This denylist is scoped to the Pivot tab — Snapshot Diff and SPC Query keep their own.
 
 ---
 
