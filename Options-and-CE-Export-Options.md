@@ -6,7 +6,7 @@ UE5CEDumper has **two separate groups of settings** that shape what it reads and
 
 | Menu | Where | What it controls |
 |------|-------|------------------|
-| **⚙ Options** (top toolbar) | The top window toolbar, next to the **Address:** selector — visible from every tab | Global read/display/export **shape** limits (array/preview caps, drill depth, CE string length, locate depth). Set once per session. |
+| **⚙ Options** (top toolbar) | The top window toolbar, next to the **Address:** selector — visible from every tab | Global read/display/export **shape** limits (array/preview caps, drill depth, CE string length, locate depth). Usually set once and left alone. |
 | **Options** (Live Walker) | Inside the **Live Walker** tab's toolbar, appears once a walk has data | Per-export **CE memory-record shaping** for **Copy CE XML** and **Copy CE Field** (description format, chain folding, struct flattening, dedup, etc.) — this is the panel commonly called the *CE Export Options*. |
 
 Both menus **persist across restarts** (stored in `%LOCALAPPDATA%\UE5CEDumper\ui-options.json`), with one exception noted below (**Guess?** is per-session).
@@ -15,7 +15,7 @@ Both menus **persist across restarts** (stored in `%LOCALAPPDATA%\UE5CEDumper\ui
 
 ## Part 1 — The ⚙ Options flyout (top toolbar)
 
-Click **⚙ Options** on the top toolbar to open the flyout. These are tuned once per export session, not flipped frequently, which is why they are collapsed behind one button. Each slider's live value is shown next to its label.
+Click **⚙ Options** on the top toolbar to open the flyout. These are usually set once and then left alone, not flipped frequently, which is why they are collapsed behind one button. Each slider's live value is shown next to its label.
 
 ### Address: (adjacent selector, not inside the flyout)
 
