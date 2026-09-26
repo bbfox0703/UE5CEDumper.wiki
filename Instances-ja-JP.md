@@ -2,7 +2,7 @@
 
 # Instances (Instance Finder)
 
-**Instances** タブでは、実行中の UE5 のオブジェクトグラフをクラス名やオブジェクト名で検索したり、メモリアドレスからオブジェクトを逆引きしたりして、フィールドの値を調べられます。インスタンスが見つかったら、フィールドを閲覧し、データを Cheat Engine にエクスポートできます。
+**Instances** タブでは、実行中の UE5 のオブジェクトグラフをクラス名やオブジェクト名で検索したり、メモリアドレスからオブジェクトを逆引きしたり、フィールドの値を調べたりできます。インスタンスが見つかったら、フィールドを閲覧し、データを Cheat Engine にエクスポートできます。
 
 ほかのタブから検索条件を入力し、検索を実行させることもできます。対応しているのは、[Object-Tree](Object-Tree-ja-JP) の右クリックメニューの **Find Instances (Type)**、[Classes](Classes-ja-JP) の **inst**、[Live-Walker](Live-Walker-ja-JP) のポインターのフィールドにある **inst** です。
 
@@ -34,7 +34,7 @@
 
 - **Exact UObject match**：そのアドレスちょうどの位置に UObject が見つかりました。
 - **Inside *Name* (offset +0x…)**：アドレスは、そのオブジェクトのフィールドの範囲内にあります。
-- **Past *Name* (offset +0x…) — backward scan**：アドレスはオブジェクト自体のデータより後ろにありますが、ゲーム内の DLL 側で実在するサブオブジェクトだと確認できました。フィールドは読み込まれます。
+- **Past *Name* (offset +0x…) — backward scan**：アドレスはオブジェクト自体のデータより後ろにありますが、ゲーム内の DLL 側で実在するサブオブジェクトだと確認できました。この場合もフィールドは読み込まれます。
 - **⚠ Not inside any UObject … Nearest is *Name***：アドレスを含む UObject がありません。ヒープの生の領域や、ネイティブのメモリ確保である可能性があります。最も近いオブジェクトが表示されますが、開かれはしません。それでも調べたい場合は、結果の行をクリックします。
 
 16 進として正しくないアドレスは、「Invalid address — expected hex (e.g. 0x7FF... or module.exe+RVA)」と表示されて受け付けられません。
@@ -119,5 +119,5 @@
 - [Object-Tree](Object-Tree-ja-JP) — すべてのオブジェクトを階層構造で閲覧します。
 - [Classes](Classes-ja-JP) — すべてのクラスを閲覧し、**inst** でこのタブに移動します。
 - [Value-Search](Value-Search-ja-JP) — フィールドの値でオブジェクトを探します。
-- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-ja-JP) — 絞り込んだ関数とプロパティを分析します。
+- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-ja-JP) — 関数とプロパティを選別して分析します。
 - [Home](Home-ja-JP) — ドキュメントの目次です。
