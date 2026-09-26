@@ -2,72 +2,75 @@
 
 # SPC Query
 
-> ⚗ **実験的タブ**（デフォルトでオフ）。キャプチャ済みの [snapshot](Snapshot-ja-JP) が必要です。
+> ⚗ **試験的な機能のタブ** です（既定ではオフです）。キャプチャした [スナップショット](Snapshot-ja-JP) が必要です。
 
-**SPC Query** タブは、値が**一連の snapshot にわたって特定の方向チェーンに従った**フィールド（Single モード）またはオブジェクト（Group モード）を見つけます — **型も値も不要**です。2 つ以上の snapshot を選び、各々が前のものとどう比較すべきか（**Increased / Decreased / Unchanged / Changed**）を指定して実行します。
+**SPC Query** タブは、**一連の *スナップショット* を通して、値が特定の方向の連鎖（direction chain）をたどった** フィールド（Single モード）やオブジェクト（Group モード）を探します。**型も値も指定する必要はありません**。2 つ以上のスナップショットを選び、それぞれが直前のスナップショットと比べてどうなるべきか（**Increased / Decreased / Unchanged / Changed**）を指定して、実行します。
 
-> これは Cheat Engine の **「Unknown Initial Value」+ Increased/Decreased** スキャンを、**永続化された snapshot とゲーム再起動**に一般化したものです。[Snapshot](Snapshot-ja-JP) の Diff がちょうど 2 つの snapshot を比較するのに対し、SPC は述語を*複数の* snapshot にわたって連鎖させます — そして **Join** モードは別々のプレイセッションにまたがって同じフィールドを追跡できます。
+> これは、Cheat Engine の **「Unknown Initial Value」+ Increased / Decreased** のスキャンを、**保存したスナップショットとゲームの再起動** をまたいで使えるように一般化したものです。[Snapshot](Snapshot-ja-JP) の Diff がちょうど 2 つのスナップショットを比較するのに対し、SPC は *N* 個のスナップショットにわたって条件を連鎖させます。また、SPC の **Join** のモードを使うと、別々のプレイセッションにまたがって同じフィールドを追跡できます。
 
-**Single field / Group (Multiple Values)** トグルがモードを切り替えます（Snapshot の Diff/Group、Value Search の Single/Group トグルに対応）。
+**Mode:** の切り替え（**Single field / Group (Multiple Values)**）でモードを切り替えます（Snapshot の Diff / Group や、Value Search の Single / Group の切り替えと同じ形です）。
 
 ---
 
-## Single モード — 単一フィールドの値シーケンス
+## Single モード：1 つのフィールドの値の並び
 
-値シーケンスが、あなたが設定した方向チェーンに一致するすべてのフィールドを見つけます。
+値の並びが、設定した方向の連鎖に一致するすべてのフィールドを探します。
 
-### クエリコントロール
+### クエリの設定
 
-- **Join** — フィールドを snapshot 間でどう一致させるか：
-  - **Strict** — 同じクラス + 正規化パス + オフセット（誤検出が最少）。
-  - **Loose** — クラス + outer チェーン + 名前（セッションをまたいで一部のスポーンオブジェクトを回復）。
-  - **In-session** — 同じゲーム起動のみ（厳密）。
-- **Rounding** — 小数の float/double 絶対ターゲットが比較前にどう縮約されるか。
-- **Class / Field** フィルタが候補集合を絞ります。
+- **Join** — スナップショットの間でフィールドをどう対応付けるかを決めます。
+  - **Strict** — 同じクラス + 正規化した経路 + オフセット（誤検出が最も少なくなります）。
+  - **Loose** — クラス + Outer のチェーン + 名前（セッションをまたいで、実行時に生成されたオブジェクトの一部も対応付けられます）。
+  - **In-session** — 同じゲームの起動の中だけ（正確です）。
 
-### Snapshot シーケンス
+  自分で選ぶまでは、Join はチェックを入れたスナップショットに従います。すべてが同じゲームの起動のものなら **In-session**、そうでなければ **Strict** になります。
+- **Class / Field** — クエリを実行する前に、候補を絞り込みます。
+- **Rounding** — 値のフィルターの境界に小数部がある場合に、**整数** のフィールドと比べるためにどう変換するかを決めます。**Round**（既定）、**Trunc**、**Ceil** から選びます。Float / Double のフィールドの値は、そのまま使います。
 
-含める snapshot にチェックを入れます。**チェックされた最も古い snapshot がベースライン**です（その述語は無視されます）；後続の各 snapshot の述語は、それを**直前のチェック済み** snapshot と比較します。列：**Use · Label · Captured (UTC) · Session · Compare**（述語）**· Value filter · Matches**。方向だけでなく、各行に任意の絶対 **Value filter** を追加できます；その場合 **Matches** 列は、そのフィルタが解決される強制整数／浮動小数点レンジ（例：`→ int 12~13 · float 11.5~13.2`）をプレビューします。
+### スナップショットの並び
 
-そして **Run SPC**（**Refresh** で snapshot リストを再読み込み）。
+含めるスナップショットにチェックを入れます。**チェックを入れた中で最も古いスナップショットがベースライン** になります（その条件は無視されます）。それより新しい各スナップショットの条件は、そのスナップショットを、**チェックを入れた直前のスナップショット** と比較します。列は **Use · Label · Captured (UTC) · Session · Compare**（条件：**Any / Unchanged / Changed / Increased / Decreased**）**· Value filter · Matches** です。方向に加えて、行ごとに絶対値の **Value filter** を任意で追加できます（**Exact**、**Between**、**≥**、**≤** のいずれかで、`lo` / `hi` の境界を指定します）。その場合、**Matches** 列には、そのフィルターを整数と float に変換した範囲がプレビューとして表示されます（例：`→ int 12~13 · float 11.5~13.2`）。
 
-> **ヒット → Copy Address / Open in Live Walker は*最新の* snapshot のライブアドレスを Cheat Engine に渡します** — 現在のものなので、凍結できます。
+そのあと、**Run SPC** をクリックします（**Refresh** はスナップショットの一覧を読み込み直します）。チェックを入れたスナップショットが 2 つだけの場合は、警告が表示されます。方向が 1 つだけでは非常に広く一致し、結果の上限（50,000 行）に達することがよくあるためです。並びで候補を区別できるよう、3 つ目のスナップショットを追加してください。
+
+> ヒットした行の **Addr / Live は、チェックを入れた中で *最も新しい* スナップショットの、実行中のアドレスを Cheat Engine に渡します**。現在のアドレスなので、固定できます。行のボタンは、その最も新しいスナップショットを現在のゲームのセッションでキャプチャした場合にだけ機能します。以前の起動時のアドレスは、もう有効ではありません。
 
 ### 結果
 
-**Class / Field / Object / Filter all** と **First / Last** の値レンジ（**Apply range** / **Reset**）で絞ります。列：**Class · Object · Field · Type · Value sequence**。各行は **Live**（[Live Walker](Live-Walker-ja-JP) で開く）、**🌍**（Locate in GWorld）、**⚙**（Locate in GameEngine）、**Addr**（コピー）を提供します。
+**Class / Field / Object / Filter all**（スペース区切りの AND 検索。**Filter all** は、一致するものがあったキーワードを記憶します）と、**First / Last** の値の範囲（**Apply range** / **Reset**）で絞り込めます。列は **Class · Object · Field · Type · Value sequence** です。各行には、**Live**（[Live Walker](Live-Walker-ja-JP) で開きます）、**Addr**（コピーします）、**🌍**（Locate in GWorld）、**⚙**（Locate in GameEngine）があります。
 
 ### Noise picker
 
-結果の下には noise picker があり、**Top-N クラス寄与者**（結果集合を氾濫させているクラス）を一覧し、**現在の denylist** を chip として表示します — chip をクリックするとそのクラスを外せます。忙しい結果集合からエンジン／システムノイズを取り除くのに使います。
+結果の下にある折りたたみ可能な **Noise picker — top classes in this result** には、結果を埋め尽くしているクラスが一覧表示されます（**Hide · Class · Hits · Sample fields**）。ノイズのクラスにチェックを入れて **Apply & re-run** を押すと、それらのクラスをこのゲームの除外リスト（denylist）に加えて、クエリをもう一度実行します。**Reset ticks** はチェックを外します。**Active denylist for this game** には、非表示にしたクラスがボタンとして表示されます。ボタンをクリックするとそのクラスを除外リストから外し、**Clear all** ですべて外します。この除外リストは SPC Query 専用です。[Snapshot](Snapshot-ja-JP) の Diff と [Class Pivot](Class-Pivot-ja-JP) は、それぞれ独自のリストを持ちます。
 
 ---
 
-## Group モード — 複数のシーケンスを保持するオブジェクト
+## Group モード：複数の並びを持つオブジェクト
 
-**異なるオフセットに 2〜4 個のフィールドすべてを保持し、*各*フィールドが snapshot 間で自身の方向チェーンに従う**オブジェクトを見つけます。例えば `[full, damaged, healed]` の snapshot 上で：**Current HP** は `· → ↓ → ↑`、**Max HP** は `· → = → =`。
+スナップショットを通して、**別々のオフセットにある 2～4 個のフィールドをすべて持ち、*それぞれ* のフィールドが独自の方向の連鎖をたどるオブジェクト** を探します。たとえば、`[full, damaged, healed]` のスナップショットでは、**現在の HP** が `· → ↓ → ↑` と変化し、**最大 HP** が `· → = → =` と変化します。
 
-- **Values (width scope per value)** — **+ value / − value** で値 slot を追加・削除（2〜4）；各 slot は独自の幅 scope を持ちます。
-- **Editing:** — **下の snapshot グリッドがどの値のチェーンを編集しているか**の目立つインジケータ。値を選び、その値の **Compare + Value filter** を snapshot 各行に沿って設定します；値ごとに繰り返します。
-- Single モードと同じ方法で snapshot にチェックを入れます。
-- **Find group** が実行します（**Clear** でリセット）；**すべての**値のチェーンが**同時に**成り立つオブジェクトを返します。
+- **Join**、**Class / Field**、**Rounding**、**Refresh** は、Single モードと同じように動作します。
+- **Values (width scope per value):** — **+ value / − value** で値のスロットを追加、削除します（2～4 個）。各スロットには、独自の幅の範囲（`NumericNoByte` / `NumericAll`）があります。
+- **Editing:** — **下のスナップショットのグリッドで、どの値の連鎖を編集するか** を選びます。値を選んでから、スナップショットの各行で、その値の **Compare + Value filter** を設定します。値ごとに同じ操作を繰り返します。
+- Single モードと同じように、少なくとも 2 つのスナップショットにチェックを入れます。
+- **Find group** で実行します（**Clear** でリセットします）。**すべての** 値の連鎖が **同時に** 成り立つオブジェクトを返します。
 
-結果は**マスター詳細（master-detail）**です：一致した各オブジェクトごとに 1 行（**Class · Object · Matched values**）；行を展開すると各値の slot ごとの **Pattern**（その方向チェーン）が見られます。行ごとの操作は Single モードと同じです。
+結果は **マスター／詳細** の形式です。一致したオブジェクトごとに 1 行（**Class · Object · Matched values**）が表示されます。行を展開すると、値ごとに、一致したフィールド、その **Pattern**（方向の連鎖）、オフセット、型、値が表示されます。**Matched values** には、値ごとに例として 1 つのフィールドを表示します。`(+N)` は、そのオブジェクトのほかの N 個のフィールドも、その値に一致したことを示します。オブジェクトの行には **Live** があり、展開した行には **Addr · 🌍 · ⚙** があります。Single モードと同じく、これらのボタンを使うには、チェックを入れた中で最も新しいスナップショットが現在のセッションのものである必要があります。
 
 ---
 
-## SPC vs. Snapshot Diff / Group
+## SPC と Snapshot の Diff / Group の比較
 
-| | [Snapshot](Snapshot-ja-JP) Diff / Group | SPC Query |
+| | [Snapshot](Snapshot-ja-JP) の Diff / Group | SPC Query |
 |--|--|--|
-| **比較する snapshot** | ちょうど 2 つ（Diff）、または 1〜2 つ（Group Mode B） | **N** 個（チェックされたシーケンス全体） |
-| **何をテストするか** | 正確な値の変化／絶対値 | フィールドごとの**方向チェーン**（Increased/Decreased/Unchanged/Changed） |
-| **セッションをまたぐ** | 同一セッションのみ | **Join** = Strict / Loose / In-session（再起動をまたげる） |
-| **最適な用途** | 「この 2 つの間で何が変わった？」 | 「プレイ全体で、どのフィールドが下がってから上がった？」 |
+| **比較するスナップショット** | ちょうど 2 つ（Diff）、または 1～2 つ（Group の Mode B） | **N** 個（チェックを入れた並び全体） |
+| **調べる内容** | 値の正確な変化／絶対値 | フィールドごとの **方向の連鎖**（Increased / Decreased / Unchanged / Changed） |
+| **セッションをまたぐ場合** | 同じセッションの中だけ | **Join** = Strict / Loose / In-session（再起動をまたげます） |
+| **適した用途** | 「この 2 つの間で何が変わったか」 | 「プレイ全体を通して、下がってから上がったフィールドはどれか」 |
 
 ## 関連ページ
 
-- [Snapshot](Snapshot-ja-JP) — SPC が照会する snapshot をキャプチャ；その Diff は 2 snapshot のケース。
-- [Class Pivot](Class-Pivot-ja-JP) — クラスのフィールドを snapshot 間でピボットして、そのステータスレイアウトを読む。
-- [Value Search](Value-Search-ja-JP) — ライブメモリ版の「Unknown Initial Value」等価機能（snapshot なし）。
-- [Live Walker](Live-Walker-ja-JP) — **Live** / **🌍** / **⚙** の着地先（最新 snapshot のライブアドレス上）。
+- [Snapshot](Snapshot-ja-JP) — SPC がクエリの対象にするスナップショットをキャプチャします。Snapshot の Diff は、スナップショットが 2 つの場合に当たります。
+- [Class Pivot](Class-Pivot-ja-JP) — クラスのフィールドをスナップショットにまたがってピボットし、ステータスのレイアウトを読み取ります。
+- [Value Search](Value-Search-ja-JP) — 実行中のメモリで「Unknown Initial Value」に相当する機能です（スナップショットは使いません）。
+- [Live Walker](Live-Walker-ja-JP) — **Live** / **🌍** / **⚙** の移動先です（最も新しいスナップショットの、実行中のアドレスに移動します）。
