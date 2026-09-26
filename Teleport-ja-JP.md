@@ -150,7 +150,7 @@
 - **1 回だけ実行するテレポートのレコード 17 個** — Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all。
 - **移動のオン／オフ切り替え 4 個** — Move Speed、Gravity、Super Jump（現在のスライダーの % を埋め込みます）と、Gravity Direction（現在の各スライダーの設定を埋め込みます）。
 - **時間の倍率のオン／オフ切り替え 2 個** — World と Player。それぞれ、そのレバーの現在のスライダーの設定を埋め込みます。
-- **Fly のオン／オフ切り替え 4 個** — キーボードのプリセット（WASD / Numpad / Arrows）ごとに 1 個と、Noclip。
+- **Fly のオン／オフ切り替え 4 個** — キーボードのプリセット（WASD / Numpad / Arrows）ごとに 1 個と、Noclip。**Experimental features** がオンのときだけ含まれます（Fly のカードは試験的な機能です）。オフのときにエクスポートされるのは 17 + 4 + 2 個です。
 
 テレポートのレコードは 1 回だけ実行され、チェックは自動で外れます。切り替えのレコードは、チェックが入っている間はオンのままです（DLL が値を保持します）。方向、座標、移動、時間のレコードには、現在の入力欄の値が埋め込まれます。AOBMaker プラグインに接続している必要があります。
 

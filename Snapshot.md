@@ -32,7 +32,7 @@ Two buttons finish the job:
 
 ### Auto snapshot
 
-Below the capture row, **Auto snapshot** captures snapshots unattended on a timer. It is a manual **On / Off** switch: it never starts by itself on connect or resumes on the next launch — only its settings are remembered. **Cancel** stops a running auto snapshot.
+Below the capture row, **Auto snapshot** captures snapshots unattended on a timer. It is a manual **On / Off** switch: it never starts by itself on connect or resumes on the next launch — only its settings are remembered. **Cancel** stops a running auto snapshot. While it is on, the manual **Estimate size** and **Capture Snapshot** buttons are disabled; they come back when you switch it off.
 
 - **Interval (sec):** — target time from the start of one snapshot to the start of the next (60–86400, default 900 = 15 min). If a capture takes longer than the interval, the interval stretches: there is always at least 60 s of idle time between snapshots, which also gives the game a breather.
 - **Retention:** — `KeepRecent` captures indefinitely and keeps only the newest **Count (N):** snapshots; `FixedCount` captures exactly N times this session and then stops (all N are kept, still subject to the quota). N is 1–10000, default 10.

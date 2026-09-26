@@ -150,7 +150,7 @@
 - **17 筆一次性的傳送記錄**：Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all。
 - **4 筆移動開關**：Move Speed、Gravity、Super Jump（固定為目前的滑桿 %），以及 Gravity Direction（固定為目前的滑桿設定）。
 - **2 筆時間倍率開關**：World 和 Player，各自固定為那個控制項目前的滑桿值。
-- **4 筆 Fly 開關**：每種鍵盤配置（WASD / Numpad / Arrows）各一筆，加上 Noclip。
+- **4 筆 Fly 開關**：每種鍵盤配置（WASD / Numpad / Arrows）各一筆，加上 Noclip。只有開啟 **Experimental features** 時才會匯出（Fly 卡片屬於實驗性功能）；關閉時只匯出 17 + 4 + 2 筆。
 
 傳送記錄執行一次後會自動取消勾選；開關類記錄在勾選期間持續生效（數值由 DLL 維持）。方向、座標、移動和時間的記錄，會把目前欄位裡的值直接寫進指令碼。需要 AOBMaker 外掛已連線。
 

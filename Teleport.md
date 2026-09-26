@@ -150,7 +150,7 @@ Enable = register the symbol; disable = unregister (and free any buffer). Pushed
 - **17 momentary teleport records** — Save 1-3, Recall 1-3, Recall last, BugIt, BugItGo, Cursor, Get POV, Get current coords, TP facing direction, TP to coordinates, Cursor ON, Cursor OFF, Clear all.
 - **4 movement on/off toggles** — Move Speed, Gravity, Super Jump (baked at the current slider %) and Gravity Direction (baked at the current sliders).
 - **2 time-dilation on/off toggles** — World and Player, each baked at its lever's current slider.
-- **4 Fly on/off toggles** — one per keyboard preset (WASD / Numpad / Arrows) plus Noclip.
+- **4 Fly on/off toggles** — one per keyboard preset (WASD / Numpad / Arrows) plus Noclip. Included only while **Experimental features** is on (the Fly card is experimental); with it off, the export is 17 + 4 + 2 records.
 
 Teleport records fire once and auto-untick; the toggles stay on while ticked (the DLL holds the value). The directional / coordinate / movement / time records bake the current field values. Requires the AOBMaker plugin connected.
 
