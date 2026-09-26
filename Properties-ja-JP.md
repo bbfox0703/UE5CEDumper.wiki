@@ -14,7 +14,7 @@
 
 3. （任意）**Game classes only** のオン／オフを切り替えます。オンにすると、エンジンのクラス（`/Script/Engine`、`/Script/CoreUObject`、`/Script/UMG`、`/Script/GameplayAbilities` のほか、エンジンに組み込まれたそのほかのモジュール）を除外し、結果をゲーム固有のクラスだけにします。既定ではオンです。
 
-4. （任意）**Deep (structs/containers)** のオン／オフを切り替えます。オンにすると、入れ子になった構造体のメンバーや、構造体を要素に持つコンテナー（TArray<FStruct>、TSet<FStruct>、TMap<K,FStruct>）の中まで探します。既定ではオフです（その方が高速です）。オンにすると、たとえば SaveSlotList[].MsTuneData.GP のような深い位置にあるフィールドも、リーフの名前で見つけられます。
+4. （任意）**Deep (structs/containers)** のオン／オフを切り替えます。オンにすると、入れ子になった構造体のメンバーや、構造体を要素に持つコンテナー（`TArray<FStruct>`、`TSet<FStruct>`、`TMap<K,FStruct>`）の中まで探します。既定ではオフです（その方が高速です）。オンにすると、たとえば `SaveSlotList[].MsTuneData.GP` のような深い位置にあるフィールドも、リーフの名前で見つけられます。
 
 5. （任意）**Max**（返す行数の上限。100～50000、既定値は 200）を設定します。値にかかわらず、すべてのクラスを調べます。この値は一覧の件数を制限するだけです。「Health」のような広い名前では、200 件にすぐ達します。
 

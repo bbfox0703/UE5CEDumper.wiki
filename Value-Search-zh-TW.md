@@ -172,7 +172,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 ## 相關頁面
 
-- [Instances](Instances-zh-TW)：依類別名稱或屬性找出某個類別的實例。
+- [Instances](Instances-zh-TW)：依類別名稱或物件名稱找出某個類別的實例。
 - [Live-Walker](Live-Walker-zh-TW)：查看 UObject、追蹤指標鏈，並匯出 Cheat Engine 指令碼。
 - [Related](Related-zh-TW)：物件的元件、AttributeSet，以及 Controller 與 Pawn 的關係。
 - [Home](Home-zh-TW)：總覽與功能索引。

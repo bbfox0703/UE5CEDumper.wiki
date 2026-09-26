@@ -172,7 +172,7 @@ Float / Double のフィールドの値は、そのまま使います。この�
 
 ## 関連ページ
 
-- [Instances](Instances-ja-JP) — 名前やプロパティのパターンで、特定のクラスのインスタンスを探します。
+- [Instances](Instances-ja-JP) — クラス名やオブジェクト名で、特定のクラスのインスタンスを探します。
 - [Live-Walker](Live-Walker-ja-JP) — UObject を調べ、そのポインターチェーンをたどります。Cheat Engine のスクリプトもエクスポートできます。
 - [Related](Related-ja-JP) — オブジェクトのコンポーネント、AttributeSet、Controller↔Pawn を表示します。
 - [Home](Home-ja-JP) — 概要と機能の一覧です。

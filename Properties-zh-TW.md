@@ -14,7 +14,7 @@
 
 3. （選用）勾選 **Game classes only**，排除引擎類別（`/Script/Engine`、`/Script/CoreUObject`、`/Script/UMG`、`/Script/GameplayAbilities` 等內建引擎模組），只留下遊戲自己的類別。預設開啟。
 
-4. （選用）勾選 **Deep (structs/containers)**，連結構裡的成員，以及元素是結構的容器（TArray<FStruct>、TSet<FStruct>、TMap<K,FStruct>）也一起搜尋。預設關閉，速度比較快。開啟後，像 SaveSlotList[].MsTuneData.GP 這種藏在深處的欄位，也能用最後那一段名稱找到。
+4. （選用）勾選 **Deep (structs/containers)**，連結構裡的成員，以及元素是結構的容器（`TArray<FStruct>`、`TSet<FStruct>`、`TMap<K,FStruct>`）也一起搜尋。預設關閉，速度比較快。開啟後，像 `SaveSlotList[].MsTuneData.GP` 這種藏在深處的欄位，也能用最後那一段名稱找到。
 
 5. （選用）設定 **Max**，也就是最多傳回幾列（100～50000，預設 200）。所有類別仍然會全部檢查，這個值只限制清單長度。像「Health」這種常見的名稱，很容易就超過 200 列。
 

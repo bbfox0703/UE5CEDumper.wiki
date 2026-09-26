@@ -14,7 +14,7 @@ The **Properties** tab searches for specific UPROPERTY fields by name across all
 
 3. *(Optional)* Toggle **Game classes only** to exclude engine classes (`/Script/Engine`, `/Script/CoreUObject`, `/Script/UMG`, `/Script/GameplayAbilities` and the other built-in engine modules), keeping results to game-specific classes. On by default.
 
-4. *(Optional)* Toggle **Deep (structs/containers)** to descend into nested struct members and struct-typed containers (TArray<FStruct>, TSet<FStruct>, TMap<K,FStruct>). Off by default (faster). When on, a field buried at e.g. SaveSlotList[].MsTuneData.GP becomes findable by its leaf name.
+4. *(Optional)* Toggle **Deep (structs/containers)** to descend into nested struct members and struct-typed containers (`TArray<FStruct>`, `TSet<FStruct>`, `TMap<K,FStruct>`). Off by default (faster). When on, a field buried at e.g. `SaveSlotList[].MsTuneData.GP` becomes findable by its leaf name.
 
 5. *(Optional)* Set **Max** — the maximum number of rows returned (100–50000, default 200). Every class is still examined; this only caps the list. A broad name like "Health" reaches 200 easily.
 

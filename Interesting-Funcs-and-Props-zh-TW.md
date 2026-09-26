@@ -115,7 +115,7 @@
 - **Property**：UPROPERTY 名稱。
 - **Type**：UE 型別（BoolProperty、IntProperty、`StructProperty (GameplayAttributeData)` 等）。
 - **Offset**：在類別實例中的十六進位位移。
-- **Funcs**：參照這個屬性的函式（由 **⤋ Funcs** 批次填入，例如「2 · AddHealth, TakeDamage, …」；`N+` 表示碰到上限，` ⚠ partial` 表示時間用完）。
+- **Funcs**：參照這個屬性的函式（由 **⤋ Funcs** 批次填入，例如「2 · AddHealth, TakeDamage」；`N+` 表示碰到上限，` ⚠ partial` 表示時間用完）。
 
 ### 每一列的按鈕
 
@@ -190,7 +190,7 @@
 - [Live-Funcs](Live-Funcs-zh-TW)：**依行為**找函式的對應工具。實際做一次那個動作，看哪些函式被觸發，不必猜函式名稱。
 - [Properties](Properties-zh-TW)：依名稱搜尋屬性，並提供 Freeze 和 Force field。
 - [Live-Walker](Live-Walker-zh-TW)：在 GWorld 的物件結構中瀏覽和查看存在中的物件；用來深入這裡找到的函式或屬性。
-- [Value-Search](Value-Search-zh-TW)：記憶體數值掃描。知道數值、不知道屬性名稱時，可以和 Interesting Props 互補。
+- [Value-Search](Value-Search-zh-TW)：掃描反射屬性的數值（另可選用 Native-C 模式直接讀取原始位元組）。知道數值、不知道屬性名稱時，可以和 Interesting Props 互補。
 - [Instances](Instances-zh-TW)：實例搜尋；每一列的 **inst** 按鈕會用它來填入類別名稱並搜尋存在中的物件。
 - [Quick-Start](Quick-Start-zh-TW)：整體操作流程。
 - [UE5CEDumper README](https://github.com/bbfox0703/UE5CEDumper#readme)：專案總覽與功能摘要。

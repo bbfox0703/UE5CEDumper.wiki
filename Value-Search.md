@@ -172,7 +172,7 @@ If no path is found (for example the instance has been freed since the scan, or 
 
 ## Cross-references
 
-- [Instances](Instances) — Find instances of a specific class by name/property patterns.
+- [Instances](Instances) — Find instances of a class by class name or object name.
 - [Live-Walker](Live-Walker) — Inspect a UObject and walk its pointer chains; export Cheat Engine scripts.
 - [Related](Related) — An object's components, AttributeSets and Controller↔Pawn.
 - [Home](Home) — Overview and feature index.

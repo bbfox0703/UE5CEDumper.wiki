@@ -115,7 +115,7 @@
 - **Property**：UPROPERTY の名前です。
 - **Type**：UE の型です（BoolProperty、IntProperty、`StructProperty (GameplayAttributeData)` など）。
 - **Offset**：クラスのインスタンスの中での 16 進のオフセットです。
-- **Funcs**：このプロパティを参照する関数です（**⤋ Funcs** の一括実行で値が入ります。例：「2 · AddHealth, TakeDamage, …」。`N+` は上限に達したこと、` ⚠ partial` は時間切れになったことを示します）。
+- **Funcs**：このプロパティを参照する関数です（**⤋ Funcs** の一括実行で値が入ります。例：「2 · AddHealth, TakeDamage」。`N+` は上限に達したこと、` ⚠ partial` は時間切れになったことを示します）。
 
 ### 行ごとの操作
 
@@ -190,7 +190,7 @@
 - [Live-Funcs](Live-Funcs-ja-JP) — **動作に基づいて** 探す、このページと対になる機能です。関数名を推測するのではなく、実際にその操作を *行って*、どの関数が実行されたかを確認します。
 - [Properties](Properties-ja-JP) — プロパティを名前で検索します。Freeze と Force field も使えます。
 - [Live-Walker](Live-Walker-ja-JP) — GWorld のグラフにある生存中のオブジェクトをたどって調べます。ここで見つけた関数やプロパティの対象に、ドリルダウンするのに使います。
-- [Value-Search](Value-Search-ja-JP) — メモリの値を直接スキャンします。値はわかっているのにプロパティ名がわからない場合に見つけられるので、Interesting Props を補います。
+- [Value-Search](Value-Search-ja-JP) — リフレクションで公開されたプロパティの値をスキャンします（オプションの Native-C モードでは生のバイトも読みます）。値はわかっているのにプロパティ名がわからない場合に見つけられるので、Interesting Props を補います。
 - [Instances](Instances-ja-JP) — インスタンスを探します。行ごとの **inst** による引き継ぎで、クラス名を入力して生存中のオブジェクトを検索するのに使います。
 - [Quick-Start](Quick-Start-ja-JP) — 全体の流れを説明します。
 - [UE5CEDumper README](https://github.com/bbfox0703/UE5CEDumper#readme) — プロジェクトの概要と機能のまとめです。
