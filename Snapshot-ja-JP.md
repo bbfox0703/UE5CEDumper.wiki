@@ -91,5 +91,5 @@ Diff の結果の下には、**Noise picker** があります（[SPC Query](SPC-
 - [SPC Query](SPC-Query-ja-JP) — *N* 個のスナップショットにまたがって値を照会します（Diff を複数のスナップショットに広げた後継の機能です）。
 - [Class Pivot](Class-Pivot-ja-JP) — クラスのフィールドをスナップショットにまたがってピボットし、ステータスのレイアウトを見つけます。
 - [Value Search](Value-Search-ja-JP) — Group モードに相当する、実行中のメモリ向けの機能です。
-- [Detect Stats](Detect-Stats-ja-JP) — スナップショットの「値が減った」というシグナルを使って、ステータスの候補をスコアリングします。
+- [Detect Stats](Detect-Stats-ja-JP) — スナップショットの「値が減った」という手がかりを使って、ステータスの候補をスコアリングします。
 - [Live Walker](Live-Walker-ja-JP) — **Live** / **🌍** / **⚙** の移動先です。
