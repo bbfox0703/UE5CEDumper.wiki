@@ -2,67 +2,79 @@
 
 # Dump Explorer
 
-**Dump Explorer** 分頁是一個針對「Dump All」匯出的**離線瀏覽器**。載入一個 `.jsonl` dump，就能從單一關鍵字框搜尋其中的每個**類別（class）**、**屬性（property）**與**函式（function）**——無需連線到遊戲。當遊戲*有*連線時，它還會告訴你這些定義中哪些在**目前遊戲中是即時存在的**，並讓你直接跳過去。
+**Dump Explorer** 分頁是「Dump All」匯出檔的**離線瀏覽器**。載入 `.jsonl` 檔後，只要一個關鍵字欄位，就能搜尋檔案裡所有的**類別**、**屬性**和**函式**，不需要連上遊戲。如果*有*連上遊戲，它還會標出哪些定義**存在於目前的遊戲中**，並讓您直接跳過去。
 
-它完全是 client-side 的——載入與搜尋 dump 不會碰觸 DLL 或 pipe，因此你可以在一台根本沒有執行該遊戲的機器上瀏覽 dump。
+載入和搜尋都只在 UI 裡進行，完全不經過 DLL 或具名管道（named pipe），所以就算這台電腦沒有執行遊戲，也能瀏覽 dump 檔。只有下面說明的即時比對會和連線中的遊戲溝通。
 
-## dump 裡有什麼（以及這些列是什麼）
+## dump 檔裡有什麼（這些列代表什麼）
 
-一個「Dump All」匯出是遊戲的**類別中繼資料（metadata）**——每個 `UClass` 的靜態形狀、它的屬性（含位移／型別）與函式。因此這裡的每一列都是一個**類別定義，而非即時實例**：
+「Dump All」匯出的是遊戲的**類別描述資料**（metadata），也就是每個 `UClass` 的靜態結構、它的屬性（含位移與型別）以及函式。所以這裡的每一列都是**類別定義，不是遊戲中實際存在的實例**：
 
-> ⓘ 這些列是類別定義（metadata），不是即時實例——類別不屬於 GWorld/GameEngine 物件圖，所以這裡沒有 *Locate*。**🡒 Jump** 會開啟該類別；**🔍 Instances** 會找到一個即時實例，你接著可以透過 [Related](Related-zh-TW) 去 *Locate*。
+> ⓘ Rows are class definitions (metadata), not live instances — a class isn't part of the GWorld/GameEngine object graph, so there's no *Locate* here. **🡒 Jump** opens the class; **🔍 Instances** finds a live instance you can then *Locate* via [Related](Related-zh-TW).
+>
+> （這些列是類別定義，不是實例。類別不在 GWorld / GameEngine 的物件關係裡，所以這裡沒有 *Locate*。**🡒 Jump** 會開啟類別；**🔍 Instances** 可以找到一個實例，再到 [Related](Related-zh-TW) 用 *Locate* 定位。）
 
-## 載入 dump
+dump 檔只包含匯出當下已載入的類別。藍圖型別要等它的資源載入後才會存在，所以在標題畫面匯出的 dump 會缺少大部分藍圖類別。請先進入關卡再匯出。
 
-| 按鈕 | 動作 |
-|------|------|
-| **📂 Load .jsonl** | 開啟一個「Dump All」`.jsonl` 檔（由 **Export ▸ Dump All** 產生），並在單一可搜尋清單中瀏覽每個類別、屬性與函式——無需連線到遊戲。 |
-| **⤓ Last export** | 載入本工作階段中最近一次的 **Export ▸ Dump All**，不開啟檔案對話框。在你匯出過一次之前為停用狀態。 |
-| **🔄 Re-check live** | 掃描已連線遊戲的即時類別，把結果重新拆分為*在目前遊戲中* vs *不在*。需要一個已連線且已掃描的遊戲。 |
-| **Cancel** | 停止進行中的載入／重新檢查。 |
+## 載入 dump 檔
+
+| 按鈕 | 作用 |
+|--------|--------|
+| **📂 Load .jsonl** | 開啟「Dump All」的 `.jsonl` 檔（由 **Export ▸ Dump All Metadata (.jsonl)** 產生），把所有類別、屬性和函式放進同一份可搜尋的清單，不需要連上遊戲。 |
+| **⤓ Last export** | 直接載入這次執行期間最近一次 **Export ▸ Dump All Metadata (.jsonl)** 的結果，不會跳出選檔視窗。還沒匯出過時無法使用。 |
+| **🔄 Re-check live** | 掃描連線中遊戲目前存在的類別，重新把結果分成「在目前遊戲中」和「不在」兩組。需要已連線、而且已完成掃描的遊戲。 |
+| **Cancel** | 停止正在進行的載入或重新比對。 |
+
+載入後，按鈕旁邊會顯示這個 dump 的 UE 版本、遊戲模組、數量（「N classes · N props · N funcs」）以及匯出時間。如果已經連上遊戲，載入完成後會自動進行即時比對。
 
 ## 搜尋
 
-- **關鍵字框**——一次搜尋**類別／屬性／函式名稱**。多個字詞為 **AND** 條件（空格 = AND）：輸入 `player health` 只會保留同時符合*兩個*字詞的列。
-- **Category**——把結果限制在單一種類（**Classes** / **Properties** / **Functions**），或顯示 **All**。
+- **關鍵字欄位**：一次搜尋**類別、屬性、函式的名稱**。多個關鍵字之間是 **AND**（空格 = AND）：輸入 `player health`，只會留下同時符合這兩個字的列。欄位會記住曾經找到結果的關鍵字，下次輸入時提示。
+- **類別選單**：只顯示某一種（**Classes** / **Properties** / **Functions**），或選 **All** 全部顯示。
 
-## 結果：在遊戲中 vs 不在遊戲中
+每一組最多列出 2,000 列；符合的更多時，標題會顯示「showing 2,000 of N」，請再加一個關鍵字縮小範圍。
 
-結果會拆成兩組，讓你分辨現在實際上哪些是可到達的：
+## 結果：在遊戲中 / 不在遊戲中
 
-### ✅ In current game
+結果分成兩組，方便看出哪些東西現在真的找得到：
 
-擁有它的類別在已連線遊戲中解析為一個**即時物件**。比對是依類別的**短名稱**（即時物件清單所提供的 FName，而非原始位址），因此它**能撐過遊戲重啟**：重啟後重新連線，同樣的列仍會保持「在遊戲中」。由於只比對短名稱，位於不同套件、同名的兩個類別可能會衝突——最後掃描到的那個勝出。每一列都可以操作：
+### ✅ In current game（在目前遊戲中）
+
+擁有這個項目的類別，在連線中的遊戲裡對應到一個**實際存在的物件**。比對用的是類別的**短名稱**（即時物件清單提供的 FName，不是原始位址），所以**遊戲重啟後仍然有效**：重啟後重新連線，同樣的列還是會歸在「在遊戲中」。因為只比對短名稱，不同 package 裡同名的類別可能會撞在一起，這時以最後掃描到的為準。每一列可以操作：
 
 | 欄位 | |
-|------|--|
-| **Kind** | class／property／function |
-| **Name** | 該項目的名稱 |
+|--------|--|
+| **Kind** | class / property / function |
+| **Name** | 項目名稱 |
 | **Owner class** | 宣告它的類別 |
-| **Type / signature** | 屬性型別，或函式簽章 |
-| **Offset** | 屬性位移 |
-| **Class path** | 擁有它的類別的完整物件路徑 |
+| **Type / signature** | 屬性的型別，或函式的簽章 |
+| **Offset** | 屬性的位移 |
+| **Class path** | 所屬類別的完整物件路徑 |
 
-列按鈕：
-- **🡒 Jump**——在 [Live Walker](Live-Walker-zh-TW) 中開啟擁有它的類別的即時物件。
-- **🔍 Instances**——在 [Instances](Instances-zh-TW) 分頁中找到擁有它的類別的即時實例。這是通往 **Related ▸ Locate in GWorld / GameEngine** 的橋樑，那些功能作用於*實例*，而非類別定義。
-- **copy path**——把類別物件路徑複製到剪貼簿。
+每一列的按鈕：
+- **🡒 Jump**：在 [Live Walker](Live-Walker-zh-TW) 開啟所屬類別在遊戲中的物件。
+- **🔍 Instances**：在 [Instances](Instances-zh-TW) 分頁找出所屬類別的實例。要用 **Related ▸ Locate in GWorld / GameEngine** 就得先經過這一步，因為它們只能用在*實例*上，不能用在類別定義上。
+- **copy path**：把類別的物件路徑複製到剪貼簿。
 
-### ⚠ Not in current game
+### ⚠ Not in current game（不在目前遊戲中）
 
-該類別現在不是即時的——來自另一個工作階段或遊戲的 dump，或是一個尚未生成的類別。這些列是**唯讀的中繼資料參考**（相同欄位），只有 **copy path** 可用（沒有可跳往的即時物件）。
+這個類別目前不存在於遊戲中：可能是別次執行時匯出的 dump，或是這個類別還沒被載入。這些列只能當作**唯讀的參考資料**（欄位相同），而且只有 **copy path** 可以用（沒有實際的物件可以跳過去）。
 
-在你按下 **🔄 Re-check live** 之前，群組標題會顯示 **"✅ In current game — (run Re-check live)"** 與 **"⚠ Not checked yet"**：沒有即時掃描時，在你對已連線遊戲重新檢查之前，一切都會落在不在遊戲中的群組。
+還沒做過即時比對之前，兩組的標題會是 **「✅ In current game — (run Re-check live)」** 和 **「⚠ Not checked yet」**：沒有比對過，所有列都會先放在第二組，直到您對連線中的遊戲重新比對。
 
-## 典型用法
+### 即時比對會拒絕不同的遊戲
 
-1. 對一個遊戲執行一次 **Export ▸ Dump All**（或開啟別人的 dump）。
-2. 之後在這裡開啟它——即使離線——並用關鍵字搜尋你在意的欄位／函式（例如 `MaxHP`）。
-3. 重新連線到遊戲並 **🔄 Re-check live**；對於一個在遊戲中的命中，**🔍 Instances** → 挑一個實例 → **Related ▸ Locate** 以在即時世界中抵達它。
+比對是依類別名稱，而每個 UE 遊戲都有 `Actor`、`Pawn`、`PlayerController` 這些類別，所以即時比對會先確認 dump 和連線中的遊戲是不是同一款。如果是不同的遊戲，就直接拒絕：「Live match refused: this dump is from X, but the connected game is Y.」。如果是同一款遊戲但版本不同（或無法確認版本），仍會進行比對，但狀態列開頭會先出現警告，例如「Different build of the same game — offsets may have moved.」（同一款遊戲的不同版本，位移可能已經變了）。比對完成後，狀態列會顯示「Live match: N class(es) in the current game (M of T rows matched).」。
+
+## 常見用法
+
+1. 在遊戲進入關卡後執行一次 **Export ▸ Dump All Metadata (.jsonl)**（或直接開別人提供的 dump 檔）。
+2. 之後隨時在這裡開啟它（離線也可以），用關鍵字搜尋您想找的欄位或函式（例如 `MaxHP`）。
+3. 重新連上遊戲後按 **🔄 Re-check live**；找到在遊戲中的項目後，按 **🔍 Instances** → 選一個實例 → 用 **Related ▸ Locate**，就能在遊戲世界中找到它。
 
 ## 相關頁面
 
-- [Live Walker](Live-Walker-zh-TW)——**🡒 Jump** 的落腳處（即時類別物件）。
-- [Instances](Instances-zh-TW)——**🔍 Instances** 的落腳處；通往 Locate 的橋樑。
-- [Related](Related-zh-TW)——**Locate in GWorld / GameEngine** 作用於你找到的實例，而非這些類別定義。
-- [Classes](Classes-zh-TW)——即時遊戲的類別清單瀏覽器（本分頁是針對 dump 檔的*離線*對應版本）。
+- [Live Walker](Live-Walker-zh-TW)：**🡒 Jump** 會跳到這裡（遊戲中的類別物件）。
+- [Instances](Instances-zh-TW)：**🔍 Instances** 會跳到這裡，是通往 Locate 的橋梁。
+- [Related](Related-zh-TW)：**Locate in GWorld / GameEngine** 用在您找到的實例上，而不是這些類別定義上。
+- [Classes](Classes-zh-TW)：連線中遊戲的類別清單（本分頁則是讀取 dump 檔的*離線*版本）。
