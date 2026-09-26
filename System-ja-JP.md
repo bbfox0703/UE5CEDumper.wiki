@@ -2,87 +2,111 @@
 
 # System
 
-**System** タブは dumper のステータス＆診断ダッシュボードです。見つけたグローバルエンジンポインタ（**GObjects / GNames / GWorld**）、検出された UE バージョン、オブジェクト数、そしてヘルス／診断情報（build の一致、AOBMaker ステータス、ProcessEvent セルフテスト、ライブの pipe トラフィックログ、ログフォルダへのアクセス）を表示します。ゲーム未接続時は **"Not connected — connect to view pointers"** と表示されます。
+**System** タブは、ダンパーの状態と診断情報をまとめたダッシュボードです。見つけたエンジンのグローバルポインター（**GObjects / GNames / GWorld** と、任意の **FSparseDelegateStorage** と **&GEngine**）、検出した UE のバージョン、オブジェクト数、健全性と診断の情報（ビルドの一致、AOBMaker の状態、ProcessEvent のセルフテスト、DLL のディスパッチ負荷、パイプ通信のライブログ、ログフォルダーのメンテナンス）を表示します。ゲームに接続していないときは **「Not connected — connect to view pointers」** と表示します。
 
-ここでのアドレスはツールバーの **Address:** 形式セレクタに従います（[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) 参照）。
+このタブのアドレスは、ツールバーの **Address:** 形式の選択に従って表示します（[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) を参照）。
 
 ---
 
 ## UE Version
 
-dumper が対象としているエンジンバージョンを、それが**どのように**判定されたかを示すバッジ付きで表示します：
+ダンパーが対象としているエンジンのバージョンを表示します。バージョンを **どのように** 決めたかは、横のバッジでわかります。
 
 | バッジ | 意味 |
-|--------|------|
-| **✓ Detected** | 高信頼度の自動検出。 |
-| **🔧 User Override** | バージョンを手動で強制指定した（ゲームごとに保存、起動のたびに再適用）。 |
-| **⚠ Low Confidence** | 脆弱なフォールバック経路で見つかった（素の pattern match またはパブリッシャーバイアス）。エクスポートがおかしければ、下で正しいバージョンを設定してください。 |
+|-------|---------|
+| **✓ Detected** | 信頼度の高い自動検出です。 |
+| **🔧 User Override** | ユーザーがバージョンを手動で指定しています（ゲームごとに保存され、起動のたびに再適用されます）。 |
+| **⚠ Low Confidence** | 確実性の低い予備の方法（パターンの一致だけ、またはパブリッシャーに基づく推定）で見つけたバージョンです。エクスポート結果がおかしい場合は、下の設定で正しいバージョンを指定してください。 |
 
-- **Override** — このゲームに特定の UE バージョンを強制するドロップダウン（ゲームごとに保存、起動のたびに再適用）。**Auto** を選ぶと自動検出に戻ります。誤検出されたバージョンでオフセット／エクスポートがおかしいときに使います。
-- **Publisher** — バイナリが既知のパブリッシャー（例：Square Enix）に一致したときのヒント行で、バージョン検出にバイアスをかけることがあります。
-- **Invoke timeout (ms)** — UFunction 呼び出しの待機時間（デフォルト **5000** = 5 秒）。ログに `GameThreadDispatch: invoke timeout` が出る場合は増やしてください（Blueprint widget デリゲートはしばしば 10–30 秒必要）。ゲームごとに保存；デフォルトと異なると **⏱ Custom** バッジが表示；5000 にリセットすると解除。
+- **Override** — このゲームに特定の UE バージョンを強制するドロップダウンです（ゲームごとに保存され、起動のたびに再適用されます）。自動検出に戻すには **Auto** を選びます。バージョンの誤検出でオフセットやエクスポート結果がおかしくなる場合に使います。
+- **Publisher** — バイナリが既知のパブリッシャー（Square Enix など）と一致した場合に表示されるヒントの行です。パブリッシャーの情報はバージョンの検出結果に影響する場合があります。
+- **Invoke timeout (ms)** — UFunction を呼び出すときの待ち時間です（既定値は **5000**、つまり 5 秒）。ログに `GameThreadDispatch: invoke timeout` が出る場合は値を増やしてください（Blueprint ウィジェットのデリゲートは、10～30 秒必要になることがよくあります）。ゲームごとに保存されます。既定値と異なる場合は **⏱ Custom** バッジが表示されます。元に戻すには 5000 に設定します。
+
+バージョンの下に、次の警告枠が表示される場合があります。
+
+- **Unsupported engine** — ゲームが UE 4.10 以前か Unreal Engine 3 です。これらのエンジンには本ツールが読み取るオブジェクト配列のレイアウトがないため、意図的にスキャンを行いません（UE4/UE5 のゲームが誤って古すぎると判定された場合は、**Override** で正しいバージョンを指定してください）。
+- **⚠ Dynamic offsets were not fully measured**（琥珀色）— 一部の構造体のオフセットが実測できず、UE バージョンごとの既定値を使っています。ダンパーは動作しますが、そのオフセットから求めた値やエクスポート結果が正しくない可能性があります。
 
 ---
 
-## Global pointers（GObjects / GNames / GWorld）
+## Global pointers
 
-dumper が解決した各ポインタは独自のカードを持ち、**解決されたアドレス**、一致した **AOB pattern ID**（独立した行）、および見つかった**スキャンヒット命令**を示す **AOB:** 行を表示します。カードごとのボタン：
+ダンパーが解決したポインターごとにカードが 1 枚表示されます。カードには **解決したアドレス**、一致した **AOB パターン ID**（専用の行）、ポインターを見つける手がかりになった **スキャンでヒットした命令** を示す **AOB:** 行が表示されます。カードごとのボタンは次のとおりです。
 
-| ボタン | 動作 | AOBMaker が必要？ |
-|--------|------|:-----------------:|
-| **Copy**（アドレス行） | 解決されたポインタアドレスをクリップボードにコピー。 | いいえ |
-| **HEX** | Cheat Engine の 16 進ビューをポインタアドレスへジャンプ。 | **はい** |
-| **ASM** | Cheat Engine のディスアセンブラを AOB スキャンヒット命令へジャンプ。 | **はい** |
-| **Copy**（AOB 行） | スキャンヒットのアドレスをクリップボードにコピー。 | いいえ |
-| **SYM** *（GWorld のみ）* | GWorld アドレスを `gworld_addr` symbol として登録する CE AA スクリプトを生成。 | **はい** |
+| ボタン | 動作 | AOBMaker が必要か |
+|--------|--------|:---------------:|
+| **Copy**（アドレスの行） | 解決したポインターのアドレスをクリップボードにコピーします。 | 不要 |
+| **HEX** | Cheat Engine の 16 進ビューで、ポインターのアドレスに移動します。 | **必要** |
+| **ASM**（*GObjects / GNames / GWorld*） | Cheat Engine の逆アセンブラーで、AOB スキャンでヒットした命令に移動します。 | **必要** |
+| **Copy**（AOB の行） | スキャンでヒットしたアドレスをクリップボードにコピーします。 | 不要 |
+| **SYM**（*GWorld*） | GWorld のアドレスを `gworld_addr` シンボルとして登録する CE の AA スクリプトを生成します。 | **必要** |
+| **SYM**（*&GEngine*） | &GEngine のスロットを `gengine_addr` シンボルとして登録する CE の AA スクリプトを生成します。 | **必要** |
 
-**HEX / ASM / SYM** ボタンは [AOBMaker](AOBMaker-Integration-ja-JP) CE プラグインを直接駆動し、未接続時は無効／無反応になります（クリップボードのフォールバックはありません — 代わりに **Copy** を使ってください）。表示されうるステータス注記：**⚠ AOB failed — found via …**（フォールバック経路が成功した）、**🔴 All AOB patterns failed**、または **GWorld not found (non-critical)** — GWorld はオプションで、なくても多くの機能は動作します。
+**HEX / ASM / SYM** ボタンは [AOBMaker CE プラグイン](AOBMaker-Integration-ja-JP) を直接操作します。プラグインに接続していないときは無効になるか、押しても何も起きません（クリップボードへの代替手段はないので、代わりに **Copy** を使ってください）。**SYM** で登録したシンボルは、有効にしたときに再スキャンするので、ゲームを再起動しても使えます。表示される可能性のある状態メッセージは、**⚠ AOB failed — found via …**（予備の方法で見つかった）、**🔴 All AOB patterns failed**、**GWorld not found (non-critical)** です。GWorld は必須ではなく、GWorld がなくても多くの機能は動作します。
 
-> GWorld / GameEngine を*使用可能なポインタ symbol*（`[UE_GWorld]+offset`）として Cheat Engine にプッシュするには、[Teleport](Teleport-ja-JP) ページの **Global Pointers** カードを参照 — そちらは DLL 経由でライブに解決するので、素のアドレスより再起動に強いです。
+> GWorld / GameEngine を *そのまま使えるポインターシンボル*（`[UE_GWorld]+offset`）として Cheat Engine に送る方法は、[Teleport](Teleport-ja-JP) ページの **Global Pointers** カードを参照してください。こちらは DLL を通じて実行中にアドレスを解決するので、生のアドレスよりもゲームの再起動に強くなります。
 
 ### FSparseDelegateStorage
 
-`MulticastSparseDelegateProperty` のドリルダウンと **Find Refs** の sparse delegate カバレッジを支える**オプション**ポインタ（UE 5.0+）。この AOB が見つからない場合、sparse delegate のドリルダウンは無効になります（「bound」フラグは表示されますが、完全なバインディングは利用できません）。**UE < 5.0** ではこの walker は非対応です（`FObjectKey` outer key 用に別の AOB が必要）。
+**任意** のポインター（UE 4.23 以降）です。`MulticastSparseDelegateProperty` のドリルダウンと、**Find Refs** でのスパースデリゲートの検索に使います。AOB が見つからない場合、スパースデリゲートのドリルダウンは無効になります（「bound」フラグは表示されますが、バインドの詳細は取得できません）。**UE 4.23 より前** のエンジンにはスパースデリゲート自体が存在しないので、見つけるものがありません。本ツールの制限ではありません。
+
+### &GEngine (engine slot)
+
+**任意** のポインターで、`UEngine*` を保持する静的なスロットです。見つかった場合は、エンジンの検索でオブジェクトプールをたどる必要がなくなり、GameEngine を起点とする CE のレコードがゲームの再起動後も使えます。AOB が見つからない場合、エンジンの検索は GObjects のスキャンで代用し（低速です）、GameEngine を起点とする CE のエクスポートはアドレスだけになります。
 
 ---
 
 ## Total Objects
 
-dumper が GObjects 配列内で見ているライブの `UObject` 数 — 配列が正しく特定されたかの手早い健全性チェックです（妥当な数は数万〜数百万；極端に小さいか不合理な数は配列が誤っていることを意味します）。
+ダンパーが GObjects 配列の中に確認した、生存中の `UObject` の数です。配列を正しく見つけられたかを手早く確認する目安になります（妥当な数は数万～数百万です。極端に小さい数やあり得ない数の場合は、別の配列を見つけています）。
 
 ---
 
-## Extra Scan とキャッシュ
+## Extra Scan & Cache
 
-- **Extra Scan** — 一部のポインタが見つからなかったときのみ表示されます。より積極的なスキャン技術（5–20 秒）を実行してそれらを回復します。（**Test Extra Scan** は開発者向け診断で、スキャン進捗 UI を*シミュレート*するだけ — 実際には再スキャンしません。）
-- **Cache Management** — dumper は勝ち残ったスキャン pattern をゲームごとにキャッシュし、以降の起動で即座に解決します。**Clear This Game** は現在のゲームの次回スキャンをフルスキャンに強制；**Reset All** はすべてのゲームのキャッシュ pattern を消去します（バックアップは `.001` ファイルとして保存）。
+- **Extra Scan** — 見つからなかったポインターがある場合にだけ表示されます。より強力なスキャン手法（5～20 秒）を実行して、ポインターを探し出します（**Test Extra Scan** は開発者向けの診断機能で、スキャンの進行状況の UI を *模擬的に* 表示するだけです。実際には再スキャンしません）。
+- **Cache Management** — ダンパーは、成功したスキャンパターンをゲームごとにキャッシュし、次回以降の起動で即座に解決できるようにします。**Clear This Game** を押すと、現在のゲームは次回フルスキャンを行います。**Reset All** はすべてのゲームのキャッシュ済みパターンを消去します（古いキャッシュファイルは、`.001`～`.010` の番号付きバックアップとして残します）。
 
 ---
 
 ## Diagnostics
 
-- **UI build / DLL build** — UI と注入 DLL の build 番号、判定付き：**✓ matched**、または **⚠ DLL outdated — redeploy from Proxy Deploy tab (game must be closed)**。不一致は注入された DLL が古いことを意味します — [Proxy Deploy](Proxy-Deploy-ja-JP) で再デプロイしてください。（**⚠ DLL pre-dates build-number probe** = 古いとみなす。）
-- **AOBMaker plugin** — **● Connected** または **○ Not reachable — check CE plugin installation**。これは HEX/ASM/SYM ボタン（およびアプリ各所の他の AOBMaker プッシュ）が機能するかを左右します。
-- **Run Self-Test** — `KismetMathLibrary` ヘルパーを自動選択し、static-native 高速パス経由で invoke して戻り値を検証します。これは **ProcessEvent hook** が正しい vtable slot に着地したことを確認します（すべての関数 invoke の基盤）。緑の行 = 成功、赤 = 失敗。
-
----
-
-## Pipe Activity
-
-UI↔DLL pipe トラフィックのライブ tail（最新が先頭）— pipe ログファイルの便利なミラーです。列：**time · lane**（I = interactive、B = bulk）**· direction**（→ 送信、← 往復 ms 付きの返信、⚡ event）**· command · id**。重いスキャンが bulk lane でストリーミングする間も、インタラクティブなコマンドが応答性を保つ様子を観察できます。**Pause** は tail を止め、**Clear** は空にします。
+- **UI build / DLL build** — UI と注入された DLL のビルド番号と、その判定結果です。判定は **✓ matched** か **⚠ DLL outdated — redeploy from Proxy Deploy tab (game must be closed)** のどちらかです。一致しない場合は注入された DLL が古いので、[Proxy Deploy](Proxy-Deploy-ja-JP) から配置し直してください（**⚠ DLL pre-dates build-number probe** と表示された場合も、古いものと考えてください）。
+- **AOBMaker plugin** — **● Connected**、または **○** に続けて接続できない理由を表示します（例：*AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*、またはほかのプログラムが唯一の接続を使っている場合の *AOBMaker pipe busy*）。HEX/ASM/SYM ボタン（とアプリ内のほかの AOBMaker への送信機能）が動作するかどうかは、この状態で決まります。
+- **Run Self-Test** — `KismetMathLibrary` の補助関数を自動で選び、静的ネイティブ関数用の高速経路で呼び出して、戻り値を検証します。これで、**ProcessEvent フック** が vtable の正しいスロットに設定されたことを確認できます（このフックは、あらゆる関数呼び出しの土台です）。緑の行は成功、赤の行は失敗です。失敗した場合は、考えられる原因も表示します。たとえば、vtable のスロットの誤検出（`init-*.log` に `VALIDATION FAILED` がないか確認してください。DLL を配置し直しても直りません）や、ゲームのコンパイル方法によって、ProcessEvent 経由で呼び出しても何もしない補助関数になっている場合などです。
 
 ---
 
 ## Maintenance
 
-- **Open Log Folder** — アプリケーションのログフォルダ（`%LOCALAPPDATA%\UE5CEDumper\Logs`）をファイルブラウザで開きます。問題報告時の最初の一歩。
-- **Remove All Snapshot Data** *(実験的)* — すべてのゲームの snapshot データベース**ファイル**をディスクから恒久的に削除します（行のパージではありません）；進行中のキャプチャが使用中のファイルはスキップされます。**取り消し不可。**
+- **Open Log Folder** — アプリケーションのログフォルダー（`%LOCALAPPDATA%\UE5CEDumper\Logs`）をファイルブラウザーで開きます。問題を報告するときに、まず確認する場所です。21 日より古いログは自動で削除されます。
+- **Compress Logs** — アーカイブ済みのログファイルを、NTFS 圧縮でその場で圧縮します。ファイル名は変わらず、どのテキストエディターでもそのまま開けます。展開の必要はありません。最近のログや使用中のログは対象外で、ゲームのプレイ中に実行しても問題ありません。NTFS ボリュームの場合にだけ表示されます。
+- **Compress logs older than 7 days at startup** — 既定ではオフです。オンにすると、起動のたびに、7 日以上更新されていないログに同じ圧縮をバックグラウンドで実行します。21 日での削除には影響しません。
+- **Remove All Snapshot Data**（*試験的な機能。試験的な機能を有効にしている場合にだけ表示*）— すべてのゲームのスナップショットデータベースの **ファイル**（`%LOCALAPPDATA%\UE5CEDumper\Snapshots` にあるもの）をディスクから完全に削除します（行を消去するのではありません）。実行中のキャプチャーが使用しているファイルはスキップし、ブックマークには手を触れません。**元に戻せません**。
+
+---
+
+## Diagnostics — DLL dispatch cost
+
+UI のパイプコマンドがゲーム内でどれだけの処理を発生させているかを表示します。DLL との接続が必要です。
+
+- **Refresh** — 最新の状態を読み取ります。読み取るだけなので、何度クリックしても安全です。
+- **Reset counters** — カウンターを消去して時間の計測をやり直します。次の計測で、意図した 1 つの操作だけを測れます。
+- **Auto (5s)** — 5 秒ごとに読み直します。ほかのタブを表示している間は停止します。
+
+概要の行には、ディスパッチの回数と DLL のディスパッチャーの稼働率、ゲームプロセスのメモリ、CPU、スレッド数、ハンドル数、ゲームスレッドの健全性（ProcessEvent フックが呼ばれているかどうか。**responsive** または **STALLED**）が表示されます。メモリ、CPU、スレッド、ハンドルの数値は **ゲームプロセス全体** のものです。DLL はゲームプロセスの中で動いているため、DLL の分だけを切り分けては測れません。純粋にダンパーの負荷だけを示すのは、コマンドごとの表だけです。この表には、パイプコマンドごとに **Count**、**Total ms**、**Avg ms**、**Max ms**、**% busy** が表示されます。
+
+---
+
+## Pipe Activity
+
+UI と DLL の間のパイプ通信を、新しいものから順にリアルタイムで表示します。パイプのログファイルの内容を、手軽に見られるように映したものです。列は **time · lane**（I = 対話用、B = 大量データ用）**· direction**（→ 送信、← 応答と往復時間（ms）、⚡ イベント）**· command · id** です。大量データ用のレーンで重いスキャンのデータが流れている間も、対話用のコマンドが遅れずに応答していることを確認できます。**Pause** で表示を止め、**Clear** で表示を消去します。
 
 ---
 
 ## 関連ページ
 
-- [Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) — これらのアドレスの表示方法を制御する **Address:** 形式セレクタ。
-- [Teleport](Teleport-ja-JP) — GWorld / GameEngine を使用可能な CE symbol に変える **Global Pointers** カード。
-- [AOBMaker Integration](AOBMaker-Integration-ja-JP) — **HEX / ASM / SYM** ボタンが Cheat Engine にプッシュするもの。
-- [Proxy Deploy](Proxy-Deploy-ja-JP) — build 番号が一致しないときに DLL を再デプロイ。
+- [Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) — このタブのアドレスの表示方法を決める **Address:** 形式の選択です。
+- [Teleport](Teleport-ja-JP) — GWorld / GameEngine を、そのまま使える CE のシンボルにする **Global Pointers** カードです。
+- [AOBMaker Integration](AOBMaker-Integration-ja-JP) — **HEX / ASM / SYM** ボタンが Cheat Engine に送る内容です。
+- [Proxy Deploy](Proxy-Deploy-ja-JP) — ビルド番号が一致しない場合に DLL を配置し直します。
