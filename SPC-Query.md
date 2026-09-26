@@ -41,7 +41,7 @@ Filter with **Class / Field / Object / Filter all** (space = AND; **Filter all**
 
 ### Noise picker
 
-Below the results, the collapsible **Noise picker — top classes in this result** lists the classes flooding the result set (**Hide · Class · Hits · Sample fields**). Tick the noise classes and press **Apply & re-run** to add them to this game's denylist and run the query again; **Reset ticks** clears the ticks. The **Active denylist for this game** shows the hidden classes as buttons — click one to remove it, or **Clear all**. The same denylist also filters [Snapshot](Snapshot) Diff and the [Class Pivot](Class-Pivot) class picker.
+Below the results, the collapsible **Noise picker — top classes in this result** lists the classes flooding the result set (**Hide · Class · Hits · Sample fields**). Tick the noise classes and press **Apply & re-run** to add them to this game's denylist and run the query again; **Reset ticks** clears the ticks. The **Active denylist for this game** shows the hidden classes as buttons — click one to remove it, or **Clear all**. This denylist belongs to SPC Query alone: [Snapshot](Snapshot) Diff and [Class Pivot](Class-Pivot) keep their own lists.
 
 ---
 

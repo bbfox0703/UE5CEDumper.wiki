@@ -82,7 +82,7 @@ Results are **master-detail**: one row per matched object (**Class · Object · 
 
 ### Noise picker (post-capture, Diff mode only)
 
-Below the Diff results is a **Noise picker** (the same shape as the [SPC Query](SPC-Query) tab), shown in **Diff mode only** (it's hidden while Group mode is active): it lists the classes with the most hits in the current result and filters the **finished** snapshot *after* capture (in contrast to **Auto detect Engine/System noise**, which skips at the source). Tick the classes you consider noise under **Hide**, then **Apply & re-run** to add them to this game's denylist and re-run the diff; **Reset ticks** clears the ticks. The **Active denylist for this game** lists what is hidden — remove one with its button, or **Clear all**. The same denylist also filters the SPC Query results and the Class Pivot class picker.
+Below the Diff results is a **Noise picker** (the same shape as the [SPC Query](SPC-Query) tab), shown in **Diff mode only** (it's hidden while Group mode is active): it lists the classes with the most hits in the current result and filters the **finished** snapshot *after* capture (in contrast to **Auto detect Engine/System noise**, which skips at the source). Tick the classes you consider noise under **Hide**, then **Apply & re-run** to add them to this game's denylist and re-run the diff; **Reset ticks** clears the ticks. The **Active denylist for this game** lists what is hidden — remove one with its button, or **Clear all**. The denylist belongs to Snapshot Diff alone: SPC Query and Class Pivot keep their own lists.
 
 ---
 

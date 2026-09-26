@@ -41,7 +41,7 @@
 
 ### Noise picker
 
-結果下方可以展開的 **Noise picker — top classes in this result**，列出在結果中佔最多列的類別（**Hide · Class · Hits · Sample fields**）。勾選雜訊類別後按 **Apply & re-run**，就會把它們加進這個遊戲的排除清單，並重新執行查詢；**Reset ticks** 清除勾選。**Active denylist for this game** 以按鈕顯示被隱藏的類別，按一下就會移除，也可以按 **Clear all** 全部清除。同一份排除清單也會套用到 [Snapshot](Snapshot-zh-TW) 的 Diff 和 [Class Pivot](Class-Pivot-zh-TW) 的類別選擇清單。
+結果下方可以展開的 **Noise picker — top classes in this result**，列出在結果中佔最多列的類別（**Hide · Class · Hits · Sample fields**）。勾選雜訊類別後按 **Apply & re-run**，就會把它們加進這個遊戲的排除清單，並重新執行查詢；**Reset ticks** 清除勾選。**Active denylist for this game** 以按鈕顯示被隱藏的類別，按一下就會移除，也可以按 **Clear all** 全部清除。這份排除清單只用在 SPC Query；[Snapshot](Snapshot-zh-TW) 的 Diff 和 [Class Pivot](Class-Pivot-zh-TW) 各有自己的清單。
 
 ---
 

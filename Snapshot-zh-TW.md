@@ -82,7 +82,7 @@
 
 ### Noise picker（擷取後使用，僅限 Diff 模式）
 
-Diff 結果下方有一個 **Noise picker**（和 [SPC Query](SPC-Query-zh-TW) 分頁的一樣），**只在 Diff 模式顯示**（切到 Group 模式時會隱藏）。它列出目前結果中出現最多次的類別，在擷取*之後*過濾**已完成**的快照（**Auto detect Engine/System noise** 則是在擷取當下就略過）。在 **Hide** 欄勾選您認為是雜訊的類別，按 **Apply & re-run**，就會把它們加進這個遊戲的排除清單，並重新執行 Diff；**Reset ticks** 清除勾選。**Active denylist for this game** 列出目前被隱藏的類別，可以用各自的按鈕逐一移除，或按 **Clear all** 全部清除。同一份排除清單也會套用到 SPC Query 的結果和 Class Pivot 的類別選擇清單。
+Diff 結果下方有一個 **Noise picker**（和 [SPC Query](SPC-Query-zh-TW) 分頁的一樣），**只在 Diff 模式顯示**（切到 Group 模式時會隱藏）。它列出目前結果中出現最多次的類別，在擷取*之後*過濾**已完成**的快照（**Auto detect Engine/System noise** 則是在擷取當下就略過）。在 **Hide** 欄勾選您認為是雜訊的類別，按 **Apply & re-run**，就會把它們加進這個遊戲的排除清單，並重新執行 Diff；**Reset ticks** 清除勾選。**Active denylist for this game** 列出目前被隱藏的類別，可以用各自的按鈕逐一移除，或按 **Clear all** 全部清除。這份排除清單只用在 Snapshot 的 Diff；SPC Query 和 Class Pivot 各有自己的清單。
 
 ---
 
