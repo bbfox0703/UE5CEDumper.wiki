@@ -97,7 +97,7 @@ Find objects holding **all of 2–4 values simultaneously at distinct offsets** 
 | **Skip Engine/System noise** | Default OFF. Same pre-filter as single-value. |
 | **Rounding:** | Shared with single-value; applies to all rows. |
 | **Timeout:** | Shared with single-value. |
-| **Leaves/slot:** | 8–4096, default 256. How many matching fields to *keep* per value on each object. The kept list is what a later Changed / Decreased / Unchanged scan re-reads, and fields are collected base-class first — so a small value can hide an object's own fields behind inherited ones. Raise it only for objects with unusually many numeric fields. |
+| **Leaves/slot:** | 8–4096, default 256. How many matching fields to *keep* per value on each object. The kept list is what a later Changed / Decreased / Unchanged scan re-reads, and fields are collected base-class first — so a small setting can hide an object's own fields behind inherited ones. Raise it only for objects with unusually many numeric fields. |
 
 **Max:** does not apply in group mode.
 

@@ -20,7 +20,7 @@ Starting a recording forces the game-thread ProcessEvent hook to install, so no 
 6. **Earliest first**: an action's entry point fires *before* the reactions it triggers, so turn on **Earliest first** (sort by the **Order** column, ascending) to float the true opener to the top. This is the causal, name-independent signal.
 7. **Act**: click **Live** on a row to open that function in [Live-Walker](Live-Walker) on a live instance (it falls back to Class Struct if no instance is live), where you can invoke it. **Name** copies the function name.
 
-**Only the top 300 functions by call count are fetched.** If more were recorded, the status line says `(showing top 300 of N by count)`. Because the cut keeps the *highest* counts, a rare function can fall below it — and if the baseline itself was cut, the baseline line warns **⚠ PARTIAL baseline**: a row may then show as NEW just because it ranked below the cut while idle. Before trusting the top rows, keep the recording window short so fewer functions compete for the 300 slots — the filter only narrows the rows already fetched and cannot bring back ones below the cut.
+**Only the top 300 functions by call count are fetched.** If more were recorded, the status line says `(showing top 300 of N by count)`. Because the cut keeps the *highest* counts, a rare function can fall below it — and if the baseline itself was cut, the baseline line warns **⚠ PARTIAL baseline**: a row may then show as NEW just because it ranked below the cut while idle. Before trusting the top rows, re-record with a shorter window so fewer functions compete for the 300 slots — the filter only narrows the rows already fetched and cannot bring back ones below the cut.
 
 ## Finding periodic timer callbacks (idle window)
 
