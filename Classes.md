@@ -64,9 +64,9 @@ Click **✕ Cancel** (appears during the batch) to stop the in-flight scan.
 ## 6. Tips & gotchas
 
 - **Score reflects the DLL's heuristic, not filtering**. If you filter down to a subset and then sort by Score, results are re-sorted within that subset.
-- **Package filter uses prefix matching**. Type `/Game` to match `/Game`, `/Game/Maps/Level1`, etc.; it will not match `/MyGame` (no leading slash).
+- **Package filter uses prefix matching**. Type `/Game` to match `/Game`, `/Game/Maps/Level1`, etc.; it will not match `/MyGame` (it does not start with `/Game`).
 - **Find Func is slow**. A single "Find Func" scan is a reflection sweep over the entire game's UObject and UFunction trees, parameterized by the class. Use **⤋ Find Func** only after narrowing the filter, or select fewer rows.
-- **Instances button jumps to [Instances](Instances) tab**. It does NOT show inline; you navigate to the Instances panel to see live objects.
+- **The inst button jumps to the [Instances](Instances) tab**. It does NOT show inline; you navigate to the Instances panel to see live objects.
 - **Super and Package filters use exact/prefix matching** (not substring). The name filter, by contrast, is substring-based on three fields (class, super, path).
 - **A capped list is a sample.** With **Max** reached, the rows are the first classes the game walked, not the highest-scoring ones. Raise **Max** before concluding a class is missing.
 

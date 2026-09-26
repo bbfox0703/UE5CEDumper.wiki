@@ -13,7 +13,7 @@ The Object Tree lists all named UObjects — classes, packages, functions, struc
 
 The **Objects:** counter at the top shows how many objects are loaded (and, when only part of the pool was loaded, what share of the total that is). While a filter is active it changes to **Filtered:** and shows how many loaded objects match.
 
-Clicking a row opens that object's class in the **Class Struct** tab — an instance shows its UClass, a class/struct/enum/function row shows itself.
+Clicking a row loads that object's class into the **Class Struct** tab (the view does not switch — open that tab to see it) — an instance shows its UClass, a class/struct/enum/function row shows itself.
 
 ## Loading and reloading objects
 

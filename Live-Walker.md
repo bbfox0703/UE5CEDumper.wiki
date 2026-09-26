@@ -138,7 +138,7 @@ The main toolbar includes additional options that affect how Live Walker fetches
 
 | Option | Effect |
 |--------|--------|
-| **Array Limit** | Cap on elements for inline TArray preview (2^N, range 2–16384, default 2^7 = 128). Larger arrays are listed but not read into memory. Increase for huge arrays but watch memory usage (a warning appears at 256 and above). |
+| **Array Limit** | Cap on elements for inline TArray preview (2^N, range 2–16384, default 2^7 = 128). Larger arrays are still listed, but only this many elements are read into memory. Increase for huge arrays but watch memory usage (a warning appears at 256 and above). |
 | **Preview** | How many of a struct's sub-fields are shown inline in the **Value** column (0–6, default 2; 0 = off). |
 | **Collapse Pointer Nodes** | When on, pointer/array/container group folders in CE XML exports show the "Hide children" option so CE collapses them by default. Does not affect drilling in Live Walker itself. |
 | **Drill Depth** | Max pointer-drilling depth for CSX export and Copy CE XML/Field (0–8, default 0 = flat; 1–4 normal; 5–6 deep with exponential output growth). Each extra level multiplies export size because every ObjectProperty hit fans out to its own field tree. The value turns amber/red at high depth to flag the size impact. |

@@ -38,7 +38,7 @@ Results are split into two groups so you can tell what's actually reachable righ
 
 ### ✅ In current game
 
-The owning class resolves to a **live object** in the connected game. The match is by the class's **short name** (the FName exposed by the live object list — not a raw address), so it **survives game restarts**: reconnect after a restart and the same rows stay "in game". Because only the short name is matched, two same-named classes in different packages can collide — the last one scanned wins. Each row can act:
+The owning class resolves to a **live object** in the connected game. The match is by the class's **short name** (the FName exposed by the live object list — not a raw address), so it **survives game restarts**: reconnect after a restart and the same rows stay "in game". Because only the short name is matched, two same-named classes in different packages can collide — the last one scanned wins.
 
 | Column | |
 |--------|--|
