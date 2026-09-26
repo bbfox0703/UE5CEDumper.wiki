@@ -9,7 +9,7 @@ UE5CEDumper has **two separate groups of settings** that shape what it reads and
 | **⚙ Options** (top toolbar) | The top window toolbar, next to the **Address:** selector — visible from every tab | Global read/display/export **shape** limits (array/preview caps, drill depth, CE string length, locate depth). Set once per session. |
 | **Options** (Live Walker) | Inside the **Live Walker** tab's toolbar, appears once a walk has data | Per-export **CE memory-record shaping** for **Copy CE XML** and **Copy CE Field** (description format, chain folding, struct flattening, dedup, etc.) — this is the panel commonly called the *CE Export Options*. |
 
-Both menus **persist across restarts** (stored in `%LOCALAPPDATA%\UE5CEDumper\ui-options.json`), with two exceptions noted below (**AOB** and **Guess?** are per-session).
+Both menus **persist across restarts** (stored in `%LOCALAPPDATA%\UE5CEDumper\ui-options.json`), with one exception noted below (**Guess?** is per-session).
 
 ---
 
@@ -31,7 +31,7 @@ Checkbox. When on, pointer-chain group nodes in **CE XML** export are marked so 
 
 ### Array Limit
 
-Slider, `2^N` (range **2 – 16384**, default **128** = 2^7). The maximum number of elements read **inline** when previewing a `TArray` / container. Larger arrays are still listed, but only this many elements are pulled into memory at once. A **⚠ High memory usage — may cause crash** warning appears at high values — raise it only when you truly need to see deep into a huge array.
+Slider, `2^N` (range **2 – 16384**, default **128** = 2^7). The maximum number of elements read **inline** when previewing a `TArray` / container. Larger arrays are still listed, but only this many elements are pulled into memory at once. A **⚠ High memory usage — may cause crash** warning appears at 256 and above — raise it only when you truly need to see deep into a huge array.
 
 ### DropDown Limit
 
@@ -43,12 +43,12 @@ Slider, `2^N` (range **16 – 4096**, default **256** = 2^8). The display length
 
 ### Fabricate
 
-Slider, `2^N` (**0 = Off**, otherwise **2 – 4096**). **Copy CE Field only.** When set, the **selected top-level `TArray`** is padded to this many element rows — null pointers and indices beyond the array's live `Num` are fabricated from a resolved element's field layout, so the CE table already has slots for items a later save or game version will hold. Notes:
+Slider, `2^N` (**0 = Off**, otherwise **2 – 4096**; default **4**). **Copy CE Field only.** When set, the **selected top-level `TArray`** is padded to this many element rows — null pointers and indices beyond the array's live `Num` are fabricated from a resolved element's field layout, so the CE table already has slots for items a later save or game version will hold. Notes:
 
 - Only the *selected* array is padded, never nested arrays inside its elements.
 - **`TArray` only** — `TMap` / `TSet` are sparse and are never fabricated.
 - Rows past the current `Num` read past-the-end memory (harmless) until the game grows the array.
-- Values **above 256 are "use at your own risk"** — they can produce very large tables that slow Cheat Engine or hit the export entry cap.
+- Values **above 256 are "use at your own risk"** (the value turns amber with a *large — CE may lag / truncate* warning) — they can produce very large tables that slow Cheat Engine or hit the export entry cap.
 
 ### Preview
 
@@ -67,7 +67,7 @@ Slider (range **0 – 8**, default **0**). Pointer drill-down depth for **CSX ex
 Slider (range **1 – 32**, default **7**), with a **Deep (nested containers)** checkbox below it. Controls the **Locate in GWorld** / **Locate in GameEngine** forward search (see the [Live Walker](Live-Walker) page):
 
 - **Depth** — the maximum number of pointer hops the breadth-first search follows downward from GWorld. Larger finds deeper targets but is slower.
-- **Deep (nested containers)** — off by default. When on, the search *also* follows object pointers stored inside one level of struct-array / struct-set / struct-map elements (e.g. an actor referenced only from `Inventory[3].ItemActor`), so otherwise-unreachable objects can still be located. Heavier, because it reads each struct-array's elements at every visited node.
+- **Deep (nested containers)** — off by default. When on, the search *also* follows object pointers stored inside one level of struct-array / struct-set / struct-map elements (e.g. an actor referenced only from `Inventory[3].ItemActor`), so otherwise-unreachable objects can still be located; and a bare value address inside a deeply nested container is attributed to the object that owns it instead of failing. Heavier, because it reads each struct-array's elements at every visited node.
 
 These stay editable even while disconnected, so you can dial them in before running a locate.
 
@@ -95,7 +95,7 @@ Appends each node's class / struct / element type to its CE **Description** — 
 
 ### AOB
 
-Use the **AOB**-scanned GWorld symbol to anchor the export's root address instead of a hardcoded absolute value, so the export **survives game restarts**. Only selectable when the walk root is GWorld **and** an AOB symbol is available — otherwise the item is grayed out. *(Session-only — not persisted across restarts.)*
+Use the **AOB**-scanned GWorld symbol to anchor the export's root address instead of a hardcoded absolute value, so the export **survives game restarts**. Only selectable when the walk root is GWorld **and** an AOB symbol is available — otherwise the item is grayed out and unticked. Your choice is remembered across restarts and comes back as soon as the item is selectable again.
 
 ### Collapse chain
 
