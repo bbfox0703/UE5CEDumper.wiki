@@ -34,7 +34,7 @@
 **🎯 Detect target** をクリックすると、プレイヤーが現在狙っているアクターを DLL が推測します。推測の方法は次のとおりです。
 
 - プレイヤーのチェーン（GWorld → PlayerController → Pawn）をたどります。
-- PlayerController、Pawn、それらのコンポーネントが持つオブジェクトポインターを調べます（プレイヤー自身の Controller と Pawn は数に入れません）。Actor ではないものを指すポインターは、大きく減点します。
+- PlayerController、Pawn、それらのコンポーネントが持つオブジェクトポインターを調べます（プレイヤー自身の Controller と Pawn は候補に含めません）。Actor ではないものを指すポインターは、大きく減点します。
 - 各候補を、それを指している **フィールドの名前** で採点します。「Target」「Focus」「LockOn」「Enemy」「Hostile」「CurrentTarget」のようなキーワードは加点し、「ViewTarget」「Owner」「Camera」「Controller」のようなキーワードは減点します。さらに、構造上の条件（Pawn かどうか、Actor かどうか）も加味します。
 - 最上位の候補がはっきり勝っている場合（2 位より 20 点以上高いか、候補が 1 つだけの場合）に限り、その候補を自動で選んでグリッドに読み込みます。
 - そうでない場合は、有力な候補を一覧表示するだけで（「No clear current target (multiple / weak candidates). Showing best guesses — click one to inspect; verify before trusting.」）、どれも読み込みません。
@@ -107,7 +107,7 @@
 
 - **逆方向の参照は見つけません**：起点を *指している* オブジェクトをすべて見つけることは **しません**。その目的には、[Live-Walker](Live-Walker-ja-JP) の **Find Refs** を使います。
 - **所有していないものは対象外です**：Weak / Soft / Lazy のポインターは、読み込み済みのオブジェクトに解決できる場合にだけたどります。その場合も、ほかのポインターと同じく所有関係のテストに合格する必要があります。
-- **任意のグラフはたどりません**：所有していないフィールド（例：別のアクターを指している Pawn の Target フィールド）の中にはたどって **いきません**。その場合は、[Live-Walker](Live-Walker-ja-JP) で手動でドリルダウンします。
+- **任意のグラフはたどりません**：所有していないフィールド（例：別のアクターを指している Pawn の Target フィールド）の中までは **たどりません**。その場合は、[Live-Walker](Live-Walker-ja-JP) で手動でドリルダウンします。
 - **起点が必要です**：このパネルは、起点となるオブジェクトのアドレスがないと始められません。ゲーム内のすべてのオブジェクトを列挙することはできません。起点を見つけるには、先に [Instances](Instances-ja-JP) か [Value-Search](Value-Search-ja-JP) を使います。
 - **標的の検出は推測です**：🎯 **Detect target** は、フィールド名のキーワードによる採点と、構造に基づく推測を使います。間違ったアクター（例：本当の標的とキーワードが共通する NPC）を選ぶ場合があります。うまくいかない場合は、[Instances](Instances-ja-JP)（クラス名で検索）か、[Live-Walker](Live-Walker-ja-JP) での手動の移動に切り替えてください。
 
