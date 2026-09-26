@@ -2,7 +2,7 @@
 
 # UE5CEDumper Wiki
 
-**UE5CEDumper** 是一款 C++ DLL + Cheat Engine Lua 橋接的 **Unreal Engine 執行時段資料傾印工具**，支援 **UE4 (4.18+)** 和 **UE5 (5.0 – 5.8)**。它可以定位全域引擎指標（GObjects / GNames / GWorld），遍歷即時 `UObject` / `UStruct` 層級結構，並透過 Avalonia GUI 串流化顯示所有內容，用於瀏覽、實例搜尋和 Cheat Engine 匯出——位移是 **動態發現** 的（不使用寫死的方式），因此一般來說、新遊戲和引擎次版本通常無需任何更改就能運行。
+**UE5CEDumper** 是一款 C++ DLL + Cheat Engine Lua 橋接的 **Unreal Engine 執行階段資料傾印工具**，支援 **UE4 (4.18+)** 和 **UE5 (5.0 – 5.8)**。它可以定位全域引擎指標（GObjects / GNames / GWorld），遍歷即時 `UObject` / `UStruct` 層級結構，並透過 Avalonia GUI 串流化顯示所有內容，用於瀏覽、實例搜尋和 Cheat Engine 匯出——位移是 **動態發現** 的（不使用寫死的方式），因此一般來說、新遊戲和引擎次版本通常無需任何更改就能運行。
 
 > 📌 **本 Wiki 是針對 build 3560 撰寫的文件。** 後續版本新增或變更的功能，本文件不一定會同步更新。
 
@@ -14,7 +14,7 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Quick Start: Install & Run](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看即時資料——透過 **Proxy DLL**（無需 Cheat Engine、但建議配合使用）、**經Cheat Engine 進行 DLL 注入**，或直接注入已經在執行的遊戲（不需要 Cheat Engine，也不必重開遊戲）。 |
+| **[Quick Start: Install & Run](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看即時資料——透過 **Proxy DLL**（建議使用，不需要 Cheat Engine）、**經Cheat Engine 進行 DLL 注入**，或直接注入已經在執行的遊戲（不需要 Cheat Engine，也不必重開遊戲）。 |
 | **[Proxy Deploy](Proxy-Deploy-zh-TW)** | 使用 **Scan Steam**（不在 Steam 的遊戲用 **Scan Drives**）偵測遊戲，並部署四種代理 DLL 之一；更新/重新部署/移除；先嘗試 `version.dll`，若無法載入或導致遊戲崩潰，則改用其他代理、**Inject into running game…** 或 CE DLL 注入。 |
 
 **瀏覽物件圖**
@@ -61,7 +61,7 @@
 |------|----------------|
 | **[Detect Stats](Detect-Stats-zh-TW)** | 透過對 dump 中繼資料評分（可選由 snapshot「數值下降」訊號加強）來自動偵測玩家的 HP / MP / Gold 屬性，然後對即時遊戲逐一確認。是一種較低準確度的候選清單。 |
 | **[Snapshot](Snapshot-zh-TW)** | 把每個物件的每個數值屬性擷取到磁碟，然後 **diff** 兩個 snapshot 或 **group-match** 數個值（含時間性的 *Compare-with*，用於「HP↓、MaxHP 不變」）。容量控制（Scope / Type / 使用空間配額 / max-size / estimate / 剩餘空間檢查）讓大型遊戲維持在可控範圍；**Auto snapshot** 還可以定時自動擷取。 |
-| **[SPC Query](SPC-Query-zh-TW)** | 在*多個* snapshot 上執行 Cheat Engine 的「Unknown Initial Value + Increased/Decreased」：找出其值在一連串 snapshot 中遵循的**走勢鏈**（Increased / Decreased / Unchanged / Changed）的欄位（或一組欄位），甚至能跨遊戲分析。 |
+| **[SPC Query](SPC-Query-zh-TW)** | 在*多個* snapshot 上執行 Cheat Engine 的「Unknown Initial Value + Increased/Decreased」：找出其值在一連串 snapshot 中遵循的**走勢鏈**（Increased / Decreased / Unchanged / Changed）的欄位（或一組欄位），甚至在遊戲重開之後也能繼續比對。 |
 | **[Class Pivot](Class-Pivot-zh-TW)** | 把一個類別的實例依 key（`ItemID`／身分／複合 `Team·Slot`）樞紐分組，並逐組投影其欄位於一張作用於已擷取 snapshot（或執行中 DataTable）的試算表。**🔍 Discover** 會把某動作前後改變的 (class, property) 排名，讓你不必猜類別。 |
 
 > 本 Wiki 以 **Home** 作為索引。上述每個主題都是獨立頁面。
