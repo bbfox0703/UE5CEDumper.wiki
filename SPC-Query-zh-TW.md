@@ -2,72 +2,75 @@
 
 # SPC Query
 
-> ⚗ **實驗性分頁**（預設關閉）。需要已擷取的 [snapshot](Snapshot-zh-TW)。
+> ⚗ **實驗性分頁**（預設關閉）。需要先擷取[快照](Snapshot-zh-TW)。
 
-**SPC Query** 分頁會找出其值在**一連串 snapshot 中遵循特定方向鏈**的欄位（Single 模式）或物件（Group 模式）——**不需要型別、也不需要值**。你挑兩個以上的 snapshot，指定每一個該如何與前一個比較（**Increased / Decreased / Unchanged / Changed**），然後執行。
+**SPC Query** 分頁用來找出數值在**一連串快照中依照特定走勢鏈變化**的欄位（Single 模式）或物件（Group 模式），**不需要知道型別，也不需要知道數值**。選兩份以上的快照，設定每一份和前一份相比應該怎麼變（**Increased / Decreased / Unchanged / Changed**），然後執行。
 
-> 這是 Cheat Engine 的 **「Unknown Initial Value」+ Increased/Decreased** 掃描，泛化到**持久化的 snapshot 與遊戲重啟**之上。[Snapshot](Snapshot-zh-TW) 的 Diff 只比較剛好兩個 snapshot，而 SPC 則把一個謂詞串連在*多個* snapshot 上——並且它的 **Join** 模式能跨越不同的遊玩工作階段追蹤同一個欄位。
+> 這就是 Cheat Engine 的 **「Unknown Initial Value」加上 Increased/Decreased** 掃描，只是擴展成可以跨越**已儲存的快照和遊戲重啟**。[Snapshot](Snapshot-zh-TW) 的 Diff 只比較兩份快照；SPC 則在 *N* 份快照之間串起比較條件，而且 **Join** 模式可以跨不同次的遊玩追蹤同一個欄位。
 
-一個 **Single field / Group (Multiple Values)** 切換用來切換模式（對應 Snapshot 的 Diff/Group 與 Value Search 的 Single/Group 切換）。
+**Mode:** 切換鈕（**Single field / Group (Multiple Values)**）用來切換模式（和 Snapshot 的 Diff/Group、Value Search 的 Single/Group 切換方式一樣）。
 
 ---
 
-## Single 模式——單一欄位的值序列
+## Single 模式：單一欄位的數值變化
 
-找出每一個其值序列符合你所設定方向鏈的欄位。
+找出數值變化符合您設定的走勢鏈的所有欄位。
 
-### 查詢控制項
+### 查詢設定
 
-- **Join**——一個欄位如何跨 snapshot 比對：
-  - **Strict**——相同類別 + 正規化路徑 + 位移（誤報最少）。
-  - **Loose**——類別 + outer 鏈 + 名稱（能跨工作階段找回一些生成的物件）。
-  - **In-session**——僅限同一次遊戲啟動（精確）。
-- **Rounding**——分數的 float/double 絕對目標在比較前如何被縮減。
-- **Class / Field** 篩選器縮小候選集合。
+- **Join**：不同快照之間如何對應同一個欄位：
+  - **Strict**：類別、正規化後的路徑和位移都相同（誤判最少）。
+  - **Loose**：類別、Outer 鏈和名稱相同（可以跨不同次的遊玩，找回部分動態產生的物件）。
+  - **In-session**：只限同一次遊戲執行（完全精確）。
 
-### Snapshot 序列
+  在您自己選擇之前，Join 會依勾選的快照自動決定：全部來自同一次遊戲執行時用 **In-session**，否則用 **Strict**。
+- **Class / Field**：在查詢執行前先縮小候選範圍。
+- **Rounding**：數值篩選的邊界有小數、而欄位是**整數**時的處理方式：**Round**（預設）、**Trunc** 或 **Ceil**。浮點數欄位直接使用原值。
 
-勾選要納入的 snapshot。**勾選中最舊的 snapshot 是基準（baseline）**（其謂詞被忽略）；每個較晚的 snapshot 之謂詞會把它與**前一個勾選的** snapshot 比較。欄位：**Use · Label · Captured (UTC) · Session · Compare**（謂詞）**· Value filter · Matches**。除了方向之外，你可以為每一列加上一個選用的絕對 **Value filter**；此時 **Matches** 欄會預覽該篩選器所解析出的強制整數／浮點範圍（例如 `→ int 12~13 · float 11.5~13.2`）。
+### 快照序列
 
-然後 **Run SPC**（**Refresh** 重新載入 snapshot 清單）。
+勾選要納入的快照。**勾選的快照中最舊的那一份是基準**（它的比較條件會被忽略）；之後每一份快照的條件，都是和**前一份勾選的快照**比較。欄位有 **Use · Label · Captured (UTC) · Session · Compare**（比較條件：**Any / Unchanged / Changed / Increased / Decreased**）**· Value filter · Matches**。除了走勢之外，每一列還可以加上選用的絕對**數值篩選**（**Exact**、**Between**、**≥** 或 **≤**，搭配 `lo` / `hi` 邊界）；**Matches** 欄會預覽這個篩選實際換算成的整數 / 浮點數範圍（例如 `→ int 12~13 · float 11.5~13.2`）。
 
-> **命中 → Copy Address / Open in Live Walker 會把*最新* snapshot 的即時位址交給 Cheat Engine**——也就是目前這個，讓你可以凍結它。
+設定好後按 **Run SPC**（**Refresh** 重新載入快照清單）。只勾選兩份快照時會出現警告：單一走勢符合的範圍很廣，常常會碰到結果上限（50,000 列），加入第三份快照才能有效縮小範圍。
+
+> 找到的結果按 **Addr / Live** 時，交給 Cheat Engine 的是**勾選的快照中最新那一份**的即時位址，也就是現在的位址，所以可以直接鎖定數值。只有最新那一份快照是在目前這次遊戲執行中擷取的，這些按鈕才能用；之前執行時的位址已經失效。
 
 ### 結果
 
-用 **Class / Field / Object / Filter all** 與一個 **First / Last** 值範圍（**Apply range** / **Reset**）篩選。欄位：**Class · Object · Field · Type · Value sequence**。每一列提供 **Live**（在 [Live Walker](Live-Walker-zh-TW) 中開啟）、**🌍**（Locate in GWorld）、**⚙**（Locate in GameEngine）與 **Addr**（複製）。
+可以用 **Class / Field / Object / Filter all** 篩選（空格代表 AND；**Filter all** 會記住曾經找到結果的關鍵字），也可以用 **First / Last** 數值範圍篩選（**Apply range** / **Reset**）。欄位有 **Class · Object · Field · Type · Value sequence**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製位址）、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。
 
 ### Noise picker
 
-結果下方有一個 noise picker，列出**Top-N 類別貢獻者**（灌爆結果集的類別），並以 chip 顯示**目前的 denylist**——點一個 chip 即可移除該類別。用它從繁忙的結果集中剝除引擎／系統雜訊。
+結果下方可以展開的 **Noise picker — top classes in this result**，列出在結果中佔最多列的類別（**Hide · Class · Hits · Sample fields**）。勾選雜訊類別後按 **Apply & re-run**，就會把它們加進這個遊戲的排除清單，並重新執行查詢；**Reset ticks** 清除勾選。**Active denylist for this game** 以按鈕顯示被隱藏的類別，按一下就會移除，也可以按 **Clear all** 全部清除。同一份排除清單也會套用到 [Snapshot](Snapshot-zh-TW) 的 Diff 和 [Class Pivot](Class-Pivot-zh-TW) 的類別選擇清單。
 
 ---
 
-## Group 模式——持有數個序列的物件
+## Group 模式：持有多組數值變化的物件
 
-找出**在不同位移持有全部 2–4 個欄位、且*每個*欄位在 snapshot 間各自遵循自己方向鏈**的物件。例如，在 `[full, damaged, healed]` 這組 snapshot 上：**Current HP** 走 `· → ↓ → ↑`，而 **Max HP** 走 `· → = → =`。
+找出**在不同位移上同時持有 2～4 個欄位，而且*每個*欄位都依照各自的走勢鏈變化**的物件。例如在 `[滿血, 受傷, 回復]` 三份快照中：**目前 HP** 是 `· → ↓ → ↑`，而**最大 HP** 是 `· → = → =`。
 
-- **Values (width scope per value)**——**+ value / − value** 新增或移除值 slot（2–4）；每個 slot 有自己的寬度 scope。
-- **Editing:**——一個醒目的指示器，標示**下方的 snapshot 表格正在編輯哪一個值的鏈**。挑一個值，然後沿著 snapshot 各列設定該值的 **Compare + Value filter**；對每個值重複。
-- 以與 Single 模式相同的方式勾選 snapshot。
-- **Find group** 執行它（**Clear** 重設）；它會回傳**每個**值的鏈**同時**成立的物件。
+- **Join**、**Class / Field**、**Rounding** 和 **Refresh** 的用法和 Single 模式相同。
+- **Values (width scope per value):**：**+ value / − value** 新增或移除數值（2～4 個）；每個數值有自己的寬度範圍（`NumericNoByte` / `NumericAll`）。
+- **Editing:**：選擇下方的快照表格目前在編輯**哪一個數值的走勢鏈**。選好數值後，在每一列快照上設定它的 **Compare** 和 **Value filter**；每個數值都重複一次。
+- 和 Single 模式一樣勾選快照，至少要兩份。
+- 按 **Find group** 執行（**Clear** 重設）；結果是**所有**數值的走勢鏈**同時成立**的物件。
 
-結果是**主從式（master-detail）**：每個相符物件一列（**Class · Object · Matched values**）；展開一列可看每個值的每 slot **Pattern**（它的方向鏈）。每列操作與 Single 模式相同。
+結果是主從式的：每個符合的物件一列（**Class · Object · Matched values**），展開後可以看到每個數值符合的欄位、它的 **Pattern**（走勢鏈）、位移、型別和數值。**Matched values** 每個數值只顯示一個符合的欄位當作例子；`(+N)` 表示這個物件上還有 N 個欄位也符合。物件那一列有 **Live**，展開後的明細列有 **Addr · 🌍 · ⚙**。和 Single 模式一樣，勾選的快照中最新那一份必須來自目前這次遊戲執行。
 
 ---
 
-## SPC vs. Snapshot Diff / Group
+## SPC 與 Snapshot Diff / Group 的比較
 
 | | [Snapshot](Snapshot-zh-TW) Diff / Group | SPC Query |
 |--|--|--|
-| **比較的 snapshot** | 剛好 2 個（Diff），或 1–2 個（Group Mode B） | **N** 個（整個勾選的序列） |
-| **測試什麼** | 一次精確的值變化／絕對值 | 每個欄位一條**方向鏈**（Increased/Decreased/Unchanged/Changed） |
-| **跨工作階段** | 僅限同工作階段 | **Join** = Strict / Loose / In-session（可跨重啟） |
-| **最適合** | 「這兩個之間改了什麼？」 | 「在我整場遊玩中，哪個欄位先降後升？」 |
+| **比較幾份快照** | 剛好 2 份（Diff），或 1～2 份（Group Mode B） | **N** 份（整串勾選的快照） |
+| **檢查什麼** | 數值的確切變化 / 絕對數值 | 每個欄位的**走勢鏈**（Increased/Decreased/Unchanged/Changed） |
+| **跨不同次遊玩** | 只限同一次執行 | **Join** = Strict / Loose / In-session（可以跨越重啟） |
+| **最適合** | 「這兩份之間什麼變了？」 | 「整段遊玩中，哪個欄位先減少再增加？」 |
 
 ## 相關頁面
 
-- [Snapshot](Snapshot-zh-TW)——擷取 SPC 所查詢的 snapshot；它的 Diff 是兩 snapshot 的情形。
-- [Class Pivot](Class-Pivot-zh-TW)——把一個類別的欄位跨 snapshot 樞紐分析以讀出它的數值佈局。
-- [Value Search](Value-Search-zh-TW)——即時記憶體版的「Unknown Initial Value」等價功能（無 snapshot）。
-- [Live Walker](Live-Walker-zh-TW)——**Live** / **🌍** / **⚙** 的落腳處（落在最新 snapshot 的即時位址）。
+- [Snapshot](Snapshot-zh-TW)：擷取 SPC 要查詢的快照；它的 Diff 就是只有兩份快照的情況。
+- [Class Pivot](Class-Pivot-zh-TW)：在多份快照之間依類別樞紐整理欄位，看出能力值的配置。
+- [Value Search](Value-Search-zh-TW)：在即時記憶體上做「Unknown Initial Value」的對應功能（不需要快照）。
+- [Live Walker](Live-Walker-zh-TW)：**Live** / **🌍** / **⚙** 跳過去的地方（使用最新快照的即時位址）。

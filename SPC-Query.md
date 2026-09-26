@@ -8,7 +8,7 @@ The **SPC Query** tab finds fields (Single mode) or objects (Group mode) whose v
 
 > This is Cheat Engine's **"Unknown Initial Value" + Increased/Decreased** scan, generalised across **persisted snapshots and game restarts**. Where the [Snapshot](Snapshot) Diff compares exactly two snapshots, SPC chains a predicate across *N* snapshots — and its **Join** modes can follow the same field across separate play sessions.
 
-A **Single field / Group (Multiple Values)** toggle switches modes (mirrors the Snapshot Diff/Group and Value Search Single/Group toggles).
+A **Mode:** toggle — **Single field / Group (Multiple Values)** — switches modes (mirrors the Snapshot Diff/Group and Value Search Single/Group toggles).
 
 ---
 
@@ -22,24 +22,26 @@ Find every field whose value sequence matches the direction chain you set.
   - **Strict** — same class + normalised path + offset (fewest false positives).
   - **Loose** — class + outer chain + name (recovers some spawned objects across sessions).
   - **In-session** — same game launch only (exact).
-- **Rounding** — how a fractional float/double absolute target is reduced before comparing.
-- **Class / Field** filters narrow the candidate set.
+
+  Until you pick one yourself, Join follows the ticked snapshots: **In-session** when they all come from the same game launch, **Strict** otherwise.
+- **Class / Field** — narrow the candidate set before the query runs.
+- **Rounding** — how a fractional value-filter bound is reduced for **integer** fields: **Round** (default), **Trunc** or **Ceil**. Float/double fields use the value as-is.
 
 ### Snapshot sequence
 
-Tick the snapshots to include. The **oldest ticked snapshot is the baseline** (its predicate is ignored); each later snapshot's predicate compares it to the **previous ticked one**. Columns: **Use · Label · Captured (UTC) · Session · Compare** (the predicate) **· Value filter · Matches**. Beyond a direction, you can add an optional absolute **Value filter** per row; the **Matches** column then previews the coerced integer/float range that filter resolves to (e.g. `→ int 12~13 · float 11.5~13.2`).
+Tick the snapshots to include. The **oldest ticked snapshot is the baseline** (its predicate is ignored); each later snapshot's predicate compares it to the **previous ticked one**. Columns: **Use · Label · Captured (UTC) · Session · Compare** (the predicate: **Any / Unchanged / Changed / Increased / Decreased**) **· Value filter · Matches**. Beyond a direction, you can add an optional absolute **Value filter** per row (**Exact**, **Between**, **≥** or **≤**, with `lo` / `hi` bounds); the **Matches** column then previews the coerced integer/float range that filter resolves to (e.g. `→ int 12~13 · float 11.5~13.2`).
 
-Then **Run SPC** (**Refresh** reloads the snapshot list).
+Then **Run SPC** (**Refresh** reloads the snapshot list). With only two snapshots ticked a warning appears: a single direction matches very broadly and often hits the result cap (50,000 rows) — add a third snapshot to make the sequence discriminating.
 
-> A **hit → Copy Address / Open in Live Walker hands the *newest* snapshot's live address to Cheat Engine** — the current one, so you can freeze it.
+> A **hit → Addr / Live hands the *newest* ticked snapshot's live address to Cheat Engine** — the current one, so you can freeze it. The row buttons work only when that newest snapshot was captured in the current game session; an address from an earlier launch is stale.
 
 ### Results
 
-Filter with **Class / Field / Object / Filter all** and a **First / Last** value range (**Apply range** / **Reset**). Columns: **Class · Object · Field · Type · Value sequence**. Each row offers **Live** (open in [Live Walker](Live-Walker)), **🌍** (Locate in GWorld), **⚙** (Locate in GameEngine), and **Addr** (copy).
+Filter with **Class / Field / Object / Filter all** (space = AND; **Filter all** remembers keywords that found results) and a **First / Last** value range (**Apply range** / **Reset**). Columns: **Class · Object · Field · Type · Value sequence**. Each row offers **Live** (open in [Live Walker](Live-Walker)), **Addr** (copy), **🌍** (Locate in GWorld) and **⚙** (Locate in GameEngine).
 
 ### Noise picker
 
-Below the results, a noise picker lists the **Top-N class contributors** (the classes flooding the result set) and shows the **active denylist** as chips — click a chip to remove that class. Use it to strip engine/system noise from a busy result set.
+Below the results, the collapsible **Noise picker — top classes in this result** lists the classes flooding the result set (**Hide · Class · Hits · Sample fields**). Tick the noise classes and press **Apply & re-run** to add them to this game's denylist and run the query again; **Reset ticks** clears the ticks. The **Active denylist for this game** shows the hidden classes as buttons — click one to remove it, or **Clear all**. The same denylist also filters [Snapshot](Snapshot) Diff and the [Class Pivot](Class-Pivot) class picker.
 
 ---
 
@@ -47,12 +49,13 @@ Below the results, a noise picker lists the **Top-N class contributors** (the cl
 
 Find **objects that hold all of 2–4 fields at distinct offsets, where *each* field follows its own direction chain** across the snapshots. For example, over `[full, damaged, healed]` snapshots: **Current HP** goes `· → ↓ → ↑` while **Max HP** goes `· → = → =`.
 
-- **Values (width scope per value)** — **+ value / − value** add or remove value slots (2–4); each slot has its own width scope.
-- **Editing:** — a prominent indicator of **which value's chain the snapshot grid below edits**. Pick a value, then set that value's **Compare + Value filter** down the snapshot rows; repeat for each value.
-- Tick the snapshots the same way as Single mode.
+- **Join**, **Class / Field**, **Rounding** and **Refresh** work as in Single mode.
+- **Values (width scope per value):** — **+ value / − value** add or remove value slots (2–4); each slot has its own width scope (`NumericNoByte` / `NumericAll`).
+- **Editing:** — picks **which value's chain the snapshot grid below edits**. Pick a value, then set that value's **Compare + Value filter** down the snapshot rows; repeat for each value.
+- Tick at least two snapshots, the same way as Single mode.
 - **Find group** runs it (**Clear** resets); it returns objects where **every** value's chain holds **at the same time**.
 
-Results are **master-detail**: one row per matched object (**Class · Object · Matched values**); expand a row to see each value's per-slot **Pattern** (its direction chain). Per-row actions mirror Single mode.
+Results are **master-detail**: one row per matched object (**Class · Object · Matched values**); expand a row to see each value's matched field, its **Pattern** (the direction chain), offset, type and value. **Matched values** shows one example field per value — `(+N)` means N other fields on that object matched it too. The object row has **Live**; the expanded rows have **Addr · 🌍 · ⚙**. They need the newest ticked snapshot from the current session, as in Single mode.
 
 ---
 
