@@ -19,7 +19,7 @@
 
 | Proxy 類型 | 適用情況 |
 |---|---|
-| **version.dll**（建議） | **請先試這個。** 幾乎每個 Windows 程式執行時都會載入它，能相容的遊戲最多。它會在比較安全的時機載入（呼叫 GetFileVersionInfo、COM 或解析 manifest 的時候），而不是在程式剛啟動、系統還持有 loader lock 的階段。這是預設選項。 |
+| **version.dll**（建議） | **請先試這個。** 幾乎每個 Windows 程式都會載入 version.dll，所以能相容的遊戲最多。Proxy 啟動時只會開一條背景執行緒，掃描和具名管道伺服器都在這條執行緒上執行，而且要等 Windows 釋放 loader lock（載入 DLL 期間持有的鎖）之後才開始。這是預設選項。 |
 | **dinput8.dll** | 當 **version.dll** 和安裝程式的檢查或防竄改機制衝突時，改用這個。有些遊戲會先確認 version.dll 是不是 Windows 原本的檔案，才允許讀取存檔。如果放了 **version.dll** 之後遊戲讀不到存檔或無法執行，請改用 **dinput8.dll**。不過會匯入它的 UE 遊戲很少，所以通常不是正確的選擇。 |
 | **dxgi.dll** | 適用於主程式（EXE）**既不**匯入 **version.dll**、**也不**匯入 **dinput8.dll** 的 D3D11/D3D12 遊戲（例如部分 SQUARE ENIX 或 Bandai Namco 的遊戲）。所有 D3D11/D3D12 的 UE 遊戲都一定會匯入 **dxgi.dll**，所以前兩者載入不了的時候，這個通常還是可以。只用 Vulkan 或 OpenGL 的遊戲不適用。 |
 | **winmm.dll** | 備用選項。當 **dxgi.dll** 或 **version.dll** 這個檔名已經被別的東西*占用*時使用：ReShade 常常把自己裝成 dxgi.dll，有些遊戲或 mod 載入器也會自帶 version.dll。Proxy 必須用沒人占用的檔名才能運作。能匯入 winmm.dll 的遊戲和 dxgi.dll 相同，所以 dxgi 載入不了的遊戲，換成它也一樣不行。 |

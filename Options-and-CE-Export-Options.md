@@ -39,7 +39,7 @@ Slider, `2^N` (range **64 – 8192**, default **512** = 2^9). The maximum number
 
 ### String Len
 
-Slider, `2^N` (range **16 – 4096**, default **256** = 2^8). The display length, in characters, of a CE **String** field produced by **Copy CE XML** / **Copy CE Field**. A generous value never truncates a shorter live string (Cheat Engine stops at the null terminator) — it simply reserves room for strings that grow longer between saves.
+Slider, `2^N` (range **16 – 4096**, default **256** = 2^8). The display length, in characters, of a CE **String** field produced by **Copy CE XML** / **Copy CE Field**. A generous value is harmless: the exported record is zero-terminated, so Cheat Engine stops at the null and a shorter live string is shown as-is. The extra length only leaves room for strings that grow longer between saves.
 
 ### Fabricate
 

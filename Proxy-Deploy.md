@@ -18,7 +18,7 @@ At the top of the Proxy Deploy tab, choose which DLL to deploy:
 
 | Proxy Type | When to Use |
 |---|---|
-| **version.dll** (recommended) | **Start here first.** Loaded by virtually every Windows process during normal operation, broadest game compatibility. The proxy loads at a safe time (under GetFileVersionInfo / COM / manifest parsing), not during the early loader lock. Default choice. |
+| **version.dll** (recommended) | **Start here first.** Almost every Windows program loads version.dll, so it works with the most games. The proxy's start-up code only launches a background thread; the scan and the pipe server run on that thread once Windows has released the loader lock (the lock it holds while loading DLLs). Default choice. |
 | **dinput8.dll** | Fallback when **version.dll** conflicts with an installer check or anti-tamper shim. Some games check that version.dll is the "real" Windows version before allowing save loads — if deploying **version.dll** causes the game to refuse to load saves or run, try **dinput8.dll**. Few UE games import it, so it is rarely the right pick. |
 | **dxgi.dll** | For D3D11/D3D12 games whose main EXE imports *neither* **version.dll** nor **dinput8.dll** (e.g., some SQUARE ENIX or Bandai Namco titles). Since every D3D11/D3D12 UE game imports **dxgi.dll**, this proxy loads reliably when the other two don't. Does not apply to Vulkan/OpenGL-only games. |
 | **winmm.dll** | A spare slot for when the **dxgi.dll** or **version.dll** file name is already *taken* by something else — ReShade commonly installs itself as dxgi.dll, and some games or mod loaders ship their own version.dll. A proxy only works if its file name is free. winmm.dll is importable by the same games as dxgi.dll; it reaches no game that dxgi cannot. |

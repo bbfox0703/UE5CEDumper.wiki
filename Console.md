@@ -2,7 +2,7 @@
 
 # Console
 
-Discover and one-click invoke UFUNCTION(exec) console commands in Shipping builds — including game-specific cheats like fly, god, and ghost.
+Discover and one-click invoke UFUNCTION(exec) console commands in Shipping builds — both the game's own developer commands and the engine's cheats such as fly, god and ghost (which often do nothing in Shipping; see below).
 
 ## What This Tab Does
 

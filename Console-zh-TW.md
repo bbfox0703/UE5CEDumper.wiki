@@ -2,7 +2,7 @@
 
 # Console
 
-在 Shipping 版本的遊戲中找出 UFUNCTION(exec) 主控台指令，並一鍵執行，包括 fly、god、ghost 這類遊戲自帶的作弊指令。
+在 Shipping 版本的遊戲中找出 UFUNCTION(exec) 主控台指令，並一鍵執行。包括遊戲開發者自己留下的指令，以及 fly、god、ghost 這類引擎內建的作弊指令（後者在 Shipping 版本中常常沒有作用，原因見下文）。
 
 ## 這個分頁的用途
 
