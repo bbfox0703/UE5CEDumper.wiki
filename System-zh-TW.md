@@ -35,10 +35,10 @@
 
 | 按鈕 | 功能 | 需要 AOBMaker？ |
 |--------|--------|:---------------:|
-| **Copy**（位址那一行） | 把解析出的指標位址複製到剪貼簿。 | 否 |
+| **Copy**（位址那一列） | 把解析出的指標位址複製到剪貼簿。 | 否 |
 | **HEX** | 讓 Cheat Engine 的十六進位檢視跳到這個指標位址。 | **是** |
 | **ASM**（*GObjects / GNames / GWorld*） | 讓 Cheat Engine 的反組譯器跳到 AOB 掃描命中的指令。 | **是** |
-| **Copy**（AOB 那一行） | 把掃描命中的位址複製到剪貼簿。 | 否 |
+| **Copy**（AOB 那一列） | 把掃描命中的位址複製到剪貼簿。 | 否 |
 | **SYM**（*GWorld*） | 產生 CE AA 指令碼，把 GWorld 位址註冊成 `gworld_addr` 符號。 | **是** |
 | **SYM**（*&GEngine*） | 產生 CE AA 指令碼，把 &GEngine 的指標欄位註冊成 `gengine_addr` 符號。 | **是** |
 
