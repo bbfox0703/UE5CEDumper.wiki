@@ -16,13 +16,13 @@ The **Capture snapshot** panel (collapsible) holds one row of settings:
 
 | Control | What it does |
 |---------|--------------|
-| **Scope** | Which numeric field **widths** to include. |
-| **Type** | Family narrowing *on top of* Scope: **All numeric**, **Integers only** (Int8/16/32/64 ±, drops floats), or **Floats only** (Float/Double, drops integers). Lossy by design — re-capture to bring the other family back. Floats ≈ HP/MP/coords; integers ≈ counts/flags/IDs. |
-| **Game objects only** | Skip non-game (engine/transient) objects. |
+| **Scope** | Which numeric field **widths** to include: `NumericNoByte` (default — skips 1-byte fields) or `NumericAll` (includes Int8/UInt8, which floods on small values). |
+| **Type** | Family narrowing *on top of* Scope: **All numeric** (default), **Integers only** (Int8/16/32/64 ±, drops floats), or **Floats only** (Float/Double, drops integers). Lossy by design — re-capture to bring the other family back. Floats ≈ HP/MP/coords; integers ≈ counts/flags/IDs. |
+| **Game objects only** | *On by default.* Skip non-game (engine/transient) objects. |
 | **Auto detect Engine/System noise** | *On by default.* Skips pure engine/system classes (UI widgets, textures, sounds, particles/Niagara, anim instances, `/Script` engine packages) **at the source**, so capture is faster and the DB smaller. A gameplay guardrail **force-keeps** any Actor / Pawn / Character / ActorComponent / Controller / PlayerState class — so a player Pawn's X/Y/Z and HP/MP (in components or GAS AttributeSets) are never dropped. Source-level skipping is **irreversible** (re-capture with it off to bring a class back). Distinct from the post-capture **Noise picker**. |
 | **Native-C (raw)** | *Opt-in, off by default.* Also captures each object's **unmanaged holes** (non-`UPROPERTY` raw bytes) as synthetic `<raw@0xNN>` fields, interpreted via the Guess-What heuristic and normalized to a numeric type. Lets SPC Query / Class Pivot track **native** values (HP/MP) that reflection can't see. Slower and larger; raw fields join across snapshots by offset. |
-| **Per-game quota** | When a capture exceeds the quota, the **oldest** snapshots of this game are dropped automatically (after the capture finishes). |
-| **Max size** | *Opt-in in-capture ceiling.* When the live DB crosses this, the capture **stops early and keeps the partial snapshot** (the first-N objects scanned). Unlike the quota — which only evicts whole *older* snapshots *after* a capture — this bounds a *single* oversized capture. Use it (with **Estimate size**) on large games. `Off` disables it. |
+| **Per-game quota** | `512 MB` / `1 GB` (default) / `2 GB` / `5 GB` / `Unlimited`. When a capture exceeds the quota, the **oldest** snapshots of this game are dropped automatically (after the capture finishes). |
+| **Max size** | *Opt-in in-capture ceiling* (`Off` by default, or `512 MB` / `1 GB` / `2 GB` / `4 GB`). When the live DB crosses this, the capture **stops early and keeps the partial snapshot** (the first-N objects scanned). Unlike the quota — which only evicts whole *older* snapshots *after* a capture — this bounds a *single* oversized capture. Use it (with **Estimate size**) on large games. |
 | **Label** | Optional name (defaults to a timestamp). |
 
 Two buttons finish the job:
@@ -30,15 +30,27 @@ Two buttons finish the job:
 - **Estimate size** — a pre-flight check: it walks a small **sample** of objects with the current options, models the on-disk cost, and extrapolates to the full object count **without writing the DB**. Gives a `~X GB` go/no-go before you commit to a multi-GB capture.
 - **Capture Snapshot** — run the capture. **Cancel** appears while a capture (or estimate) is running.
 
+### Auto snapshot
+
+Below the capture row, **Auto snapshot** captures snapshots unattended on a timer. It is a manual **On / Off** switch: it never starts by itself on connect or resumes on the next launch — only its settings are remembered. **Cancel** stops a running auto snapshot.
+
+- **Interval (sec):** — target time from the start of one snapshot to the start of the next (60–86400, default 900 = 15 min). If a capture takes longer than the interval, the interval stretches: there is always at least 60 s of idle time between snapshots, which also gives the game a breather.
+- **Retention:** — `KeepRecent` captures indefinitely and keeps only the newest **Count (N):** snapshots; `FixedCount` captures exactly N times this session and then stops (all N are kept, still subject to the quota). N is 1–10000, default 10.
+- **Auto-adjust quota** — *off by default:* usage stays bound by the per-game quota, and if the quota can hold only one snapshot while you want to keep more, auto snapshot stops. *On:* the quota is raised to the next preset that fits (up to Unlimited).
+
+The free-disk guard below is always the real ceiling.
+
 ---
 
 ## Managing saved snapshots
 
-The **Saved snapshots** list shows every capture for this game, with columns **Label · Captured (UTC) · Objects · Fields · Est. Size · Scope · UE**. A **Used:** bar shows how much of the quota is consumed. Actions:
+The **Saved snapshots** list shows every capture for this game, with columns **Label · Captured (UTC) · Objects · Fields · Est. Size · Scope · UE**. A **Used:** bar shows how much of the quota is consumed, next to the total disk used by all games' snapshots. Actions:
 
 - **Refresh** — reload the list.
 - **Delete Selected** / **Delete All** — remove snapshots (Delete All truncates + VACUUMs the DB to reclaim disk; **irreversible**).
-- **Open DB folder** — reveal this game's `snapshots.<pe_hash>.db` in the file browser.
+- **Open DB folder** — reveal this game's `snapshots.<pe_hash>.db` (in `%LOCALAPPDATA%\UE5CEDumper\Snapshots`) in the file browser. The database of a game you have not connected to for 21 days is deleted at startup to reclaim disk.
+
+**Min free disk:** is a safety net for every capture, manual or auto: the drive holding the snapshot database must have at least this much free space, or the capture is refused. It is set as a percentage of the drive **and** a GB floor (default 10 % / 50 GB), and the **smaller** of the two applies — e.g. a 1 TB drive needs 50 GB free, a 200 GB drive needs 20 GB. Set the percentage to 0 to rely on the GB floor alone.
 
 ---
 
@@ -52,25 +64,25 @@ Pick an **Old** and a **New** snapshot and **Run Diff** to list every field whos
 
 > Diff joins fields by **object identity within a session** (the same game launch), so **Old and New should be from the same play session**.
 
-Narrow the results with the **Class / Field / Object / Change** (direction) filters, a **Filter all** box (matches any column), and an **Old / New** numeric range (**Apply range** / **Reset**). Result columns: **Δ · Class · Object · Field · Old · New**. Each row offers **Live** (open in [Live Walker](Live-Walker)), **🌍** (Locate in GWorld), **⚙** (Locate in GameEngine), and **Addr** (copy). *Locate works on an in-session diff only.*
+Narrow the results with the **Class / Field / Object** boxes, the **Change** filter (**Any / Increased / Decreased**), a **Filter all** box (matches any column), and an **Old / New** numeric range (**Apply range** / **Reset**). Every text box treats *space = AND*, and **Filter all** remembers keywords that found results. Result columns: **Δ · Class · Object · Field · Old · New**. Each row offers **Live** (open in [Live Walker](Live-Walker)), **Addr** (copy), **🌍** (Locate in GWorld) and **⚙** (Locate in GameEngine). *These row buttons work only when the New snapshot was captured in the current game session* — an address from an earlier launch is stale.
 
 ### Group mode — objects holding several values
 
 Find objects that hold **all of 2–4 values at distinct numeric offsets** across one snapshot — the snapshot equivalent of [Value Search](Value-Search)'s Group Scan.
 
 - Pick the **Snapshot** to search, then **Find** (**Clear** resets).
-- **+ value / − value** — add or remove value rows (2 to 4). Each row has a width scope, a **predicate**, and a **value** (plus an upper bound **to** for a *Between* predicate).
+- **+ value / − value** — add or remove value rows (2 to 4). Each row has a width scope (`NumericNoByte` / `NumericAll`), a **predicate** (**Exact / Bigger / Smaller / Between**, plus the relative ones below), and a **value** (plus an upper bound **to** for *Between*).
 - **Compare with** *(Mode B)* — pick an **older** snapshot to compare against. This enables the **relative** predicates **Changed / Unchanged / Increased / Decreased** — e.g. find an object whose **Current HP decreased while Max HP stayed unchanged**. Leave it empty for absolute single-snapshot matching. (**✕** clears it.)
 - **Deep (nested containers)** — also match values inside nested containers / struct-array elements (e.g. `SaveSlotList[1]…Tunes[2]`), folded into the owning object's block. Off = direct fields only (faster, less noise).
-- **Rounding** — how a fractional float/double target is reduced before matching.
+- **Rounding:** — how a fractional target is reduced for **integer** fields: **Round** (default, to nearest), **Trunc** (down) or **Ceil** (up); e.g. 10.9 → 11 / 10 / 11. Float/double fields use the value as-is.
 
-Results are **master-detail**: one row per matched object (**Class · Object · Matched values**); expand a row for the per-slot detail. The object row offers **Live** (open in [Live Walker](Live-Walker)); **Addr · 🌍 · ⚙** sit on the expanded per-slot detail rows.
+Results are **master-detail**: one row per matched object (**Class · Object · Matched values**); expand a row for the per-slot detail. **Matched values** shows one example field per value, not every match — `(+35)` after a value means 35 other fields on that object matched it too (Value Search's live Group Scan can list them by name). The object row offers **Live** (open in [Live Walker](Live-Walker)); **Addr · 🌍 · ⚙** sit on the expanded per-slot detail rows. As in Diff mode, these work only when the newer of the chosen snapshots is from the current game session.
 
 > **Groups often need *Unchanged*.** The classic "current HP went down, max HP didn't" pattern only isolates the right object when one slot is *Decreased* **and** another is *Unchanged* — so pick a **Compare with** snapshot and use the relative predicates.
 
 ### Noise picker (post-capture, Diff mode only)
 
-Below the Diff results is a **Noise picker** (the same shape as the [SPC Query](SPC-Query) tab), shown in **Diff mode only** (it's hidden while Group mode is active): it filters the **finished** snapshot *after* capture (in contrast to **Auto detect Engine/System noise**, which skips at the source). **Apply** pushes the selected classes to the denylist.
+Below the Diff results is a **Noise picker** (the same shape as the [SPC Query](SPC-Query) tab), shown in **Diff mode only** (it's hidden while Group mode is active): it lists the classes with the most hits in the current result and filters the **finished** snapshot *after* capture (in contrast to **Auto detect Engine/System noise**, which skips at the source). Tick the classes you consider noise under **Hide**, then **Apply & re-run** to add them to this game's denylist and re-run the diff; **Reset ticks** clears the ticks. The **Active denylist for this game** lists what is hidden — remove one with its button, or **Clear all**. The same denylist also filters the SPC Query results and the Class Pivot class picker.
 
 ---
 

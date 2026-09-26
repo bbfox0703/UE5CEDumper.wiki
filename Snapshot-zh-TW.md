@@ -4,80 +4,92 @@
 
 > ⚗ **實驗性分頁**（預設關閉）。
 
-**Snapshot** 分頁會把**每個（範圍內）物件的每一個數值型 `UPROPERTY`** 擷取到一個持久化的磁碟 snapshot 中。之後你可以**diff** 兩個 snapshot 來看哪些改變了，或在一個 snapshot 上對數個值做**group-match**——經典的「哪個物件同時持有*所有*這些數字？」搜尋，只不過是在一份已擷取的語料上、而非即時記憶體。Snapshot 也會餵給 [SPC Query](SPC-Query-zh-TW) 與 [Class Pivot](Class-Pivot-zh-TW) 分頁。
+**Snapshot** 分頁會把**每一個（在範圍內的）物件的每一個數值型 `UPROPERTY`** 擷取下來，存成硬碟上的快照。之後可以**比對**兩份快照，看哪些值變了；也可以在一份快照中**群組比對**多個數值，也就是常見的「哪個物件*同時*持有這幾個數字？」，只是搜尋對象換成已擷取的資料，而不是即時的記憶體。快照也是 [SPC Query](SPC-Query-zh-TW) 和 [Class Pivot](Class-Pivot-zh-TW) 分頁的資料來源。
 
-由於 snapshot 是一次完整的數值傾印，在大型遊戲上它可能會**很大**——下方的擷取控制項就是用來把它控制在合理範圍內。
+快照是所有數值的完整傾印，大型遊戲的快照可能**很大**；下面的擷取設定就是用來控制大小的。
 
 ---
 
-## 擷取一個 snapshot
+## 擷取快照
 
-**Capture snapshot** 面板（可折疊）有一排設定：
+**Capture snapshot** 面板（可以收合）有一列設定：
 
-| 控制項 | 功用 |
+| 控制項 | 作用 |
 |--------|------|
-| **Scope** | 要納入哪些數值欄位**寬度**。 |
-| **Type** | 在 Scope *之上*的家族窄化：**All numeric**、**Integers only**（Int8/16/32/64 ±，捨棄浮點）、或 **Floats only**（Float/Double，捨棄整數）。刻意是有損的——重新擷取才能把另一個家族帶回來。浮點 ≈ HP/MP/座標；整數 ≈ 計數/旗標/ID。 |
-| **Game objects only** | 跳過非遊戲（引擎／transient）物件。 |
-| **Auto detect Engine/System noise** | *預設開啟。* 在**來源端**跳過純引擎／系統類別（UI widget、texture、sound、particle/Niagara、anim instance、`/Script` 引擎套件），因此擷取更快、DB 更小。一個遊戲玩法護欄會**強制保留**任何 Actor / Pawn / Character / ActorComponent / Controller / PlayerState 類別——所以玩家 Pawn 的 X/Y/Z 與 HP/MP（位於元件或 GAS AttributeSet 中）絕不會被捨棄。來源端跳過是**不可逆的**（關掉它並重新擷取才能把類別帶回來）。與擷取後的 **Noise picker** 不同。 |
-| **Native-C (raw)** | *選用，預設關閉。* 除了反射的 `UPROPERTY` 欄位外，也把每個物件的**未受管洞（unmanaged holes）**（非 `UPROPERTY` 的原始位元組）擷取為合成的 `<raw@0xNN>` 欄位，透過 Guess-What 啟發式解讀並正規化為數值型別。讓 SPC Query / Class Pivot 能追蹤反射看不到的**原生**值（HP/MP）。較慢且較大；raw 欄位以位移在 snapshot 之間 join。 |
-| **Per-game quota** | 當一次擷取超過配額時，這個遊戲**最舊的** snapshot 會被自動丟棄（在擷取完成之後）。 |
-| **Max size** | *選用的擷取內上限。* 當即時 DB 超過此值時，擷取會**提前停止並保留部分 snapshot**（已掃描的前 N 個物件）。與配額不同——配額只在擷取*之後*逐出整個*較舊*的 snapshot——這個會限制*單一*一次過大的擷取。在大型遊戲上請搭配 **Estimate size** 使用。`Off` 會停用它。 |
-| **Label** | 選用名稱（預設為時間戳）。 |
+| **Scope** | 要包含哪些**寬度**的數值欄位：`NumericNoByte`（預設，略過 1 位元組的欄位）或 `NumericAll`（包含 Int8/UInt8，小數值會多到淹沒結果）。 |
+| **Type** | 在 Scope *之上*再依型別家族縮小範圍：**All numeric**（預設）、**Integers only**（Int8/16/32/64 與無號版本，去掉浮點數），或 **Floats only**（Float/Double，去掉整數）。這是刻意捨棄資料的設計，要找回另一類，請重新擷取。浮點數大多是 HP/MP/座標；整數大多是數量、旗標、ID。 |
+| **Game objects only** | *預設開啟。* 略過不屬於遊戲的物件（引擎或暫時性物件）。 |
+| **Auto detect Engine/System noise** | *預設開啟。* 在**擷取當下**就略過純引擎 / 系統類別（UI 小工具、材質貼圖、音效、粒子 / Niagara、動畫實例、`/Script` 引擎套件），擷取更快，資料庫也更小。另有保護規則：Actor / Pawn / Character / ActorComponent / Controller / PlayerState 的類別一律保留，所以玩家 Pawn 的 X/Y/Z 和 HP/MP（放在元件或 GAS AttributeSet 裡）不會被丟掉。在擷取當下略過的類別**無法復原**（要找回某個類別，請關掉這個選項重新擷取）。它和擷取後才使用的 **Noise picker** 不同。 |
+| **Native-C (raw)** | *選用，預設關閉。* 另外擷取每個物件的**非受控空隙**（不屬於 `UPROPERTY` 的原始位元組），存成 `<raw@0xNN>` 這種合成欄位；位元組內容用 Guess-What 推測法解讀，並轉成數值型別。這樣 SPC Query / Class Pivot 就能追蹤反射看不到的**原生**數值（HP/MP）。擷取比較慢，檔案也比較大；不同快照之間的原始欄位依位移對應。 |
+| **Per-game quota** | `512 MB` / `1 GB`（預設）/ `2 GB` / `5 GB` / `Unlimited`。擷取後超過配額時，會自動刪除這個遊戲**最舊**的快照（在擷取完成之後）。 |
+| **Max size** | *選用的單次擷取上限*（預設 `Off`，可選 `512 MB` / `1 GB` / `2 GB` / `4 GB`）。資料庫大小在擷取中超過這個值時，擷取會**提前停止，並保留已擷取的部分**（先掃到的前 N 個物件）。配額只會在擷取*之後*刪除整份*較舊*的快照，這個上限則是限制*單一次*過大的擷取。大型遊戲請搭配 **Estimate size** 使用。 |
+| **Label** | 名稱，可以不填（預設用時間戳記）。 |
 
-兩個按鈕完成工作：
+最後用兩個按鈕執行：
 
-- **Estimate size**——飛行前檢查：它以目前選項走訪一小份物件**樣本**，建模磁碟成本，並外推到完整物件數，**而不寫入 DB**。在你投入一次數 GB 的擷取前給你一個 `~X GB` 的可行性判斷。
-- **Capture Snapshot**——執行擷取。擷取（或估算）進行中時會出現 **Cancel**。
+- **Estimate size**：擷取前的預估。依目前的設定走訪一小部分**樣本**物件，估算寫入硬碟的成本，再推算到全部物件，**不會寫入資料庫**。擷取可能好幾 GB 之前，先看一下 `~X GB` 再決定要不要做。
+- **Capture Snapshot**：開始擷取。擷取（或預估）進行中會出現 **Cancel**。
+
+### Auto snapshot
+
+擷取設定下方的 **Auto snapshot** 可以依計時器自動擷取快照，不用有人在旁邊操作。它是手動的 **On / Off** 開關：連線時不會自己啟動，下次開啟程式也不會自動繼續，只會記住設定。要停止執行中的自動快照，請按 **Cancel**。
+
+- **Interval (sec):**：從一次快照開始到下一次開始的目標間隔（60～86400，預設 900 秒 = 15 分鐘）。如果擷取時間比間隔還長，間隔會自動拉長：兩次快照之間一定至少空出 60 秒，也讓遊戲有時間喘口氣。
+- **Retention:**：`KeepRecent` 會一直擷取下去，只保留最新的 **Count (N):** 份；`FixedCount` 在這次工作階段剛好擷取 N 次後停止（N 份全部保留，但仍受配額限制）。N 的範圍是 1～10000，預設 10。
+- **Auto-adjust quota**：*預設關閉*，總用量受每個遊戲的配額限制；如果配額只放得下一份快照、而您想保留更多份，自動快照會停止。*開啟時*，配額放不下想要的份數，就會調高到下一個放得下的預設值（最高到 Unlimited）。
+
+不論怎麼設定，真正的上限永遠是下面的剩餘空間檢查。
 
 ---
 
-## 管理已儲存的 snapshot
+## 管理已儲存的快照
 
-**Saved snapshots** 清單顯示這個遊戲的每次擷取，欄位為 **Label · Captured (UTC) · Objects · Fields · Est. Size · Scope · UE**。一條 **Used:** 條顯示配額已用多少。操作：
+**Saved snapshots** 清單列出這個遊戲的所有快照，欄位有 **Label · Captured (UTC) · Objects · Fields · Est. Size · Scope · UE**。**Used:** 長條顯示已用掉多少配額，旁邊還會顯示所有遊戲的快照合計佔用的空間。可以執行的動作：
 
-- **Refresh**——重新載入清單。
-- **Delete Selected** / **Delete All**——移除 snapshot（Delete All 會 truncate + VACUUM 該 DB 以回收磁碟；**不可逆**）。
-- **Open DB folder**——在檔案瀏覽器中顯示這個遊戲的 `snapshots.<pe_hash>.db`。
+- **Refresh**：重新載入清單。
+- **Delete Selected** / **Delete All**：刪除快照（Delete All 會清空資料庫並執行 VACUUM 釋放硬碟空間；**無法復原**）。
+- **Open DB folder**：在檔案總管中顯示這個遊戲的 `snapshots.<pe_hash>.db`（位於 `%LOCALAPPDATA%\UE5CEDumper\Snapshots`）。超過 21 天沒有連線的遊戲，程式啟動時會刪除它的資料庫，釋放硬碟空間。
+
+**Min free disk:** 是所有擷取（手動或自動）的安全檢查：存放快照資料庫的磁碟，剩餘空間至少要有這麼多，否則會拒絕擷取。它同時設定一個磁碟容量的百分比**和**一個 GB 下限（預設 10 % / 50 GB），實際採用**比較小**的那個。例如 1 TB 的磁碟需要 50 GB 剩餘空間，200 GB 的磁碟則需要 20 GB。百分比設成 0，就只看 GB 下限。
 
 ---
 
-## 分析：Diff vs. Group
+## 分析：Diff 與 Group
 
-一個 **Mode** 切換讓下半部在 **Diff** 與 **Group (Multiple Values)** 之間切換。
+**Mode** 切換下半部要用 **Diff** 還是 **Group (Multiple Values)**。
 
-### Diff 模式——兩個 snapshot 之間有什麼改變
+### Diff 模式：兩份快照之間哪些值變了
 
-挑一個 **Old** 與一個 **New** snapshot 並 **Run Diff**，列出每個值有改變的欄位。這個 diff **一律是 deep 的**——它包含巢狀陣列／struct-array 元素的變化（例如 `SupportActionGauge[3]`，顯示為 `Array[N]`）；這裡不需要 Deep 開關。
+選好 **Old** 和 **New** 兩份快照，按 **Run Diff**，就會列出所有值有變動的欄位。Diff **一律包含深層資料**：多層陣列和結構陣列中元素的變動也會列出（例如 `SupportActionGauge[3]`，顯示為 `Array[N]`），這裡不需要 Deep 選項。
 
-> Diff 以**工作階段內的物件身分**（同一次遊戲啟動）join 欄位，因此 **Old 與 New 應該來自同一個遊玩工作階段**。
+> Diff 是依**同一次遊戲執行中的物件身分**來對應欄位的，所以 **Old 和 New 應該來自同一次遊玩**。
 
-用 **Class / Field / Object / Change**（方向）篩選器、一個 **Filter all** 框（符合任何欄位），以及一個 **Old / New** 數值範圍（**Apply range** / **Reset**）來縮小結果。結果欄位：**Δ · Class · Object · Field · Old · New**。每一列提供 **Live**（在 [Live Walker](Live-Walker-zh-TW) 中開啟）、**🌍**（Locate in GWorld）、**⚙**（Locate in GameEngine）與 **Addr**（複製）。*Locate 僅作用於工作階段內的 diff。*
+結果可以用 **Class / Field / Object** 欄位、**Change** 篩選（**Any / Increased / Decreased**）、**Filter all** 欄位（比對任何一欄），以及 **Old / New** 的數值範圍（**Apply range** / **Reset**）縮小範圍。所有文字欄位都是*空格代表 AND*，**Filter all** 會記住曾經找到結果的關鍵字。結果欄位：**Δ · Class · Object · Field · Old · New**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製位址）、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。*只有 New 快照是在目前這次遊戲執行中擷取的，這些按鈕才能用*：之前執行時的位址已經失效。
 
-### Group 模式——持有數個值的物件
+### Group 模式：同時持有多個數值的物件
 
-在一個 snapshot 上找出**在不同數值位移持有全部 2–4 個值**的物件——[Value Search](Value-Search-zh-TW) Group Scan 的 snapshot 等價版。
+在一份快照中，找出**在不同位移上同時持有 2～4 個數值**的物件，相當於 [Value Search](Value-Search-zh-TW) 的 Group Scan 的快照版。
 
-- 挑要搜尋的 **Snapshot**，然後 **Find**（**Clear** 重設）。
-- **+ value / − value**——新增或移除值列（2 到 4）。每一列有一個寬度 scope、一個**謂詞（predicate）**，以及一個**值**（外加 *Between* 謂詞的上界 **to**）。
-- **Compare with** *（Mode B）*——挑一個**較舊的** snapshot 來比對。這會啟用**相對**謂詞 **Changed / Unchanged / Increased / Decreased**——例如找出一個 **Current HP 下降、而 Max HP 保持不變**的物件。留空則為絕對的單一 snapshot 比對。（**✕** 清除它。）
-- **Deep (nested containers)**——也比對巢狀容器／struct-array 元素內的值（例如 `SaveSlotList[1]…Tunes[2]`），折疊進擁有物件的區塊。關閉 = 僅直接欄位（較快、雜訊較少）。
-- **Rounding**——分數的 float/double 目標在比對前如何被縮減。
+- 選擇要搜尋的 **Snapshot**，再按 **Find**（**Clear** 重設）。
+- **+ value / − value**：新增或移除數值列（2～4 列）。每一列有寬度範圍（`NumericNoByte` / `NumericAll`）、**比較條件**（**Exact / Bigger / Smaller / Between**，以及下面的相對條件）和**數值**（*Between* 還有上限 **to**）。
+- **Compare with**（*Mode B*）：選一份**較舊**的快照來比較。這樣就能使用**相對**條件 **Changed / Unchanged / Increased / Decreased**，例如找出**目前 HP 減少、但最大 HP 沒變**的物件。不選的話，就是在單一快照中比對絕對數值。（**✕** 清除選擇。）
+- **Deep (nested containers)**：也比對多層容器和結構陣列元素裡的數值（例如 `SaveSlotList[1]…Tunes[2]`），並歸到擁有它的物件底下。關閉時只比對物件自己的欄位（比較快，雜訊也比較少）。
+- **Rounding:**：目標值有小數、而欄位是**整數**時的處理方式：**Round**（預設，四捨五入）、**Trunc**（捨去）或 **Ceil**（進位）；例如 10.9 分別變成 11 / 10 / 11。浮點數欄位直接使用原值。
 
-結果是**主從式（master-detail）**：每個相符物件一列（**Class · Object · Matched values**）；展開一列可看每個 slot 的細節。物件列提供 **Live**（在 [Live Walker](Live-Walker-zh-TW) 中開啟）；**Addr · 🌍 · ⚙** 則位於展開後的每個 slot 明細列上。
+結果是主從式的：每個符合的物件一列（**Class · Object · Matched values**），展開後可以看到每個數值的詳細資料。**Matched values** 每個數值只顯示一個符合的欄位當作例子，不是全部：數值後面的 `(+35)` 表示這個物件上還有 35 個欄位也符合（Value Search 的即時 Group Scan 可以依名稱全部列出）。物件那一列有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）；**Addr · 🌍 · ⚙** 在展開後每個數值的明細列上。和 Diff 模式一樣，只有選定的快照中較新的那一份來自目前這次遊戲執行，這些按鈕才能用。
 
-> **Group 常常需要 *Unchanged*。** 經典的「current HP 下降、max HP 沒變」模式，只有在一個 slot 是 *Decreased* **且**另一個是 *Unchanged* 時才能孤立出正確的物件——所以請挑一個 **Compare with** snapshot 並使用相對謂詞。
+> **群組比對常常需要 *Unchanged*。** 經典的「目前 HP 減少、最大 HP 不變」，必須一個數值設成 *Decreased*、**另一個**設成 *Unchanged*，才能準確找到對的物件。所以請選一份 **Compare with** 快照，並使用相對條件。
 
-### Noise picker（擷取後，僅 Diff 模式）
+### Noise picker（擷取後使用，僅限 Diff 模式）
 
-Diff 結果下方是一個 **Noise picker**（與 [SPC Query](SPC-Query-zh-TW) 分頁相同的形式），**僅在 Diff 模式顯示**（Group 模式啟用時會隱藏）：它在擷取*之後*篩選**已完成的** snapshot（對比於在來源端跳過的 **Auto detect Engine/System noise**）。**Apply** 把選取的類別推入 denylist。
+Diff 結果下方有一個 **Noise picker**（和 [SPC Query](SPC-Query-zh-TW) 分頁的一樣），**只在 Diff 模式顯示**（切到 Group 模式時會隱藏）。它列出目前結果中出現最多次的類別，在擷取*之後*過濾**已完成**的快照（**Auto detect Engine/System noise** 則是在擷取當下就略過）。在 **Hide** 欄勾選您認為是雜訊的類別，按 **Apply & re-run**，就會把它們加進這個遊戲的排除清單，並重新執行 Diff；**Reset ticks** 清除勾選。**Active denylist for this game** 列出目前被隱藏的類別，可以用各自的按鈕逐一移除，或按 **Clear all** 全部清除。同一份排除清單也會套用到 SPC Query 的結果和 Class Pivot 的類別選擇清單。
 
 ---
 
 ## 相關頁面
 
-- [SPC Query](SPC-Query-zh-TW)——跨*多個* snapshot 查詢值（Diff 的多 snapshot 後繼版）。
-- [Class Pivot](Class-Pivot-zh-TW)——把一個類別的欄位跨 snapshot 樞紐分析以找出它的數值佈局。
-- [Value Search](Value-Search-zh-TW)——Group 模式的即時記憶體等價版。
-- [Detect Stats](Detect-Stats-zh-TW)——用 snapshot 的「數值下降」訊號來為數值候選項評分。
-- [Live Walker](Live-Walker-zh-TW)——**Live** / **🌍** / **⚙** 的落腳處。
+- [SPC Query](SPC-Query-zh-TW)：在 *N* 份快照之間查詢數值（Diff 的多快照進階版）。
+- [Class Pivot](Class-Pivot-zh-TW)：在多份快照之間，依類別樞紐整理欄位，找出能力值的配置。
+- [Value Search](Value-Search-zh-TW)：Group 模式在即時記憶體上的對應功能。
+- [Detect Stats](Detect-Stats-zh-TW)：用快照的「數值減少」訊號替能力值候選評分。
+- [Live Walker](Live-Walker-zh-TW)：**Live** / **🌍** / **⚙** 跳過去的地方。
