@@ -67,7 +67,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Cle
 
 Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會限制 DLL 的搜尋路徑，或是防竄改機制會擋掉從遊戲資料夾載入的 DLL。只要 DLL 進到遊戲程式裡，掃描的運作方式就和方法 A 完全一樣。
 
-1. **附加程式。** 開啟 **Cheat Engine 7.6 以上**，附加（attach）遊戲程式，並**先讀取存檔**，讓遊戲資料載入記憶體。
+1. **附加處理程序。** 開啟 **Cheat Engine 7.6 以上**，附加（attach）遊戲的處理程序，並**先讀取存檔**，讓遊戲資料載入記憶體。
 2. **開啟 table。** 開啟 `UE5CEDumper.CT`。先啟用 `init <== enable after process attached`，再啟用 `Inject DLL + Start Pipe Server`。
 3. **自動掃描。** DLL 會自動找出 GObjects / GNames / GWorld，並偵測 UE 版本與記憶體結構。請等幾秒鐘。
 4. **連線。** 執行 `UE5DumpUI.exe` → 按 **Connect**（`.CT` 已經執行過掃描了）。
@@ -82,10 +82,10 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 不需要 Cheat Engine、不需要 Proxy 檔案，也不必重啟遊戲；缺點是每次啟動遊戲都要重做一次。
 
 1. **啟動遊戲**並讀取存檔。
-2. **注入。** 在 `UE5DumpUI.exe` 開啟 **Proxy Deploy** 分頁 → 按 **Inject into running game…** → 選擇遊戲的程式。UI 會自動連線。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓您以提高的權限注入。
+2. **注入。** 在 `UE5DumpUI.exe` 開啟 **Proxy Deploy** 分頁 → 按 **Inject into running game…** → 選擇遊戲的處理程序。UI 會自動連線。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓您以提高的權限注入。
 3. **瀏覽與分析。** 操作方式和方法 A 相同。
 
-如果要寫成指令碼自動執行，同一個資料夾裡的 `inject-ue.ps1` 可以在命令列做到同樣的事：`.\inject-ue.ps1` 會注入目前唯一執行中的 UE 遊戲；`-List` 列出所有偵測到的 UE 遊戲；`-ProcessId <PID>` 指定要注入的程式。
+如果要寫成指令碼自動執行，同一個資料夾裡的 `inject-ue.ps1` 可以在命令列做到同樣的事：`.\inject-ue.ps1` 會注入目前唯一執行中的 UE 遊戲；`-List` 列出所有偵測到的 UE 遊戲；`-ProcessId <PID>` 指定要注入的處理程序。
 
 只支援 x64 遊戲。和所有注入方式一樣，防毒軟體可能會發出警告，核心層級的反作弊（EAC / BattlEye）也會擋下，因此只適合單機或離線遊玩。
 
@@ -102,7 +102,7 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 | 症狀 | 解決方式 |
 |---------|-----|
 | **UI 連不上（Proxy）** | Proxy 選錯了 → 改用 **`dxgi.dll`**（如果 `dxgi.dll` 這個檔名已被占用，就用 **`winmm.dll`**）。或是 Proxy 沒有放在*真正的* exe 旁邊 → 模組化建置的遊戲請放在 `Engine\Binaries\Win64\`。[Proxy Deploy](Proxy-Deploy-zh-TW) 分頁的 **Loaded?** 欄會顯示 DLL 是否曾經載入。 |
-| **UI 連不上（CE）** | 確認已附加到遊戲程式，而且 `init` 和 `Inject DLL` 兩個指令碼都已啟用；等掃描完成後再按 **Connect**。 |
+| **UI 連不上（CE）** | 確認已附加到遊戲的處理程序，而且 `init` 和 `Inject DLL` 兩個指令碼都已啟用；等掃描完成後再按 **Connect**。 |
 | **畫面是空的／沒有物件** | 掃描前請先**讀取存檔，進到遊戲主世界**。在標題畫面或選單時，引擎物件還沒有載入。 |
 | **EA / Epic 啟動器的遊戲** | Proxy 載入不了（啟動器限制了 DLL 搜尋路徑）→ 改用**方法 C（注入）**或**方法 B（Cheat Engine）**。 |
 | **找不到 GWorld** | 少數遊戲會用假的位址把 `GWorld` 藏起來。Dumper 會自動找回真正的位址，您也可以改從 **Object Tree** 或 **Instances** 分頁開始。 |
