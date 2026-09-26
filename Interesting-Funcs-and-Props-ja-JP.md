@@ -78,7 +78,7 @@
 
 ### 概要
 
-**Interesting Props** パネルは、キーワードを手がかりにして、価値の高いプロパティを探します。起点のキーワードの一覧（HP、Damage、Gold、Speed など）で検索を 1 回にまとめて実行し、結果をキーワードの一致と構造に基づく推定でスコアリングし、重複を除いて、スコアの順に表示します。特に目立つ機能が **⚠ Unusual** バッジです。所有するクラスが、一般的な Character / Pawn / PlayerState の階層の外（LocalPlayer、HUD、GameViewportClient、CheatManager）にあるプロパティを強調表示します。CE でテーブルを作る人が見落としがちで、しかもチートに使える値が隠れていることの多い場所です。
+**Interesting Props** パネルは、キーワードを手がかりにして、価値の高いプロパティを探します。起点のキーワードの一覧（HP、Damage、Gold、Speed など）で検索を 1 回にまとめて実行し、結果をキーワードの一致と構造に基づく推定でスコアリングし、重複を除いて、スコアの順に表示します。特に目立つ機能が **⚠ Unusual** バッジです。所有するクラスが、一般的な Character / Pawn / PlayerState の階層の外（LocalPlayer、HUD、GameViewportClient、CheatManager）にあるプロパティを強調表示します。CE でテーブルを作る人が見落としかねない一方で、チートに使える値が隠れていることの多い場所です。
 
 ### 使い方
 
