@@ -1,42 +1,43 @@
 🌐 [English](Console) · **繁體中文** · [日本語](Console-ja-JP)
 
-
 # Console
 
-在 Shipping 建置中探索並一鍵呼叫 UFUNCTION(exec) 主控台指令 — 包括像 fly、god 和 ghost 等遊戲特定作弊。
+在 Shipping 版本的遊戲中找出 UFUNCTION(exec) 主控台指令，並一鍵執行，包括 fly、god、ghost 這類遊戲自帶的作弊指令。
 
-## What This Tab Does
+## 這個分頁的用途
 
-Console 分頁掃描 UFUNCTION(exec) 主控台指令，並透過 ProcessEvent 叫用它們。許多遊戲在發行時附帶標有 `exec` 說明符的經過策劃之除錯進入點；這些在經過烹飪的 Shipping 建置中保存下來（通常在 UCheatManager 子類別內部），使其成為現成的作弊介面。
+Console 分頁會掃描 UFUNCTION(exec) 主控台指令，並透過 ProcessEvent 呼叫它們。很多遊戲會保留開發者整理好、標上 `exec` 修飾詞的除錯入口。這些指令在打包（cook）後的 Shipping 版本中依然存在（通常在 UCheatManager 的子類別裡），等於是現成可用的作弊功能。
 
-## Workflow
+## 操作流程
 
-1. **Load**：點擊 **Load** 掃描每個 UFunction，並列出那些帶有 FUNC_Exec 旗標 (0x200) 的函式。掃描預設包括引擎側的 UCheatManager 指令（取消勾選 **Game Only** 以隱藏它們）。
-2. **Filter**：使用文字方塊按名稱或類別搜尋指令（不分大小寫、子字串符合）。
-3. **Inspect**：網格顯示 **Class** | **Command** | **Flags** | **Params** 欄位。點擊一列以選取它，或將滑鼠懸停在上方以查看詳細資訊。
-4. **Invoke via grid**：在一列上點擊 **Run** 以呼叫。具有參數的指令會開啟對話框；無引數指令直接執行。
-5. **Invoke via command line**：在輸入方塊中鍵入指令名稱（或 `/cmd` 格式）並點擊 **Run**。如果多個類別共享同一名稱，第一個精確符合者就會被選中。
-6. **Monitor**：最近的叫用出現在 **Recent invocations** 面板（底部）。時間戳、狀態（OK/Err），以及用於重新播放的 **↻** 按鈕。
+1. **Load**：按 **Load** 掃描所有 UFunction，找出帶有 FUNC_Exec 旗標（0x200）的函式。**Game Only** 預設關閉，所以引擎內建的 UCheatManager 指令也會列出；勾選 **Game Only** 就只顯示遊戲自己的指令。
+2. **篩選**：在文字方塊輸入關鍵字，依指令名稱或類別名稱搜尋（不分大小寫）。用空格分開多個關鍵字時，必須全部符合才會列出。方塊會記住曾經找到結果的關鍵字，並在輸入時提示。按 **Clear** 可清除篩選條件。
+3. **查看**：表格有 **Class** | **Command** | **Flags** | **Params** 四欄。點一下某一列即可選取，滑鼠移過去會顯示詳細資訊。
+4. **從表格執行**：按該列的 **Run**（或選取後按 **Run Selected**）即可執行。有參數的指令會開啟對話框讓您輸入；沒有參數的指令會直接執行。每一列還有：
+   - **Live**：在 [Live Walker](Live-Walker-zh-TW) 開啟實作這個指令的類別。如果這個類別還沒有執行中的實例（UCheatManager 的子類別常常要等 PlayerController 產生後才會有），就改在 [Class Struct](Class-Struct-zh-TW) 開啟。
+   - **AA(B)**：開啟 **Copy AA Script (Baked)** 對話框，把這次呼叫寫成 Cheat Engine 的 Auto Assembler 指令碼，方便放進 table 分享（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。
+5. **從命令列執行**：在輸入框輸入指令名稱（例如 `fly`；開頭的 `/` 會被忽略，所以輸入 `/fly` 也可以），再按 **Run**。名稱必須完全相同（不分大小寫）；如果有好幾個類別都有同名指令，會執行第一個符合的。
+6. **查看記錄**：最近執行過的指令會列在下方的 **Recent invocations** 面板，每一筆包含時間、`Class::Command`、**OK** / **Err** 標記、執行結果，以及可以重新執行的 **↻** 按鈕。重新執行時，已載入的指令清單必須還在。
 
-## Debug Camera Helper
+## Debug Camera 輔助功能
 
-當 ToggleDebugCamera 在已載入的清單中被發現時，會出現 **Debug Camera** 控制列，顯示從 CheatManager 的 DebugCameraControllerRef 讀取的即時狀態（ON/OFF）。使用：
-- **Refresh (↻)**：從記憶體重新讀取目前狀態
-- **Force On**：確保除錯攝影機為 ON（冪等性 — 若已為 ON 則無作用）
-- **Force Off**：確保除錯攝影機為 OFF（冪等性 — 若已為 OFF 則無作用）
-- **Copy CE Script**：產生具狀態性的 CE Auto Assembler 核取方塊（勾選 = ON，取消勾選 = OFF）— 與 Force On/Off 使用相同健全的 DLL 路徑，獨立自足，若連接了 AOBMaker 則會傳送至 AOBMaker
+載入的清單中有 ToggleDebugCamera 時，會出現一列 **Debug Camera** 控制項，顯示從 CheatManager 的 DebugCameraControllerRef 讀到的即時狀態（**ON** / **OFF** / **Unknown**）。可用的按鈕：
+- **Refresh (↻)**：從記憶體重新讀取目前狀態。
+- **Force On**：確保除錯攝影機是開啟的。已經開啟時不會做任何事，重複按也沒關係。
+- **Force Off**：確保除錯攝影機是關閉的。已經關閉時不會做任何事，重複按也沒關係。
+- **Copy CE Script**：產生一個有狀態的 CE Auto Assembler 核取方塊（勾選 = 開啟，取消勾選 = 關閉）。它和 Force On/Off 走同樣可靠的 DLL 路徑，而且可以獨立運作（只要注入 `UE5Dumper.dll`，不需要輔助 Lua 檔）。有連上 AOBMaker 時會直接送進 CE，否則複製到剪貼簿。
 
-除錯攝影機狀態追蹤是必要的，因為 ToggleDebugCamera 具有狀態性（翻轉它自己的 DebugCameraControllerRef：null → Enable、set → Disable）；單純 Run 只會切換任何狀態，所以「關閉它」在沒有先讀取狀態的情況下是不可靠的。
+之所以要追蹤 Debug Camera 的狀態，是因為 ToggleDebugCamera 本身會記住狀態：它會切換自己的 DebugCameraControllerRef（null 時開啟，有值時關閉）。直接按 Run 只會把目前的狀態反過來，所以不先讀取狀態的話，沒辦法確定「關掉」這個動作一定有效。
 
-## Why Some Exec Commands Do Nothing in Shipping
+## 為什麼有些 exec 指令在 Shipping 版本沒有作用
 
-許多 UCheatManager 指令（Fly、Ghost、God、Walk、Slomo 等）看似成功叫用但在 Shipping 建置中無作用。這是因為它們的函式 **bodies** 被編譯出去（UE 原始碼中的 `#if !UE_BUILD_SHIPPING`）— Epic 搭配 `UE_BUILD_SHIPPING=1` 發行，所以 bodies 編譯消失。UFUNCTION(exec) 中繼資料存活下來並存放在反射中，因此指令可被發現並透過 ProcessEvent 叫用；它只是執行空的原生 thunk 並返回 0，對遊戲內無影響。
+很多 UCheatManager 指令（Fly、Ghost、God、Walk、Slomo 等）看起來執行成功，實際上在 Shipping 版本中卻沒有任何效果。原因是這些函式的**主體**在編譯時就被拿掉了（UE 原始碼中的 `#if !UE_BUILD_SHIPPING`）：Epic 發行時設定 `UE_BUILD_SHIPPING=1`，函式主體就不會被編譯進去。但 UFUNCTION(exec) 的中繼資料在打包後仍保留在反射資訊中，所以指令還是找得到、也能透過 ProcessEvent 呼叫；只是執行的是一個空的原生函式，回傳 0，遊戲中什麼也不會發生。
 
-**Workaround**：檢查所選 exec 的類別名稱是否包含「CheatManager」— 提示會出現警告引擎側作弊通常被剝除。遊戲特定的 exec 指令（例如在 `BP_GameMode_C` 或自訂子系統中宣告的開發作弊）通常確實有 bodies 且運作良好。Console 面板的 **Game Only** 篩選器隱藏被剝除的引擎指令，因此您可以專注於遊戲特定指令。
+**因應方式**：當您選取的 exec 指令所屬類別（或它的父類別）名稱包含「CheatManager」時，會出現一條警告，提醒這類引擎內建的作弊指令在 Shipping 版本中通常已被拿掉。遊戲自己定義的 exec 指令（例如宣告在 `BP_GameMode_C` 或自訂 subsystem 裡的開發用作弊指令）通常都保有函式主體，可以正常使用。勾選 **Game Only** 就能隱藏這些被拿掉的引擎指令，專注在遊戲自己的指令上。
 
-## Related
+## 相關頁面
 
-- [Interesting-Funcs-and-Props-zh-TW](Interesting-Funcs-and-Props-zh-TW) 以尋求更廣泛的函式發現
-- [Live-Walker-zh-TW](Live-Walker-zh-TW) 以檢查實例
-- [Class-Struct-zh-TW](Class-Struct-zh-TW) 以檢視類別定義
-- **[Teleport](Teleport-zh-TW)** 分頁 — 遊標/標記型移動（當 CheatManager 傳送不可用時包括 BugItGo 互操作性）
+- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-zh-TW)：更廣泛地尋找函式
+- [Live-Walker](Live-Walker-zh-TW)：查看實例
+- [Class-Struct](Class-Struct-zh-TW)：查看類別定義
+- **[Teleport](Teleport-zh-TW)** 分頁：以游標或標記移動角色（CheatManager 的傳送功能無法使用時，也能搭配 BugItGo 使用）
