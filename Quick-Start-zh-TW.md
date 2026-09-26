@@ -2,95 +2,114 @@
 
 # Quick Start: Install & Run
 
-有兩種方式可以將 UE5CEDumper 導入遊戲並將即時資料流傳輸到 UI：
+有三種方式可以把 UE5CEDumper 載入遊戲，並把即時資料傳到 UI：
 
 - **方法 A — Proxy DLL** *(推薦使用的方式，不需要用到 Cheat Engine)*
-- **方法 B — Cheat Engine DLL 注入* *(適用於 Proxy 無法載入的遊戲)*
+- **方法 B — Cheat Engine DLL 注入** *（適用於 Proxy 無法載入的遊戲）*
+- **方法 C — 注入執行中的遊戲** *（不需要 Cheat Engine、不必重啟遊戲，但每次啟動都要重做）*
 
-選擇**其中一種** — 絕不要同時執行兩種方法（見 [Don't mix methods](#dont-mix-methods)）。
+請只選**其中一種**，不要同時使用兩種（見〈[不要混用多種方法](#不要混用多種方法)〉）。
 
 ---
 
 ## 0. 取得檔案
 
 **選項 1 — 下載最新版本（最簡單）：**
-從 **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** 取得最新的 `UE5CEDumper-vNNNN-win-x64.zip` 並解壓到任何位置。
+從 **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** 下載最新的 `UE5CEDumper-vNNNN-win-x64.zip`，解壓縮到任何位置即可。
 
 **選項 2 — 從原始碼構建 (環境要先建置好)：**
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Clean
 ```
-輸出會放在 `dist\`。*(需要 Visual Studio 2022 / MSVC v143、CMake 3.25+、Ninja、.NET SDK 10。)*
+建置結果會放在 `dist\`。*（需要 Visual Studio 2026 / MSVC 19.50，這是實際用來建置與測試的版本，更舊的版本沒有測試過；另外還需要 CMake 3.25 以上、Ninja、.NET SDK 10。）*
 
 無論使用哪種方法，您應該會拿到這些檔案：
 
 | 檔案 | 用於 | 用途 |
 |------|:--------:|---------|
-| `UE5DumpUI.exe` | 兩者 | 您連接的 GUI。保持支援 `.dll` 在其旁邊。 |
-| `proxy\version.dll`、`proxy\dxgi.dll`、`proxy\dinput8.dll` | **A** | 三種 Proxy 變體 — 您可將**其中一個**複製到遊戲資料夾、或用UI直接套用。 |
-| `UE5CEDumper.CT` | **B** | Cheat Engine 表格，注入 DLL 並啟動管道伺服器。 |
-| `UE5Dumper.dll` | **B** | `.CT` 注入遊戲的 DLL。 |
-| `ue5_dissect.lua`、其他 `.dll` | 支援 | 執行階段/CE 輔助程式 — 將它們留在原位。 |
+| `UE5DumpUI.exe` | 全部 | 用來連線的 GUI 程式。旁邊的輔助 `.dll` 請保留在同一個資料夾。 |
+| `proxy\version.dll`、`proxy\dxgi.dll`、`proxy\winmm.dll`、`proxy\dinput8.dll` | **A** | 四種 Proxy 變體 — 您可將**其中一個**複製到遊戲資料夾、或用UI直接套用。 |
+| `UE5CEDumper.CT` | **B** | Cheat Engine 的 table 檔，負責注入 DLL 並啟動具名管道（named pipe）伺服器。 |
+| `UE5Dumper.dll` | **B**、**C** | 要注入到遊戲裡的 DLL。 |
+| `inject-ue.ps1` | **C** | 命令列版的注入工具（可不用；UI 本身就能注入）。 |
+| `ue5_dissect.lua`、其他 `.dll` | 輔助 | 執行階段/CE 輔助程式 — 將它們留在原位。 |
 
-**需求：** Windows 10/11 x64 · 執行中的 **UE4 / UE5 x64** 遊戲 · **Cheat Engine 7.6+** *(僅用於方法 B)*。
+**需求：** Windows 10/11 x64 · 執行中的 **UE4 / UE5 x64** 遊戲 · **Cheat Engine 7.6 以上** *（只有方法 B 需要）*。
 
 ---
 
-## Method A — Proxy DLL（推薦）
+## 方法 A — Proxy DLL（推薦）
 
 不需要用到 Cheat Engine。Windows 在遊戲啟動時會載入我們的 DLL。
 
 1. **放置一個 Proxy DLL。** 從 `proxy\` 複製單一檔案到遊戲的**可執行檔資料夾**（在遊戲 `.exe` 旁邊、一般在 Win64 資料夾）。**先從 `version.dll` 開始。**
-2. **正常啟動遊戲。** Proxy 會自動載入並在背景啟動管道伺服器。
-3. **載入存檔/到達主遊戲世界**，以便 UE 物件填充在記憶體中。
-4. **Connect + Scan。** 執行 `UE5DumpUI.exe` → **Connect** → **Start Scan**。
-5. **瀏覽與分析。** 瀏覽 `UObject` 樹狀結構、找到實例、深入容器、匯出 CE 結構。
+2. **照平常方式啟動遊戲。** Proxy 會自動載入，並在背景啟動管道伺服器。
+3. **讀取存檔，進到遊戲主世界。** 這樣 UE 物件才會真正載入到記憶體中。
+4. **連線並掃描。** 執行 `UE5DumpUI.exe` → 按 **Connect** → 按 **Start Scan**。
+5. **瀏覽與分析。** 瀏覽 `UObject` 樹狀結構、找出實例、展開容器的內容、匯出 CE 結構。
 
-### 選擇哪個 Proxy DLL？
+### 該用哪個 Proxy DLL？
 
 - **`version.dll`** — 適用於大多數遊戲。先試這個。
-- **`dxgi.dll`** — 如果遊戲啟動但 UI **無法連接**時使用：EXE 根本不匯入 `version.dll`。**每個 D3D11/D3D12 UE 遊戲都匯入 `dxgi`**，所以它載入穩定。
-- **`dinput8.dll`** — 一些遊戲手把/DirectInput 標題的替代選項。
+- **`dxgi.dll`**：遊戲能啟動、UI 卻**連不上**時使用，原因是這個 EXE 根本不會匯入 `version.dll`。**所有 D3D11/D3D12 的 UE 遊戲都會匯入 `dxgi`**，所以它載入很穩定。
+- **`winmm.dll`**：`dxgi.dll` 或 `version.dll` 這個檔名已經被 ReShade 或其他 mod 載入器占用時的備用選項。
+- **`dinput8.dll`**：最後才考慮；會載入它的 UE 遊戲很少。
 
-> 💡 UI 的 **Proxy Deploy** 分頁可以掃描您的 Steam 資料庫、為每個遊戲選擇正確的 Proxy，可以簡單的部署 DLL。
+> 💡 UI 的 **Proxy Deploy** 分頁可以掃描您的 Steam 收藏庫（或各個磁碟）、為每個遊戲建議適合的 Proxy，可以簡單的部署 DLL。詳見 [Proxy Deploy](Proxy-Deploy-zh-TW)。
 
-### 模組化構建（例如 Satisfactory）
+### 模組化建置的遊戲（例如 Satisfactory）
 
-某些遊戲將實際可執行檔放在 `Engine\Binaries\Win64\` 而不是遊戲自己的資料夾下。將 Proxy **放在該實際 `.exe` 旁邊**（**Proxy Deploy** 分頁會檢測此佈局並自動放置）。*在 Satisfactory v1.2.3.1 / UE 5.6 上使用 `version.dll` 驗證。*
-
----
-
-## Method B — Cheat Engine DLL 注入
-
-當 Proxy **無法**載入時使用 — 例如限制 DLL 搜尋路徑的 **EA app / Epic launcher** 標題，或阻止側載 DLL 的反篡改。掃描本身在 DLL 進程內後的工作完全相同。
-
-1. **附加。** 開啟 **Cheat Engine 7.6+**、附加遊戲進程，並**先載入存檔**以便遊戲資料在記憶體中。
-2. **開啟表格。** 開啟 `UE5CEDumper.CT`。啟用 `init <== enable after process attached`，然後啟用 `Inject DLL + Start Pipe Server`。
-3. **自動掃描。** DLL 會自動定位 GObjects / GNames / GWorld 並偵測 UE 版本和記憶體佈局。等待幾秒鐘。
-4. **Connect。** 執行 `UE5DumpUI.exe` → **Connect**（`.CT` 中的掃描已經執行）。
-5. **瀏覽與分析。** 與方法 A 相同的工作流程。
+有些遊戲真正的執行檔放在 `Engine\Binaries\Win64\`，而不是遊戲自己的資料夾。這時請把 Proxy **放在那個真正的 `.exe` 旁邊**（**Proxy Deploy** 分頁會自動偵測這種結構並放到正確位置）。*已在 Satisfactory v1.2.3.1 / UE 5.6 上以 `version.dll` 驗證過。*
 
 ---
 
-## Don't mix methods
+## 方法 B — Cheat Engine DLL 注入
 
-如果遊戲資料夾中有 Proxy DLL，**不要**也 CE-inject `UE5Dumper.dll`。DLL 會偵測到重複實例並跳過自動啟動以防止衝突。選擇 Proxy **或** Cheat Engine，不能兩者都選。
+Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會限制 DLL 的搜尋路徑，或是防竄改機制會擋掉從遊戲資料夾載入的 DLL。只要 DLL 進到遊戲程式裡，掃描的運作方式就和方法 A 完全一樣。
+
+1. **附加程式。** 開啟 **Cheat Engine 7.6 以上**，附加（attach）遊戲程式，並**先讀取存檔**，讓遊戲資料載入記憶體。
+2. **開啟 table。** 開啟 `UE5CEDumper.CT`。先啟用 `init <== enable after process attached`，再啟用 `Inject DLL + Start Pipe Server`。
+3. **自動掃描。** DLL 會自動找出 GObjects / GNames / GWorld，並偵測 UE 版本與記憶體結構。請等幾秒鐘。
+4. **連線。** 執行 `UE5DumpUI.exe` → 按 **Connect**（`.CT` 已經執行過掃描了）。
+5. **瀏覽與分析。** 操作方式和方法 A 相同。
+
+> 💡 如果您平常就在用 Cheat Engine，UI 的 **Tools** 選單有兩個捷徑，可以不必載入獨立的 `.CT`：**Install CE autorun Helper (every table, permanent)…** 會讓每個 CE table 都能使用 `ue5_inject()` 函式；**Add "Inject DLL" Record to Current CE Table** 則會在目前開啟的 table 裡加入一筆一次性的注入記錄。
 
 ---
 
-## 故障排除
+## 方法 C — 注入執行中的遊戲
 
-| 症狀 | 修復 |
+不需要 Cheat Engine、不需要 Proxy 檔案，也不必重啟遊戲；缺點是每次啟動遊戲都要重做一次。
+
+1. **啟動遊戲**並讀取存檔。
+2. **注入。** 在 `UE5DumpUI.exe` 開啟 **Proxy Deploy** 分頁 → 按 **Inject into running game…** → 選擇遊戲的程式。UI 會自動連線。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓您以提高的權限注入。
+3. **瀏覽與分析。** 操作方式和方法 A 相同。
+
+如果要寫成指令碼自動執行，同一個資料夾裡的 `inject-ue.ps1` 可以在命令列做到同樣的事：`.\inject-ue.ps1` 會注入目前唯一執行中的 UE 遊戲；`-List` 列出所有偵測到的 UE 遊戲；`-ProcessId <PID>` 指定要注入的程式。
+
+只支援 x64 遊戲。和所有注入方式一樣，防毒軟體可能會發出警告，核心層級的反作弊（EAC / BattlEye）也會擋下，因此只適合單機或離線遊玩。
+
+---
+
+## 不要混用多種方法
+
+如果遊戲資料夾裡已經有 Proxy DLL，就**不要**再注入 `UE5Dumper.dll`（不論是透過 CE 還是方法 C）。DLL 偵測到重複載入時，會略過自動啟動，以免互相衝突。請只選**一種**方法。
+
+---
+
+## 疑難排解
+
+| 症狀 | 解決方式 |
 |---------|-----|
-| **UI 無法連接 (Proxy)** | 錯誤的 Proxy 變體 → 試試 **`dxgi.dll`**。或者 Proxy 不在*實際* exe 旁邊 → 對於模組化構建，將其放在 `Engine\Binaries\Win64\`。 |
-| **UI 無法連接 (CE)** | 確認遊戲已附加，且 `init` 和 `Inject DLL` 指令碼都已啟用；點擊 **Connect** 之前等待掃描完成。 |
-| **空的/無物件** | **在掃描前載入存檔並到達主遊戲世界** — 引擎物件在標題/選單畫面未填充。 |
-| **EA / Epic launcher 標題** | Proxy 無法載入（啟動程式限制 DLL 搜尋路徑） → 使用 **Method B (Cheat Engine)**。 |
-| **GWorld 未找到** | 一些遊戲將 `GWorld` 隱藏在替身後面；轉儲程式會自動恢復它，但您也可以從 **Object Tree** 或 **Instance Finder** 開始。 |
+| **UI 連不上（Proxy）** | Proxy 選錯了 → 改用 **`dxgi.dll`**（如果 `dxgi.dll` 這個檔名已被占用，就用 **`winmm.dll`**）。或是 Proxy 沒有放在*真正的* exe 旁邊 → 模組化建置的遊戲請放在 `Engine\Binaries\Win64\`。[Proxy Deploy](Proxy-Deploy-zh-TW) 分頁的 **Loaded?** 欄會顯示 DLL 是否曾經載入。 |
+| **UI 連不上（CE）** | 確認已附加到遊戲程式，而且 `init` 和 `Inject DLL` 兩個指令碼都已啟用；等掃描完成後再按 **Connect**。 |
+| **畫面是空的／沒有物件** | 掃描前請先**讀取存檔，進到遊戲主世界**。在標題畫面或選單時，引擎物件還沒有載入。 |
+| **EA / Epic 啟動器的遊戲** | Proxy 載入不了（啟動器限制了 DLL 搜尋路徑）→ 改用**方法 C（注入）**或**方法 B（Cheat Engine）**。 |
+| **找不到 GWorld** | 少數遊戲會用假的位址把 `GWorld` 藏起來。Dumper 會自動找回真正的位址，您也可以改從 **Object Tree** 或 **Instances** 分頁開始。 |
 
 ---
 
 ## 後續步驟
 
-- 完整功能列表、面板和螢幕截圖：**[Repository README](https://github.com/bbfox0703/UE5CEDumper#readme)**。
-- 更深入的指南（提示、匯出格式、技術說明）：該儲存庫的 **`docs/`** 資料夾。
+- 完整功能清單、各面板說明與螢幕截圖：**[Repository README](https://github.com/bbfox0703/UE5CEDumper#readme)**。
+- 更深入的指南（使用技巧、匯出格式、技術說明）：專案儲存庫的 **`docs/`** 資料夾。
