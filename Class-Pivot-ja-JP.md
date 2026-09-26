@@ -39,7 +39,7 @@ Discover の結果の列は **Class · Property · Changed · Δ · Category · 
 | **Snapshot Array** | キャプチャした **構造体の配列**（例：`Cargo`）。**Array field:** で選び、内部キーの値でピボットします。 | **キー = 内部キーの値**。並べ替えやセッションの影響を受けません。 |
 | **DataTable** | 実行中のゲームの **DataTable**（**🔄 Find DataTables** で一覧表示します。ゲームへの接続が必要です）。 | **キー = RowName**。設定は不要で、Discover で探す必要もありません。 |
 
-Snapshot 系のソースでは、**Snapshot** を選び、**Class** の一覧を絞り込みます（入力して絞り込んでから選びます。スペース区切りの AND 検索で、ボックスは、クラスが見つかったキーワードを記憶します）。そのあと、**Run Pivot** をクリックします。もとのオブジェクトにたどり着くには、グループを選択して **Open in Live Walker** / **Copy Address**（グループを代表するインスタンスを Cheat Engine に渡します）を使うか、**🌍** / **⚙** で GWorld / GameEngine からそのオブジェクトを探します（Locate）。これらのボタンは、ピボットの結果が現在のゲームのセッションのものである場合にだけ機能します。以前の起動時のアドレスは、もう有効ではありません。
+Snapshot 系のソースでは、**Snapshot** を選び、**Class** の一覧を絞り込みます（入力して絞り込んでから選びます。スペース区切りの AND 検索で、ボックスは、クラスが見つかったキーワードを記憶します）。そのあと、**Run Pivot** をクリックします。もとのオブジェクトにたどり着くには、グループを選択し、**Open in Live Walker** で開くか、**Copy Address** でグループを代表するインスタンスを Cheat Engine に渡すか、**🌍** / **⚙** で GWorld / GameEngine からそのオブジェクトを探します（Locate）。これらのボタンは、ピボットの結果が現在のゲームのセッションのものである場合にだけ機能します。以前の起動時のアドレスは、もう有効ではありません。
 
 ### Group by（キーのモード）
 
@@ -50,7 +50,7 @@ Snapshot 系のソースでは、**Snapshot** を選び、**Class** の一覧を
 
 ### ほかのタブから：Pivot this property…
 
-[Live Walker](Live-Walker-ja-JP)、[Properties](Properties-ja-JP)、[Value Search](Value-Search-ja-JP)（**📊 Pivot**）、[Interesting Properties](Interesting-Funcs-and-Props-ja-JP) でフィールドを右クリックすると、**Pivot this property…** が表示されます。選ぶと、**Snapshot** ソースでこのタブに切り替わり、最も新しいスナップショットでそのクラスを選択し、フィールドに値としてチェックを入れます。そのあと、**Run Pivot** を押します。構造体の配列の一部であるフィールドは、代わりに **Snapshot Array** ソースに振り向けられます。
+[Live Walker](Live-Walker-ja-JP)、[Properties](Properties-ja-JP)、[Interesting Properties](Interesting-Funcs-and-Props-ja-JP) でフィールドを右クリックすると、**Pivot this property…** が表示されます。[Value Search](Value-Search-ja-JP) では、行の **📊 Pivot** ボタンが同じ役割を持ちます。どちらの場合も、**Snapshot** ソースでこのタブに切り替わり、最も新しいスナップショットでそのクラスを選択し、フィールドに値としてチェックを入れます。そのあと、**Run Pivot** を押します。構造体の配列の一部であるフィールドは、代わりに **Snapshot Array** ソースに振り向けられます。
 
 ---
 
@@ -69,7 +69,7 @@ Snapshot 系のソースでは、**Snapshot** を選び、**Class** の一覧を
 
 ## 非表示のクラス（Pivot のみ）
 
-一覧を必要なクラスに絞るには、クラスの一覧でクラスを右クリックし、**Hide selected class from picker** を選びます。非表示にしたクラスは、**Hidden classes (Pivot only):** の下に、削除できるチップとして表示されます。**Clear all** で、すべてを元に戻せます。この除外リストは Pivot タブ専用です。Snapshot の Diff と SPC Query は、それぞれ独自のリストを持ちます。
+一覧を必要なクラスに絞るには、クラスの一覧でクラスを右クリックし、**Hide selected class from picker** を選びます。非表示にしたクラスは、**Hidden classes (Pivot only):** の下に、削除できるチップとして表示されます。**Clear all** で、すべてを元に戻せます。この除外リスト（denylist）は Pivot タブ専用です。Snapshot の Diff と SPC Query は、それぞれ独自のリストを持ちます。
 
 ---
 
