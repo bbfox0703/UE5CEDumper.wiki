@@ -69,7 +69,7 @@ ClassName の完全一致で判定します（大文字と小文字は区別し�
 - **Copy Address** — アドレスを、ツールバーの **Address:** ボックスで選んだ形式（16 進、0x 付きの 16 進、Module+Offset）でクリップボードにコピーします。
 - **Find Instances (Type)** — **Instances** タブに切り替え、このオブジェクトのクラスのインスタンスをすべて検索します。
 - **Find Instances (Type + Name)** — 同じ検索を、このオブジェクトの名前でも絞り込んで行います。
-- **Open in Live Walker** — このオブジェクトそのものを **Live Walker** タブで開き、フィールドの現在の値をたどります。
+- **Open in Live Walker** — このオブジェクトそのものを **Live Walker** タブで開き、現在の値を確認しながらフィールドをたどります。
 - **Show Related Objects** — このオブジェクトを **Related** タブで開きます（クラス、Outer、コンポーネント、ASC / AttributeSet など）。
 - **Locate in GWorld** / **Locate in GameEngine** — **Live Walker** に切り替え、GWorld（または GameEngine）からこのオブジェクトまでの最短のポインターチェーンを探します。生存中のインスタンスに有効です。クラスの行には、通常たどり着けません。
 
