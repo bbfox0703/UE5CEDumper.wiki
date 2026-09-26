@@ -2,40 +2,42 @@
 
 # Console
 
-UFUNCTION(exec) コンソールコマンドを発見してワンクリックで呼び出します。Shipping ビルドでもサポートされており、fly、god、ghost などのゲーム固有のチートを実行できます。
+Shipping ビルドに含まれる UFUNCTION(exec) のコンソールコマンドを見つけ出し、ワンクリックで呼び出せます。fly、god、ghost のような、ゲーム固有のチートコマンドも対象です。
 
-## このタブの役割
+## このタブでできること
 
-Console タブは UFUNCTION(exec) コンソールコマンドをスキャンし、ProcessEvent 経由で呼び出します。多くのゲームは `exec` 指定子でマークされたデバッグエントリポイントをキュレーションしており、これらはクックされた Shipping ビルドでも保持されます（多くの場合 UCheatManager のサブクラス内）。これにより、すぐに利用できるチート表面が提供されます。
+Console タブは、UFUNCTION(exec) のコンソールコマンドをスキャンし、ProcessEvent を通じて呼び出します。多くのゲームは、`exec` 指定子を付けたデバッグ用の入り口を、厳選したうえで製品に残しています。これらはクック済みの Shipping ビルドにも残っており（UCheatManager のサブクラスの中にあることがよくあります）、そのまま使えるチート機能の入り口になります。
 
-## ワークフロー
+## 使い方
 
-1. **Load**: **Load** をクリックして、すべての UFunction をスキャンし、FUNC_Exec フラグ（0x200）を持つものをサーフェスします。スキャンにはエンジン側の UCheatManager コマンドがデフォルトで含まれます（**Game Only** をチェック解除してそれらを非表示にします）。
-2. **Filter**: テキストボックスを使用して、名前またはクラスによってコマンドを検索します（大文字小文字を区別せず、部分文字列マッチ）。
-3. **Inspect**: グリッドに **Class** | **Command** | **Flags** | **Params** 列が表示されます。行をクリックして選択するか、ホバーして詳細を確認します。
-4. **グリッド経由で呼び出し**: 行の **Run** をクリックして呼び出します。パラメータを持つコマンドはダイアログを開きます。引数なしのコマンドは直接実行されます。
-5. **コマンドライン経由で呼び出し**: 入力ボックスにコマンド名（または `/cmd` スタイル）を入力し、**Run** をクリックします。複数のクラスが同じ名前を共有している場合、最初に正確にマッチしたものが優先されます。
-6. **Monitor**: 最近の呼び出しは **Recent invocations** パネル（下部）に表示されます。タイムスタンプ、ステータス（OK/Err）、および再生用の **↻** ボタン。
+1. **読み込み**：**Load** をクリックすると、すべての UFunction をスキャンし、FUNC_Exec フラグ（0x200）を持つものを一覧に表示します。**Game Only** は既定ではオフなので、エンジン側の UCheatManager のコマンドも含まれます。ゲーム固有のコマンドだけを見るには、**Game Only** にチェックを入れます。
+2. **絞り込み**：テキストボックスで、コマンドを名前やクラスで検索します（大文字と小文字は区別しません）。複数のキーワードをスペースで区切ると、すべてのキーワードに一致するものだけを表示します。ボックスは、検索結果があったキーワードを記憶し、候補として表示します。**Clear** で絞り込みを解除します。
+3. **確認**：一覧には **Class** | **Command** | **Flags** | **Params** の列が表示されます。行をクリックすると選択でき、マウスポインターを重ねると詳細が表示されます。
+4. **一覧から呼び出す**：行の **Run** をクリックする（または行を選択して **Run Selected** をクリックする）と、コマンドを呼び出します。パラメーターのあるコマンドではダイアログが開き、引数のないコマンドはそのまま実行します。各行には、ほかに次のボタンもあります。
+   - **Live** — コマンドを実装しているクラスを [Live Walker](Live-Walker-ja-JP) で開きます。そのクラスの生存中のインスタンスがまだない場合（UCheatManager のサブクラスでは、PlayerController が生成されるまでよくあります）は、代わりに [Class Struct](Class-Struct-ja-JP) で開きます。
+   - **AA(B)** — **Copy AA Script (Baked)** ダイアログを開きます。呼び出しの内容を埋め込んだ Cheat Engine の Auto Assembler スクリプトを作り、テーブルに入れて共有できます（[AOBMaker Integration](AOBMaker-Integration-ja-JP) を参照）。
+5. **コマンドラインから呼び出す**：入力ボックスにコマンド名（例：`fly`。先頭の `/` は無視されるので、`/fly` でも動作します）を入力し、**Run** をクリックします。名前は完全に一致する必要があります（大文字と小文字は区別しません）。同じ名前のコマンドが複数のクラスにある場合は、最初に一致したものを使います。
+6. **履歴の確認**：最近の呼び出しは、下部の **Recent invocations** パネルに表示されます。各項目には、時刻、`Class::Command`、**OK** / **Err** のバッジ、結果、再実行用の **↻** ボタンがあります。再実行するには、読み込んだ一覧が残っている必要があります。
 
-## Debug Camera Helper
+## デバッグカメラの補助機能
 
-ToggleDebugCamera がロードされたリストで見つかった場合、CheatManager の DebugCameraControllerRef から読まれたライブ状態（ON/OFF）を示す **Debug Camera** コントロール行が表示されます。以下を使用します：
-- **Refresh (↻)**: メモリから現在の状態を再度読み込みます
-- **Force On**: デバッグカメラが ON であることを確認します（べき等 — 既に ON の場合は何もしません）
-- **Force Off**: デバッグカメラが OFF であることを確認します（べき等 — 既に OFF の場合は何もしません）
-- **Copy CE Script**: ステートフルな CE Auto Assembler チェックボックス（チェック = ON、チェック解除 = OFF）を生成します — Force On/Off と同じ堅牢な DLL パス、自己完結型、接続されている場合は AOBMaker に送信されます
+読み込んだ一覧に ToggleDebugCamera がある場合は、**Debug Camera** の操作行が表示されます。この行には、CheatManager の DebugCameraControllerRef から読み取った現在の状態（**ON** / **OFF** / **Unknown**）が表示されます。操作は次のとおりです。
+- **Refresh (↻)**：現在の状態をメモリから読み直します。
+- **Force On**：デバッグカメラを確実に ON にします（すでに ON なら何もしません）。
+- **Force Off**：デバッグカメラを確実に OFF にします（すでに OFF なら何もしません）。
+- **Copy CE Script**：状態を持つ CE の Auto Assembler のチェックボックス（チェックで ON、チェックを外すと OFF）を生成します。Force On/Off と同じ確実な DLL 経由の方法を使い、単体で動作します（必要なのは `UE5Dumper.dll` の注入だけで、補助の Lua ファイルは要りません）。AOBMaker に接続していれば AOBMaker に送り、接続していなければクリップボードにコピーします。
 
-Debug Camera の状態追跡が必要なのは、ToggleDebugCamera がステートフルであるためです（独自の DebugCameraControllerRef をフリップします：null → Enable、set → Disable）。単純な Run は現在の状態をトグルするだけなので、状態を最初に読まずに「オフにする」は信頼できません。
+デバッグカメラの状態を追跡するのは、ToggleDebugCamera が状態を持つ関数だからです。この関数は自分の DebugCameraControllerRef を見て動作を反転させます（NULL なら有効化、設定済みなら無効化）。通常の Run はそのときの状態を切り替えるだけなので、先に状態を読み取らないと「オフにする」操作を確実に行えません。
 
-## Shipping でいくつかの Exec コマンドが機能しない理由
+## Shipping ビルドで一部の exec コマンドが効かない理由
 
-多くの UCheatManager コマンド（Fly、Ghost、God、Walk、Slomo など）は正常に呼び出されているように見えますが、Shipping ビルドでは機能しません。これは、関数の**ボディ**がコンパイルされていない（UE ソースコード内の `#if !UE_BUILD_SHIPPING`）ためです — Epic は `UE_BUILD_SHIPPING=1` で出荷するため、ボディはコンパイルされます。UFUNCTION(exec) メタデータは cooker を保持し、リフレクションに存在するため、コマンドを見つけて ProcessEvent 経由で呼び出すことはできます。単に空のネイティブ thunk を実行して 0 を返し、ゲーム内での効果はありません。
+UCheatManager の多くのコマンド（Fly、Ghost、God、Walk、Slomo など）は、呼び出しに成功したように見えても（Result=0）、Shipping ビルドでは何も起きません。コマンドの処理自体は残っています。足りないのは **CheatManager のオブジェクトそのもの** です。エンジンが実体のある CheatManager を作るのは、ゲームモードがチートを許可している場合（たとえばスタンドアロンのゲーム）だけで、出荷されたゲームの多くはこれを許可しません。UFUNCTION(exec) のメタデータはリフレクション情報に残っているので、コマンドを見つけて呼び出すことはできます。しかし、呼び出し先はクラスのデフォルトオブジェクト（CDO）になります。CDO には操作対象のプレイヤーやポーンがないため、何もせずに戻ります。
 
-**ワークアラウンド**: 選択した exec のクラス名に「CheatManager」が含まれているかどうかを確認します — エンジン側のチートが通常ストリップされていることを示すヒントが表示されます。ゲーム固有の exec コマンド（例えば、`BP_GameMode_C` で宣言されたカスタム subsystem）はボディを持つことが多く、うまく機能します。Console パネルの **Game Only** フィルターは、ストリップされたエンジンコマンドを非表示にして、ゲーム固有のコマンドに焦点を当てることができます。
+**対処方法**：クラス名（または親クラスの名前）に「CheatManager」を含む exec を選択すると、この事情を説明する警告バーが表示されます。ゲームが独自に定義した exec コマンド（例：`BP_GameMode_C` やカスタムのサブシステムで宣言された開発用のチート）は、たいてい動作します。呼び出しの仕組み自体が機能しているかを確認するには、まずそうしたコマンドを試してください。エンジンのコマンドを非表示にするには、**Game Only** にチェックを入れます。ゴッドモードに限っては、**Teleport** タブの God Mode カードが、CheatManager がなくても `UCheatManager::God` と同じ処理（ポーンの `bCanBeDamaged` をオフにする）を行います。
 
-## Related
+## 関連ページ
 
-- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-ja-JP) より広い関数発見用
-- [Live Walker](Live-Walker-ja-JP) インスタンスを検査するため
-- [Class Struct](Class-Struct-ja-JP) クラス定義を表示するため
-- **[Teleport](Teleport-ja-JP)** タブ — カーソル / マーカーベースの移動（CheatManager テレポートが利用できない場合は BugItGo 相互運用を含みます）
+- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-ja-JP) — より広い範囲で関数を探す場合に使います。
+- [Live-Walker](Live-Walker-ja-JP) — インスタンスを詳しく調べる場合に使います。
+- [Class-Struct](Class-Struct-ja-JP) — クラスの定義を見る場合に使います。
+- **[Teleport](Teleport-ja-JP)** タブ — カーソルやマーカーを使って移動します（CheatManager のテレポートが使えない場合に BugItGo と連携する機能も含みます）。
