@@ -2,76 +2,80 @@
 
 # Class Pivot
 
-> ⚗ **実験的タブ**（デフォルトでオフ）。キャプチャ済みの [snapshot](Snapshot-ja-JP)（またはライブの DataTable）上で動作します。
+> ⚗ **試験的な機能のタブ** です（既定ではオフです）。キャプチャした [スナップショット](Snapshot-ja-JP)（または実行中のゲームの DataTable）を対象にします。
 
-**Class Pivot** タブは、ゲームデータに対する**表計算スタイルのピボット（pivot）**です。**1 つのクラスのインスタンスを key でグループ化**し（`ItemID` のような key フィールドの値、またはオブジェクト同一性で）、**グループごとに値フィールドを射影（project）**します — なので、各インベントリアイテムを `ItemID` と その Count で、あるいは各敵をチームとそのステータスで一目で見られます。
+**Class Pivot** タブは、ゲームのデータに対する **表計算ソフト風のピボット** です。**1 つのクラスのインスタンスをキーでグループ化** し（キーは、`ItemID` のようなキーフィールドの値か、オブジェクトの同一性です）、**グループごとに値のフィールドを射影** します。そのため、インベントリのすべてのアイテムを `ItemID` ごとにその Count とともに表示したり、すべての敵をチームごとにステータスとともに表示したりして、ひと目で確認できます。
 
-同じグループ内で値が異なる場合は**衝突（collision）** `⟨N: v1, v2, +M⟩` として表示されます。snapshot キャプチャはすべて数値なので、key は int/enum の ID です。
-
----
-
-## どのクラスをピボットすべきか分からない？ Discover から始める
-
-**🔍 Suggest targets — find what changed** パネルは自動的な入口です：
-
-1. 分離したいゲーム内アクション（金を使う、ダメージを受ける、…）の前後で **2〜4 個の snapshot** をキャプチャ — ピッカーでそれらにチェックを入れます（**古い → 新しい = Before … After**）。
-2. **🔍 Discover** が**動いた** **(class, property)** ターゲットをランク付けします — 各々がどれだけゲーム状態らしいか（名前付きフィールド、具体的な変化、低ノイズ）でスコアリング。
-3. 行を選んで **Use → (pivot this)** で下のピボットに読み込みます。クラス／key の推測は不要です。
-
-Discover の結果の列：**Class · Property · Changed · Δ · Category · Shape · Sample (oldest → newest) · Score**。
-
-> **仕組みと制限：**
-> - アクションの前後で 2〜4 個の snapshot をキャプチャ（Before … After）。
-> - **3〜4** 個を使って、一度きりの変化を一定の毎フレームノイズ（回転、タイマー、位置）から分離します；2 個だけだと、どちらも単に「changed」に見えます。
-> - **動いた**フィールドのみが現れます — キャプチャ間で一度も変わらなかった値は表示されません。
-> - ゲーム再起動をまたぐと、**安定した同一性**で再出現するオブジェクト（GameInstance / PlayerState / Pawn / コンポーネント / GAS）のみが確実に再接合します；ランダムにスポーンされる actor はできない場合があります。
-> - スキャンは snapshot の数値フィールド上で**サーバーサイド**で実行されます；大きなキャプチャでは数秒かかることがあります（キャンセル可能）。
+1 つのグループの中で値が異なる場合は、**衝突**（collision）として `⟨N: v1, v2, +M⟩` の形で表示されます。スナップショットのキャプチャはすべて数値なので、キーは int や enum の ID になります。
 
 ---
 
-## Pivot target — Source · Snapshot · Class
+## ピボットするクラスがわからない場合は Discover から始める
 
-**⚙ Pivot target** セクション（折りたたみ可能）が何をピボットするかを選びます。**Source** を選択：
+**🔍 Suggest targets — find what changed** パネルが、自動で対象を探すための入り口です。
 
-| Source | 何をピボットするか | Key |
-|--------|------------------|-----|
-| **Snapshot** | キャプチャ済み snapshot 内のあるクラスのインスタンス。 | **key フィールド**値、またはオブジェクト**同一性**（Group by 参照）。 |
-| **Snapshot Array** | キャプチャ済みの **struct array**（例：`Cargo`）を、その inner-key 値で。 | **Key = inner-key 値** — 並べ替え・セッションに不変。 |
-| **DataTable** | ライブゲームの **DataTable**（**🔄 Find DataTables** で一覧）。 | **Key = RowName** — ゼロ設定、探索不要。 |
+1. 切り分けたいゲーム内の操作（ゴールドを使う、ダメージを受ける、…）の前後で **2～4 個のスナップショット** をキャプチャし、選択画面でチェックを入れます（**古い順 → 新しい順 = Before … After**）。
+2. **🔍 Discover** は、**変化した** **(class, property)** の対象を順位付けします。スコアは、それぞれがどれだけゲームの状態らしく見えるか（名前の付いたフィールド、特定の変化、ノイズの少なさ）で決まります。
+3. 行を選んで **Use → (pivot this)** をクリックすると、下のピボットに読み込まれます（構造体の配列の対象は、**Snapshot Array** のソースで読み込まれます）。クラスやキーを推測する必要はありません。
 
-Snapshot ソースでは、**Snapshot** を選び **Class** リストを絞ります（入力して絞り、選択）。それから **Run Pivot**。基になるオブジェクトに到達するには、グループを選んで **Open in Live Walker** / **Copy Address**（グループの代表インスタンスを Cheat Engine に渡す）、または **🌍** / **⚙** で GWorld / GameEngine 内に Locate します。
+Discover の結果の列は **Class · Property · Changed · Δ · Category · Shape · Sample (oldest → newest) · Score** です。
 
-### Group by（key モード）
+> **ⓘ 仕組みと制限**：
+> - 操作の前後（Before … After）で、2～4 個のスナップショットをキャプチャします。
+> - 1 回だけの変化を、フレームごとに常に起きるノイズ（回転、タイマー、位置）と区別するには、**3～4 個** を使います。2 個だけでは、どちらも単に「変化した」ように見えます。
+> - 表示されるのは **変化した** フィールドだけです。キャプチャの間に一度も変わらなかった値は表示されません。
+> - ゲームを再起動した場合、確実に対応付け直せるのは、**安定した同一性** を持って再び現れるオブジェクト（GameInstance / PlayerState / Pawn / コンポーネント / GAS）だけです。ランダムに生成されるアクターは、対応付けられない場合があります。
+> - スキャンの対象は、スナップショットでキャプチャした数値フィールドで、スナップショットのデータベースに対するクエリとして実行します。大きなキャプチャでは数秒かかることがあります（キャンセルできます）。
 
-単純な **Snapshot** ソースでは、**Group by** がインスタンスをどう key 付けするかを選びます（**Snapshot Array** と **DataTable** ソースには Group by はなく、それぞれ常に inner-key 値／RowName で key 付けします）：
+---
 
-- **Identity (object path)** — スポーン正規化された兄弟（`BP_Enemy_C_0` / `_1` / …）を一緒にグループ化。「このクラスのすべてのインスタンス」に適しています。
-- **Field** — **Key field** 値でグループ化。オブジェクトパスが同一な**transient オブジェクト**（例：`//Engine/Transient/Item`）には、これが正しい選択です — Identity モードはそれらをすべて 1 グループに併合しますが、`ItemID` のような Field key は分けたままにします。
+## ピボットの対象：Source · Snapshot · Class
+
+**⚙ Pivot target** セクション（折りたたみ可能）で、ピボットする対象を選びます。**Source** を選んでください。
+
+| Source | ピボットする対象 | キー |
+|--------|----------------|-----|
+| **Snapshot** | キャプチャしたスナップショットの中の、1 つのクラスのインスタンス。 | **キーフィールド** の値、またはオブジェクトの **同一性**（Group by を参照）。 |
+| **Snapshot Array** | キャプチャした **構造体の配列**（例：`Cargo`）。**Array field:** で選び、内部キーの値でピボットします。 | **キー = 内部キーの値**。並べ替えやセッションの影響を受けません。 |
+| **DataTable** | 実行中のゲームの **DataTable**（**🔄 Find DataTables** で一覧表示します。ゲームへの接続が必要です）。 | **キー = RowName**。設定は不要で、Discover で探す必要もありません。 |
+
+Snapshot 系のソースでは、**Snapshot** を選び、**Class** の一覧を絞り込みます（入力して絞り込んでから選びます。スペース区切りの AND 検索で、ボックスは、クラスが見つかったキーワードを記憶します）。そのあと、**Run Pivot** をクリックします。もとのオブジェクトにたどり着くには、グループを選択して **Open in Live Walker** / **Copy Address**（グループを代表するインスタンスを Cheat Engine に渡します）を使うか、**🌍** / **⚙** で GWorld / GameEngine からそのオブジェクトを探します（Locate）。これらのボタンは、ピボットの結果が現在のゲームのセッションのものである場合にだけ機能します。以前の起動時のアドレスは、もう有効ではありません。
+
+### Group by（キーのモード）
+
+通常の **Snapshot** ソースでは、**Group by** で、インスタンスにどうキーを付けるかを選びます（**Snapshot Array** と **DataTable** のソースには Group by がなく、それぞれ常に内部キーの値と RowName をキーにします）。
+
+- **Identity (object path)** — 生成時の番号を正規化した兄弟のオブジェクト（`BP_Enemy_C_0` / `_1` / …）を、1 つのグループにまとめます。「このクラスのすべてのインスタンス」を見る場合に適しています。
+- **Field** — **Key field:** の値でグループ化します（最適なキーフィールドは、型、名前、カーディナリティ（値の種類の数）から自動で提案されます）。オブジェクトの経路が同じになる **一時的なオブジェクト**（例：`//Engine/Transient/Item`）には、こちらが適しています。Identity モードではそれらがすべて 1 つのグループにまとめられてしまいますが、`ItemID` のようなフィールドのキーなら別々に保てます。
+
+### ほかのタブから：Pivot this property…
+
+[Live Walker](Live-Walker-ja-JP)、[Properties](Properties-ja-JP)、[Value Search](Value-Search-ja-JP)（**📊 Pivot**）、[Interesting Properties](Interesting-Funcs-and-Props-ja-JP) でフィールドを右クリックすると、**Pivot this property…** が表示されます。選ぶと、**Snapshot** ソースでこのタブに切り替わり、最も新しいスナップショットでそのクラスを選択し、フィールドに値としてチェックを入れます。そのあと、**Run Pivot** を押します。構造体の配列の一部であるフィールドは、代わりに **Snapshot Array** ソースに振り向けられます。
 
 ---
 
 ## Field picker
 
-どの列が重要かにチェックを入れます：
+必要な列にチェックを入れます。
 
-- **Value** — このフィールドの値をグループごとに射影（ピボットの出力列）。
-- **Key** — このフィールドをグループ **key** に追加。複数チェックすると**複合 key（composite key）**になります — 例：`(Team · Slot)` は組み合わせでグループ化（**Field モードのみ**）。
+- **Key** — このフィールドをグループの **キー** に加えます。キーは **Key field** とチェックを入れたすべてのフィールドの組み合わせになるので、1 つチェックを入れると **複合キー** ができます。例：`(Team · Slot)` は、その組み合わせでグループ化します（**Field モードのみ**）。
+- **Value** — このフィールドの値をグループごとに射影します（ピボットの出力列になります）。
 
-ピッカーは各フィールドの **Type · Distinct · Instances · Key score** も表示します — **Key score** はどのフィールドが良い key かを示唆します（高カーディナリティで ID 形状のフィールドが最高スコア）。
+選択画面には、各フィールドの **Type · Distinct · Instances · Key score** も表示されます。**Key score** は、どのフィールドがキーに適しているかの目安です（カーディナリティが高く、ID のような形のフィールドほどスコアが高くなります）。
 
-## Results
+## 結果
 
-グループごとに 1 行、列は **Count · Key · Projected values**、そして **filter results…** ボックス。グループのメンバーが射影値で食い違う場合は衝突形式 `⟨N: v1, v2, +M⟩` を表示します。これ自体がシグナルです（グループ内で一定だがグループ間で変化するフィールドは、そのグループの同一性／ステータスである可能性が高い）。
+グループごとに 1 行で、列は **Count · Key · Projected values** です。**filter results…** ボックスもあります（スペース区切りの AND 検索で、キーワードを記憶します）。射影値がメンバーの間で一致しないグループには、衝突の形式 `⟨N: v1, v2, +M⟩` が表示されます。衝突そのものも手がかりになります（グループの中では一定でも、グループ間では異なるフィールドは、そのグループの識別子やステータスである可能性が高いです）。
 
-## Hidden classes (Pivot only)
+## 非表示のクラス（Pivot のみ）
 
-**Hide selected class from picker** でクラスリストを絞れます；隠されたクラスは **Hidden classes (Pivot only)** の下に削除可能な chip として現れます。この denylist は Pivot タブに限定されます。
+一覧を必要なクラスに絞るには、クラスの一覧でクラスを右クリックし、**Hide selected class from picker** を選びます。非表示にしたクラスは、**Hidden classes (Pivot only):** の下に、削除できるチップとして表示されます。**Clear all** で、すべてを元に戻せます。この除外リストは Pivot タブ専用です。Snapshot の Diff と SPC Query は、それぞれ独自のリストを持ちます。
 
 ---
 
 ## 関連ページ
 
-- [Snapshot](Snapshot-ja-JP) — Class Pivot（と Discover）が動作する snapshot をキャプチャ。
-- [SPC Query](SPC-Query-ja-JP) — 同じ snapshot の*方向チェーン*ビュー（フィールドごと、N snapshot にわたって）。
-- [Detect Stats](Detect-Stats-ja-JP) — より速く、精度は劣る「どのフィールドが HP/MP/Gold か」推測器。
-- [Live Walker](Live-Walker-ja-JP) — **Open in Live Walker** / **🌍** / **⚙** の着地先。
+- [Snapshot](Snapshot-ja-JP) — Class Pivot（と Discover）が対象にするスナップショットをキャプチャします。
+- [SPC Query](SPC-Query-ja-JP) — 同じスナップショットを *方向の連鎖* で見る機能です（フィールドごとに、N 個のスナップショットにわたって調べます）。
+- [Detect Stats](Detect-Stats-ja-JP) — より手早く、ただし精度は低めに、「どのフィールドが HP / MP / Gold か」を推測します。
+- [Live Walker](Live-Walker-ja-JP) — **Open in Live Walker** / **🌍** / **⚙** の移動先です。
