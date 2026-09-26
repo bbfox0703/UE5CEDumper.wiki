@@ -63,7 +63,7 @@
 
 ### Teleport to Coordinates (force)
 
-正確な **X / Y / Z**（必要に応じて **Pitch / Yaw / Roll** も）を入力し、**Teleport to coordinates** をクリックします。マップの確認は行わないので、現在のレベルのどこへでも移動できます。**Fill from current pos** は、現在のポーズを入力欄にコピーします。**Also set rotation** をオンにすると、移動したあとで Pitch / Yaw / Roll も復元します（現在の向きを保つには、オフのままにします）。取り消すには **Recall last** を使います。
+正確な **X / Y / Z**（必要に応じて **Pitch / Yaw / Roll** も）を入力し、**Teleport to coordinates** をクリックします。マップの確認は行わないので、現在のレベルのどこへでも移動できます。**Fill from current pos** は、現在のポーズを入力欄にコピーします。**Also set rotation** をオンにすると、移動したあとで、入力欄の Pitch / Yaw / Roll も適用します（現在の向きを保つには、オフのままにします）。取り消すには **Recall last** を使います。
 
 ### BugItGo Interop
 

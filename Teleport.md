@@ -55,7 +55,7 @@ The dumper records where you were **just before** every Recall / Force / BugItGo
 - **Z offset** — height added above the hit point so the capsule doesn't spawn in the ground (default 100).
 - **Channel** — the `ETraceTypeQuery` byte (0–32; 0 = Visibility). Change it if cursor hits land on the wrong surface (games can remap channels).
 - **Fall back to screen center** (on by default) — for HD-2D-style games with no cursor, trace from the screen center instead.
-- **Global cursor hotkey (keep game focused)** — bind a system-wide key so you can trigger it while the game stays focused. It auto-picks the first free combo (Ctrl+F8 → F5, then Alt+F8 → F5), shown beside the box.
+- **Global cursor hotkey (keep game focused)** — bind a system-wide key so you can trigger it while the game stays focused. It auto-picks the first free combo (Ctrl+F8 down to Ctrl+F5, then Alt+F8 down to Alt+F5), shown beside the box.
 
 ### Teleport in Facing Direction
 
@@ -63,7 +63,7 @@ The dumper records where you were **just before** every Recall / Force / BugItGo
 
 ### Teleport to Coordinates (force)
 
-Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Teleport to coordinates** — no map check, so you can jump anywhere on the current level. **Fill from current pos** copies your live pose into the boxes; **Also set rotation** additionally restores the Pitch/Yaw/Roll after the jump (leave it off to keep your current facing). Undo with **Recall last**.
+Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Teleport to coordinates** — no map check, so you can jump anywhere on the current level. **Fill from current pos** copies your live pose into the boxes; **Also set rotation** additionally applies the Pitch/Yaw/Roll in the boxes after the jump (leave it off to keep your current facing). Undo with **Recall last**.
 
 ### BugItGo Interop
 

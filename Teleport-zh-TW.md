@@ -55,7 +55,7 @@
 - **Z offset**：在命中點上方額外加的高度，避免角色的碰撞體出現在地面裡（預設 100）。
 - **Channel**：`ETraceTypeQuery` 的位元組值（0～32；0 = Visibility）。如果游標總是點到錯誤的表面，就改這個值（遊戲可以重新對應碰撞通道）。
 - **Fall back to screen center**（預設開啟）：HD-2D 風格、沒有游標的遊戲，改從螢幕中央發出射線。
-- **Global cursor hotkey (keep game focused)**：綁定一個系統全域的熱鍵，讓遊戲保持在前景時也能觸發。會自動挑第一個沒被佔用的組合（Ctrl+F8 → F5，接著 Alt+F8 → F5），顯示在核取方塊旁邊。
+- **Global cursor hotkey (keep game focused)**：綁定一個系統全域的熱鍵，讓遊戲保持在前景時也能觸發。會自動挑第一個沒被佔用的組合（依序試 Ctrl+F8 到 Ctrl+F5，再試 Alt+F8 到 Alt+F5），顯示在核取方塊旁邊。
 
 ### Teleport in Facing Direction
 
@@ -63,7 +63,7 @@
 
 ### Teleport to Coordinates (force)
 
-輸入精確的 **X / Y / Z**（也可以加上 **Pitch / Yaw / Roll**），再按 **Teleport to coordinates**。這裡不檢查地圖，可以跳到目前關卡的任何地方。**Fill from current pos** 把目前的位置填進輸入框；勾選 **Also set rotation** 會在傳送後一併還原 Pitch/Yaw/Roll（不勾的話保持目前的方向）。傳錯可以用 **Recall last** 回去。
+輸入精確的 **X / Y / Z**（也可以加上 **Pitch / Yaw / Roll**），再按 **Teleport to coordinates**。這裡不檢查地圖，可以跳到目前關卡的任何地方。**Fill from current pos** 把目前的位置填進輸入框；勾選 **Also set rotation** 會在傳送後一併套用輸入框裡的 Pitch/Yaw/Roll（不勾的話保持目前的方向）。傳錯可以用 **Recall last** 回去。
 
 ### BugItGo Interop
 
