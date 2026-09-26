@@ -2,37 +2,39 @@
 
 # Teleport
 
-**Teleport** 分頁是一個即時的「玩家工具箱」：讀取你的角色與攝影機所在位置、把角色在世界中傳送移動，並強制啟用幾個常見的作弊（God Mode、移動速度、重力、超級跳）。它透過注入的 DLL 驅動遊戲——以反射解析本地 `PlayerController → Pawn`，並盡可能用引擎自身的函式來移動它，輔以記憶體寫入的後備方案。
+**Teleport** 分頁是即時的「玩家工具箱」：讀取角色和攝影機目前的位置、把角色傳送到世界中的其他地方，並強制套用幾種常見的作弊（God Mode、移動速度、重力、超級跳躍、時間流速）。這些操作都透過注入的 DLL 進行：用反射找出本機的 `PlayerController → Pawn`，盡量用引擎自己的函式移動它，行不通時才改用直接寫入記憶體。
 
-> ⚠ **僅限單人遊戲。** 線上遊戲會被拉回（rubber-band）或可能將傳送標記為異常。
+> ⚠ **僅限單人遊戲。** 在線上遊戲中傳送，角色會被拉回原位，也可能被判定為異常。
 >
-> ℹ **盡力而為（best-effort）。** Pawn 以反射找到，並盡可能用引擎自身的函式移動，輔以記憶體寫入後備。它在大多數遊戲上可用，但有些遊戲以獨立的內部系統驅動角色或攝影機——因此在某些遊戲上角色可能不會移動，或者傳送成功但攝影機（POV）沒有跟上。
+> ℹ **盡力而為。** Pawn 是用反射找出來的，盡量透過引擎自己的函式移動，不行時才改寫記憶體。大部分遊戲都能用，但有些遊戲用獨立的內部系統控制角色或攝影機，所以在某些遊戲上角色可能不會動，或是角色傳送了，攝影機（POV）卻沒有跟過去。
 
-大多數動作需要一個**即時的 pawn**——請先進入實際遊戲畫面（不是選單／載入畫面），然後點擊 **Refresh**。
+大部分功能都需要一個**存在中的 Pawn**：請先進入實際的遊戲畫面（不是選單或載入畫面），再按 **Refresh**。
 
 ---
 
-## 讀取你的位置
+## 讀取目前位置
 
 ### Current Pose
 
-顯示玩家 pawn 的即時 transform。**Refresh** 讀取一次；**Auto (0.5s)** 每半秒重新讀取一次（連同攝影機 POV），並在斷線時自動停止。
+顯示玩家 Pawn 目前的位置與方向。**Refresh** 讀取一次；**Auto (0.5s)**（預設關閉）每半秒重新讀取一次，攝影機 POV 也一起讀，斷線時會自動停止。
 
-| 欄位 | 意義 |
+| 欄位 | 說明 |
 |------|------|
-| **Location (X / Y / Z)** | 世界位置（`RootComponent.RelativeLocation`；附著的 pawn 上為相對於父物件）。 |
-| **Rotation (Pitch / Yaw / Roll)** | `Controller.ControlRotation`——視角／瞄準旋轉。 |
+| **Location (X / Y / Z)** | 世界座標（`RootComponent.RelativeLocation`）。如果 Pawn 附著在其他物體上（載具、坐騎、移動平台），DLL 會改向引擎查詢世界座標；標題旁的小標籤會顯示讀取方式（`invoke` 或 `raw`）。查詢失敗時，數值會改用相對於父物件的座標，並顯示 **⚠ parent-relative**：這些數字**不是**世界座標，請不要存成 marker 或座標庫的項目。 |
+| **Rotation (Pitch / Yaw / Roll)** | `Controller.ControlRotation`，也就是視角和瞄準的方向。 |
 | **Map** | 目前的關卡名稱。 |
-| **Pawn** | 解析出的 pawn 位址（Locate 按鈕的目標）。 |
-| **Velocity / Speed / Acceleration** | 直接從 pawn 的 `CharacterMovement` 讀取（cm/s、cm/s²）——無需 invoke。在沒有 CharacterMovement 的 pawn（載具／自訂移動）上顯示為 `—`。 |
+| **Pawn** | 找到的 Pawn 位址（Locate 按鈕的目標物件）。 |
+| **Velocity / Speed / Acceleration** | 直接從 Pawn 的 `CharacterMovement` 讀取（cm/s、cm/s²），不需要呼叫函式。Pawn 沒有 CharacterMovement 時（載具、自訂移動系統）會顯示 `—` 並附上說明。 |
 
-**🌍 Locate** 會在 [Live Walker](Live-Walker-zh-TW) 中找到這個 pawn 並選取它（走 `GWorld → … → pawn` 路徑）。**⚙ Locate** 則透過 `UGameEngine` 圖做同樣的事——但 pawn 通常位於 GWorld *之下*，所以對 pawn 而言 🌍 按鈕才是正確的（⚙ 僅為對等性提供）。每個個別數值（位置、旋轉、速度、加速度、速率）都有**自己的** 🌍 Locate，會直接落在該精確的 `FVector` / `FRotator` 欄位上，讓你能建立一條直達這些座標的 Cheat Engine 指標鏈。
+**🌍 Locate** 會在 [Live Walker](Live-Walker-zh-TW) 中找到這個 Pawn 並選取它（沿著 `GWorld → … → pawn` 的路徑）。**⚙ Locate** 做同樣的事，但改從 `UGameEngine` 開始找；不過 Pawn 通常位在 GWorld *底下*，所以找 Pawn 請用 🌍（⚙ 只是為了和其他分頁一致而提供）。每個數值（位置、方向、速度、加速度、速率）都有**自己的** 🌍 Locate，會直接落在那個 `FVector` / `FRotator` 欄位上，方便建立一條直達座標的 Cheat Engine 指標鏈。（Speed 沒有自己的欄位，它的 🌍 會落在用來算出速率的 Velocity 向量上。）
 
 ### Camera POV (read-only)
 
-與上方 pawn pose 不同——**攝影機**可以獨立於角色。**Get POV** 會在遊戲執行緒上調用攝影機管理器的 getter（請在*遊戲進行中*嘗試；在選單／載入時遊戲執行緒閒置而無法讀取），並回報螢幕上的 **Location / Rotation / FOV**。來源註記會顯示 `invoke`（getter）或 `raw`（直接讀取快取的 POV，用作 getter 回傳空值遊戲的後備，例如 TQ2 / Octopath）。每個數值都有自己的 **🌍 Locate**（落在 `APlayerCameraManager.CameraCachePrivate.POV.*`）。
+這和上面 Pawn 的位置不同：**攝影機**可以和角色分開運作。**Get POV** 會在遊戲執行緒上呼叫攝影機管理器的讀取函式（請在*遊戲進行中*使用；在選單或載入畫面時遊戲執行緒是閒置的，讀不到），並顯示畫面上的 **Location / Rotation / FOV**。來源標籤會顯示 `invoke`（透過讀取函式）或 `raw`（直接讀取快取的 POV；有些遊戲的讀取函式回傳空值，例如 TQ2 / Octopath，這時會改用這種方式）。每個數值都有自己的 **🌍 Locate**（落在 `APlayerCameraManager.CameraCachePrivate.POV.*`）。數值下方的 **Δ to pawn** 顯示攝影機和 Pawn 之間的距離。
 
-> 提示：若傳送後攝影機位置幾乎不變，代表該遊戲的攝影機是獨立於 pawn 驅動的。
+> 提示：如果傳送之後這個距離幾乎沒變，代表這個遊戲的攝影機不是跟著 Pawn 動的。
+
+這裡沒有「設定 POV」的功能，因為視角每一格畫面都會重新計算。要移動攝影機，請用下面的 **Debug Camera**。
 
 ---
 
@@ -40,38 +42,38 @@
 
 ### Markers
 
-儲存／召回具名的位置格。**Save** 儲存目前 pose（markers 存在 DLL 中，因此只要遊戲行程存活就能撐過 UI 重啟）。**Recall** 傳送回去（調用 `K2_SetActorLocation` 並 `bTeleport=true`，還原旋轉、將速度歸零）——但如果你**換了地圖就會被拒絕**。**Force** 則無論如何都召回（可能讓你落在未載入的區域）。**Clear** 忘記該格。
+三個位置欄位。**Save** 儲存目前的位置（marker 存在 DLL 裡，所以只要遊戲還在執行，重開 UI 也不會消失）。**Recall** 傳送回去（呼叫 `K2_SetActorLocation` 並設定 `bTeleport=true`，還原方向，並把速度歸零），但**換過地圖就會被拒絕**。**Force** 不管地圖直接傳送（可能落在還沒載入的區域）。**Clear** 清除這個欄位。
 
 ### Last Position (auto-saved)
 
-在每次 Recall / Force / BugItGo / cursor 傳送**之前**，dumper 都會記錄你原本所在的位置，因此 **Recall last** 能還原一次出錯的跳躍。它是單向的（召回不會改變已儲存的位置，因此可重複按），且由系統管理——你無法存入它。
+每次 Recall / Force / BugItGo / 游標傳送**之前**，工具都會記下您原本的位置，所以傳錯地方時可以按 **Recall last** 回去。它是單向的（傳回去不會改變記下的位置，可以重複按），而且由系統管理，您無法自己存入。
 
 ### Cursor Teleport (2.5D / 45° games)
 
-**Teleport to cursor** 把 pawn 移動到滑鼠游標所指的世界位置（使用 `K2_TeleportTo`，因此落在幾何體*旁邊*而非其中）。
+**Teleport to cursor** 把 Pawn 移到滑鼠游標指著的世界位置（使用 `K2_TeleportTo`，所以會落在物體*旁邊*，而不是卡在裡面）。
 
-- **Z offset**——在命中點上方加上的高度，讓膠囊體不會生成在地面裡（預設 100）。
-- **Channel**——`ETraceTypeQuery` 位元組（0 = Visibility）。若游標命中落在錯誤的表面上就改它（遊戲可能重新對應 channel）。
-- **Fall back to screen center**——對於沒有游標的 HD-2D 風格遊戲，改從螢幕中心射線。
-- **Global cursor hotkey**——綁定一個系統層級的按鍵，讓你能在保持遊戲聚焦時觸發它（自動挑選第一個空閒的組合鍵，顯示在框旁）。
+- **Z offset**：在命中點上方額外加的高度，避免角色的碰撞體出現在地面裡（預設 100）。
+- **Channel**：`ETraceTypeQuery` 的位元組值（0～32；0 = Visibility）。如果游標總是點到錯誤的表面，就改這個值（遊戲可以重新對應碰撞通道）。
+- **Fall back to screen center**（預設開啟）：HD-2D 風格、沒有游標的遊戲，改從螢幕中央發出射線。
+- **Global cursor hotkey (keep game focused)**：綁定一個系統全域的熱鍵，讓遊戲保持在前景時也能觸發。會自動挑第一個沒被佔用的組合（Ctrl+F8 → F5，接著 Alt+F8 → F5），顯示在核取方塊旁邊。
 
 ### Teleport in Facing Direction
 
-**Teleport forward** 沿著 pawn 面對的方向、以 **Distance (uu)** 移動（1 uu ≈ 1 cm；負值 = 後退）。**Horizontal only (keep Z)** 開啟時只在地平面移動（僅 yaw），關閉時則遵循完整的視線方向（含 pitch，有飛行／noclip 的感覺）。用 **Recall last** 還原。
+**Teleport forward** 讓 Pawn 沿著面對的方向前進 **Distance (uu)**（預設 100；1 uu ≈ 1 cm；負值代表後退）。**Horizontal only (keep Z)**（預設開啟）只在水平面上移動（只看 Yaw）；關閉的話會照完整的視線方向移動（包含 Pitch，類似飛行或穿牆的感覺）。傳錯可以用 **Recall last** 回去。
 
 ### Teleport to Coordinates (force)
 
-輸入精確的 **X / Y / Z**（可選 **Pitch / Yaw / Roll**）並 **Teleport to coordinates**——不做地圖檢查，因此可以跳到目前關卡的任何地方。**Fill from current** 把你的即時 pose 複製進欄位；**Also set rotation** 會在跳躍後額外還原 Pitch/Yaw/Roll。用 **Recall last** 還原。
+輸入精確的 **X / Y / Z**（也可以加上 **Pitch / Yaw / Roll**），再按 **Teleport to coordinates**。這裡不檢查地圖，可以跳到目前關卡的任何地方。**Fill from current pos** 把目前的位置填進輸入框；勾選 **Also set rotation** 會在傳送後一併還原 Pitch/Yaw/Roll（不勾的話保持目前的方向）。傳錯可以用 **Recall last** 回去。
 
 ### BugItGo Interop
 
-**Copy as BugItGo** 讀取目前 pose 並把一個 `BugItGo X Y Z` 字串放到剪貼簿（並填入 Run 欄位）；**Run** 解析貼上的字串並傳送過去——**無需任何 CheatManager**（它把 X/Y/Z 餵入與 markers 相同的路徑）。接受 `BugItGo X Y Z`、單純的 `X Y Z`，或 `?BugLoc=(...)?BugRot=(...)` 字串。
+**Copy as BugItGo** 讀取目前的位置，把 `BugItGo X Y Z` 字串複製到剪貼簿（同時填進 Run 欄位）；**Run** 解析貼上的字串並傳送過去。這**不需要 CheatManager**（它把 X/Y/Z 交給和 marker 相同的傳送流程）。可以接受 `BugItGo X Y Z`、單純的 `X Y Z`，或 `?BugLoc=(...)?BugRot=(...)` 格式的字串。
 
 ---
 
 ## Hotkey Settings
 
-為 markers（Save / Recall / Recall-last）、BugItGo、Debug Camera，以及 God Mode / Super Jump / Move Speed / Gravity 切換 + 傳送／游標動作綁定**系統層級**熱鍵，讓它們能在遊戲聚焦時觸發。點擊 **Set**，然後按下組合鍵（按住 Ctrl/Alt/Shift 再按一個鍵，或單一鍵；Esc 取消）；**Clear** 解除該列的綁定。目前僅支援鍵盤。標記 **⚠** 的組合鍵已被其他 app 佔用——釋放它並重新連線，或綁定另一個。
+綁定**系統全域**熱鍵，讓遊戲在前景時也能觸發這些動作：每個 marker 的 Save / Recall、Recall last、Copy / Run BugItGo、Debug cam ON / OFF、God Mode ON / OFF、Super Jump / Move Speed / Gravity / Gravity Dir 的開關、Get POV、TP facing dir、TP to coords，以及 Cursor ON / OFF。按 **Set** 後按下想要的組合鍵（先按住 Ctrl/Alt/Shift 再按一個鍵，或只按一個鍵；按 **Cancel** 或 Esc 取消）；**Clear** 解除那一列的綁定。設定會自動儲存。目前只支援鍵盤（不支援滑鼠側鍵或搖桿）。標示 **⚠** 的組合鍵已經被其他程式佔用：請先在那個程式裡釋放它再重新連線，或改綁別的組合。
 
 ---
 
@@ -79,7 +81,7 @@
 
 ### Debug Camera (free-look)
 
-把視角分離成自由飛行的除錯攝影機（`UCheatManager::ToggleDebugCamera`）。**Force ON** / **Force OFF** 是確定性的（先讀取狀態、僅在需要時切換）；**↻** 重新讀取即時狀態。即使是移除了停用路徑的 Shipping 版本，也能把它切回 **OFF**（DLL 會把本地玩家的 controller 換回去）。需要一個即時的 `PlayerController`，且僅在保留了 `ToggleDebugCamera` 的遊戲上可用。
+把視角切換成可以自由飛行的除錯攝影機（`UCheatManager::ToggleDebugCamera`）。**Force ON** / **Force OFF** 的結果是確定的（先讀取目前狀態，需要時才切換）；**↻** 重新讀取目前狀態。即使 Shipping 建置拿掉了關閉的程式碼，**OFF** 仍然可以關回來（DLL 會把本機玩家的 Controller 換回原本的）。需要一個存在中的 `PlayerController`，而且只有保留了 `ToggleDebugCamera` 的遊戲才能用。
 
 ---
 
@@ -87,52 +89,55 @@
 
 ### God Mode
 
-強制把玩家 pawn 的 `AActor.bCanBeDamaged` 設為 **false**，讓走標準引擎管線（`ApplyDamage`）的傷害被丟棄，每 ~300 ms 重新確立一次以撐過重生。**Force ON / OFF / ↻**，外加 **Add to CE**（一筆自足的 AA 記錄；透過 AOBMaker 推送，或在 AOBMaker 未連線時複製為可貼上的 CE XML——見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。有自訂血量系統的遊戲可能繞過它——那就在 [Value Search](Value-Search-zh-TW) 凍結血量值，或在 [Properties](Properties-zh-TW) 找出遊戲自己的無敵旗標。
+把玩家 Pawn 的 `AActor.bCanBeDamaged` 強制設為 **false**，讓透過引擎標準流程（`ApplyDamage`）造成的傷害無效。DLL 每 300 ms 左右寫回一次，所以角色重生後依然有效。有 **Force ON / OFF / ↻**，以及 **Add to CE**（一筆獨立的 AA 記錄；有連上 AOBMaker 時直接送進 CE，否則複製成可以貼上的 CE XML，見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。**State** 標籤的意思：**ON** 表示工具正在維持無敵；**ON (pending)** 表示已經開啟，但目前沒有 Pawn 可以寫入（角色出現後就會套用）；**ON (contested)** 表示遊戲剛把旗標改回去，工具會再寫回來；**ON (not held)** 表示 Pawn 本來就是無敵狀態，不是這個工具造成的。遊戲如果有自己的血量系統，可能會繞過這個設定；這時請在 [Value Search](Value-Search-zh-TW) 鎖定血量，或在 [Properties](Properties-zh-TW) 找遊戲自己的無敵旗標。
 
 ### Move Speed
 
-滑桿 **10 % – 1000 %**（對數刻度，100 % = 基準），縮放 `UCharacterMovementComponent.MaxWalkSpeed`。**Apply** 強制 `基準 × 倍率` 並每 ~250 ms 重新確立（讓 sprint／能力系統無法把它還原）；**Reset** 還原捕捉到的基準並把滑桿貼回 100 %；**↻** 重新讀取即時值；**🌍 Locate** 在 Live Walker 中找到 `MaxWalkSpeed` float。只有一般行走速度是引擎標準的——sprint／dash 是遊戲特定的。
+滑桿範圍 **10 %～1000 %**（對數刻度，100 % = 原始值），用來調整 `UCharacterMovementComponent.MaxWalkSpeed`。**Apply** 把速度設成「原始值 × 倍率」，並每 250 ms 左右寫回一次（衝刺或技能系統改不回去）；**Reset** 還原成記下的原始值，並把滑桿拉回 100 %；**↻** 重新讀取目前的值；**🌍 Locate** 在 Live Walker 中找到 `MaxWalkSpeed` 這個浮點數。只有一般走路速度是引擎標準的屬性，衝刺、閃避都是各遊戲自己做的。
 
 ### Gravity
 
-滑桿 **10 % – 1000 %**，縮放 `GravityScale`（低於 100 % = 飄浮／月面跳，高於則沉重）。僅限單一 pawn——它**不會**改變其他 actor 的世界重力。極端值可能讓你穿過地板或破壞墜落傷害。相同的 **Apply / Reset / ↻ / 🌍 Locate** 控制項。
+滑桿範圍 **10 %～1000 %**，調整 `GravityScale`（低於 100 % 會變輕飄飄、像在月球上跳；高於 100 % 會變重）。只影響這個 Pawn，**不會**改變其他 Actor 的世界重力。數值太極端可能會穿過地板，或讓掉落傷害失常。控制按鈕同樣是 **Apply / Reset / ↻ / 🌍 Locate**。
 
 ### Super Jump
 
-一個作用於 `JumpZVelocity` 的持久高跳切換。滑桿是跳躍**高度**（**10 % – 3000 %**，100 % = 基準）；由於頂點高度隨發射速度的平方成長，套用的速度倍率是 **√(高度)**——例如 400 % 高度 = ×2 速度。**Force ON** 保持它、**Force OFF** 還原基準、**Reset** 也把滑桿貼回 100 %。綁定 Hotkey Settings 中的「Super Jump toggle」熱鍵即可在遊戲中切換。
+持續生效的高跳開關，調整的是 `JumpZVelocity`。滑桿代表跳躍**高度**（**10 %～3000 %**，100 % = 原始值）；因為最高點的高度和起跳速度的平方成正比，實際套用的速度倍率是 **√(高度倍率)**，例如 400 % 高度 = 2 倍速度。**Force ON** 持續維持，**Force OFF** 還原原始值，**Reset** 另外會把滑桿拉回 100 %；**↻** 和 **🌍 Locate** 的用法和其他卡片相同。在 Hotkey Settings 綁定「Super Jump toggle」熱鍵，就能在遊戲中直接切換。
 
-### Gravity Direction (UE5.4+)
+### Gravity Direction (UE5.3+)
 
-透過設定各軸分量（每個 **−100 % … +100 %**）來傾斜重力。這是**僅方向**——DLL 會正規化為單位向量，因此單軸值會塌縮成該軸；它**不會**改變強度（那請用 Gravity 卡）。混合各軸來傾斜：例如 `X=+100 %, Z=−100 %` → 對角線；`X=+100 %, Z=0` 讓重力沿 +X 拉（在牆上走）。預設 `(0, 0, −100 %)` = 正下方。**Apply / Reset / ↻ / 🌍 Locate**。需要 UE5.4+ 且有反射的 `GravityDirection`（5.4 之前的遊戲顯示 *Unavailable*）。
+分別設定 X / Y / Z 三個分量（每個 **−100 %～+100 %**）來改變重力方向。這裡**只改方向**：DLL 會把它正規化成單位向量，所以只設一個軸的話，結果就是那個軸的方向；它**不會**改變重力大小（大小請用 Gravity 卡片）。要讓重力傾斜，必須混合多個軸：例如 `X=+100 %, Z=−100 %` 是斜向；`X=+100 %, Z=0` 讓重力往 +X 方向拉（可以在牆上走）。預設 `(0, 0, −100 %)` 就是正下方。按鈕有 **Apply / Reset / ↻ / 🌍 Locate**；**Reset** 會還原遊戲原本的方向，並把滑桿拉回正下方。在 Hotkey Settings 綁定「Gravity Dir toggle」就能在遊戲中切換。需要 UE5.3 以上，且 `GravityDirection` 有反射資訊（比較舊的遊戲會顯示 *Unavailable*）。
 
 ### Time Dilation
 
-以反射解析的時間膨脹 float 來放慢、凍結或加速**遊戲時間**，每 ~250 ms 重新確立一次，讓 slow-mo 能力或過場動畫的時間軌無法把它還原。
+強制寫入有反射資訊的時間倍率浮點數，讓**遊戲時間**變慢、停止或加快。DLL 每 250 ms 左右寫回一次，所以慢動作技能或過場動畫的時間軌改不回去。這張卡片有**兩個獨立的控制項**，各自有 State 標籤、滑桿、預設值按鈕、**Apply** 和 **Reset**，兩個可以同時生效：
 
-- **Player only**——*關閉*時寫入整個世界的 `AWorldSettings.TimeDilation`，因此**一切**都變慢（敵人、投射物、物理）；*開啟*時只寫入玩家 pawn 的 `AActor.CustomTimeDilation`。
-- 拖動滑桿（**0 – 3×**）或按下一個 preset（**Freeze / ¼× / ½× / 1× / 2×**），然後 **Apply**。**Reset** 還原遊戲的自然值並貼回 1×；**↻** 重新讀取即時狀態。
-- `1×` = 正常、`0.5×` = 半速、`0` = 凍結。字面上的 `0` 在某些遊戲上可能讓物理不穩定——用像 `0.05×` 這樣的小值來做近乎凍結的效果。
+- **Whole world (AWorldSettings.TimeDilation)**：**所有東西**都會變慢（敵人、投射物、物理）。滑桿 **0～3×**。
+- **Player pawn (AActor.CustomTimeDilation)**：只影響玩家的 Pawn。滑桿 **0～10×**。
 
-保持的值存在 DLL 中，因此能撐過 UI 重新連線（重新連線時會顯示目前所啟用的狀態），而你上次的滑桿值 + 目標會在 UI 重啟後仍被記住。**Add to CE / Save .CT** 會把它以一筆開／關記錄送出。
+拖動滑桿，或按預設值按鈕（**Freeze / ¼× / ½× / 1× / 2×**），再按那一個控制項的 **Apply**。**Reset** 還原那個控制項的原始值，並把它的滑桿拉回 1×（另一個控制項不受影響）；**↻ Refresh both** 重新讀取兩個控制項的狀態。`1×` = 正常，`0.5×` = 半速，`0` = 完全停止。某些遊戲設成 `0` 會讓物理不穩定，想要接近停止的效果，請用 `0.05×` 這類小數值。
 
-> 被遊戲自己的選單暫停的世界無法用這種方式推進，而作用中的 Sequencer／過場動畫時間軌會在覆寫與其相爭時短暫閃動。僅限單人遊戲。
+玩家實際的速度是**世界倍率 × Pawn 倍率**：引擎會把世界的倍率乘進 Pawn 的倍率，所以調整整個世界時，玩家也會跟著變慢。**Combined player speed** 這一行會顯示相乘的結果。想要「子彈時間」（世界變慢、玩家正常），就把 Player 設成 1 ÷ World，例如 World 0.5× 加上 Player 2×。
 
-要找出某個時間膨脹所影響的*冷卻／倒數計時*，或驅動它的 timer callback，見 [Live Funcs](Live-Funcs-zh-TW)。
+維持中的數值存在 DLL 裡，所以 UI 重新連線後依然有效（重新連線時會顯示目前生效的設定），上次的滑桿位置在重開 UI 後也會保留。**Add action records to CE / Save .CT** 會為每個控制項各輸出一筆開關記錄。
+
+> 遊戲自己的選單暫停世界時，這個功能無法讓時間前進；過場動畫的時間軌正在播放時，畫面會因為兩邊互相覆寫而短暫閃動。僅限單人遊戲。
+
+想找出時間倍率會影響的*冷卻或倒數*，或是驅動它的計時器回呼函式，請見 [Live Funcs](Live-Funcs-zh-TW)。
 
 ### Force Mouse Cursor
 
-**Force ON / OFF / ↻** 會寫入本地 PlayerController 的 `bShowMouseCursor`——當遊戲隱藏了游標但你想用 Cursor Teleport 時很方便。一次性：每幀重設該旗標的遊戲可能把它還原，而被捕捉的 input mode 仍可能隱藏游標。
+**Force ON / OFF / ↻** 寫入本機 PlayerController 的 `bShowMouseCursor`。遊戲隱藏了游標、但您想用 Cursor Teleport 時很方便。這是一次性的寫入：如果遊戲每一格畫面都重設這個旗標，就會被改回去；輸入模式被遊戲鎖住時，游標也可能仍然看不到。
 
 ---
 
 ## Global Pointers → Cheat Engine symbols
 
-**Get GWorld** / **Get GameEngine** 會加入一筆 Cheat Engine 記錄，向注入的 DLL 索取一個即時全域指標，並把它註冊成你可直接引用的 CE **symbol**（`[UE_GWorld]+offset`、`[UE_GameEngine]+offset`）、凍結，或在任何地方讀取。
+**Get GWorld** / **Get GameEngine** 會加入一筆 Cheat Engine 記錄：向注入的 DLL 查詢目前的全域指標，並註冊成 CE 的**符號**，之後可以直接引用（`[UE_GWorld]+offset`、`[UE_GameEngine]+offset`）、鎖定數值，或在任何記錄中讀取。
 
-- **UE_GWorld** 綁定到穩定的 `&GWorld` 槽，因此會**自動跟隨關卡切換**（非快照）。
-- **UE_GameEngine** 是 `UEngine*` 的快照（重新勾選以刷新）。
+- **UE_GWorld** 綁定在固定不變的 `&GWorld` 位置，所以**切換關卡時會自動跟著更新**（不是一次性的快照）。
+- **UE_GameEngine** 是 `UEngine*` 的快照（重新勾選一次就會更新）。
 
-啟用 = 註冊 symbol；停用 = 取消註冊（並釋放任何緩衝區）。透過 AOBMaker 外掛推送到 Cheat Engine，或在 AOBMaker 未連線時複製為可貼上的 CE 記憶體記錄 XML。需要 DLL 已注入且遊戲執行中。（見 [System](System-zh-TW)，那裡以 HEX/ASM/SYM 按鈕呈現相同的指標。）
+勾選 = 註冊符號；取消勾選 = 取消註冊（並釋放用到的緩衝區）。有連上 AOBMaker 外掛時直接送進 Cheat Engine，否則複製成可以貼上的 CE 記錄 XML。需要已注入 DLL，而且遊戲正在執行。（[System](System-zh-TW) 分頁也有這些指標，並提供 HEX/ASM/SYM 按鈕。）
 
 ---
 
@@ -140,67 +145,74 @@
 
 ### CE Export
 
-**Add action records to CE** 會把 **17 筆瞬時傳送記錄**（Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all）**加上 3 個移動開／關切換**（Move Speed / Gravity / Super Jump，以目前滑桿 % 烘焙）**以及 2 個時間膨脹開／關切換**（World / Player，以目前的時間膨脹值烘焙）透過 AOBMaker 送入開啟的 Cheat Engine 表格。傳送記錄觸發一次後自動取消勾選；移動／時間記錄在勾選時保持啟用（由 DLL 保持該值）。需要 AOBMaker 外掛已連線。
+**Add action records to CE** 會透過 AOBMaker，把下列記錄送進 Cheat Engine 目前開啟的表格：
 
-**Save .CT…** 是 AOBMaker 未連線時的後備：它寫出一個含相同 17 筆記錄 + 3 個移動 + 2 個時間膨脹切換的 Cheat Engine `.CT` 檔。透過 CE **File → Open** 匯入。
+- **17 筆一次性的傳送記錄**：Save 1-3、Recall 1-3、Recall last、BugIt、BugItGo、Cursor、Get POV、Get current coords、TP facing direction、TP to coordinates、Cursor ON、Cursor OFF、Clear all。
+- **4 筆移動開關**：Move Speed、Gravity、Super Jump（固定為目前的滑桿 %），以及 Gravity Direction（固定為目前的滑桿設定）。
+- **2 筆時間倍率開關**：World 和 Player，各自固定為那個控制項目前的滑桿值。
+- **4 筆 Fly 開關**：每種鍵盤配置（WASD / Numpad / Arrows）各一筆，加上 Noclip。
+
+傳送記錄執行一次後會自動取消勾選；開關類記錄在勾選期間持續生效（數值由 DLL 維持）。方向、座標、移動和時間的記錄，會把目前欄位裡的值直接寫進指令碼。需要 AOBMaker 外掛已連線。
+
+**Save .CT…** 是 AOBMaker 沒有連線時的備案：把同樣的記錄寫成 Cheat Engine 的 `.CT` 檔，再從 CE 的 **File → Open** 開啟。
 
 ---
 
 ## 實驗性功能
 
-> **這些卡片為實驗性功能，預設為隱藏。** 此處僅作參考記錄；其行為可能變更，且部分依賴 AOBMaker 外掛。
+> **這些卡片是實驗性功能，預設隱藏。** 這裡的說明僅供參考；行為可能會改變，有些功能需要 AOBMaker 外掛。
 
 ### Coordinate Library *（實驗性）*
 
-**依遊戲分別保存**的座標清單，數量不限，每筆都可加標籤與群組。它與上方的 3 個 **Markers** 是分開的：那些存在 DLL 裡、由熱鍵驅動，而這份清單是你自己整理的，且能跨遊戲更新保留。此卡片預設為收合，點標題即可展開。
+沒有數量上限的座標清單，可以加上名稱和群組，**依遊戲分開儲存**。它和上面的 3 個 **Markers** 是分開的：marker 存在 DLL 裡、搭配熱鍵使用；這裡則是您自己整理的清單，遊戲更新後也會保留。卡片預設是收合的，按標題就會展開（標題會顯示項目數量，篩選時會顯示成 `Coordinate Library (12 of 340)` 這樣）。清單的欄位有 **Label**、**Group**、**Map**、**X / Y / Z**、**Yaw** 和 **Dist**（和您目前位置的距離；其他地圖的項目這欄是空的）。
 
-**建立清單。** **＋ Save current pos** 讀取目前姿態並新增一筆，以目前地圖命名；**＋ From fields** 則新增 **Teleport to Coordinates (force)** 欄位中目前輸入的座標。**Duplicate**、**Delete**、**Clear all** 如其名（**Clear all** 無法復原）。選取一列即可編輯其 **Label:** 與 **Group:**，再按 **Apply**；**Update coords from current** 只以目前位置覆寫選取列的座標，保留名稱不變。
+**建立清單。** **＋ Save current pos** 讀取目前的位置並加入清單，名稱預設為目前的地圖名稱；**＋ From fields** 把 **Teleport to Coordinates (force)** 輸入框裡的值加進來。**Duplicate** 和 **Delete** 作用在選取的那一列。**Clear all** 會先詢問，確認後刪除這個遊戲的所有項目，並寫出一個 `.preclear.bak` 備份檔，需要時可以手動還原。選取一列後可以修改 **Label:** 和 **Group:**，再按 **Apply**；**Update coords from current** 用您目前的位置覆寫選取那一列的座標（以及地圖），名稱和群組不變。
 
-**尋找項目。** **Filter:** 欄位採 *空白 = AND*，同時比對標籤、群組與地圖 —— 輸入 `chest map01` 會找出同時含這兩者的列。**Group:** 可限定單一群組，**Current map only**（預設開啟）則隱藏儲存於其他地圖的項目。
+**尋找項目。** **Filter:** 欄位會比對名稱、群組和地圖，*空格代表 AND*：`chest map01` 會找出兩個關鍵字都有的列。**Group:** 只顯示某一個群組；**Current map only**（預設開啟）會隱藏在其他地圖儲存的項目。
 
-**前往該處。** 選取一列後按 **Teleport**。若該位置屬於*其他地圖*，會被擋下並顯示訊息：本工具只能在**遊戲目前已載入的關卡內**移動你，無法載入另一張地圖。**Force teleport** 可略過該檢查；**→ Fields** 則是把該列複製到上方的座標欄位，而不直接傳送。
+**傳送過去。** 選取一列後按 **Teleport**。如果是在*其他地圖*儲存的座標，會被拒絕並顯示訊息：這個工具只能在**遊戲目前已經開啟的關卡內**移動您，沒辦法載入另一張地圖。**Force teleport** 會略過這項檢查（只有在地圖名稱改了、但關卡其實相同時才有用）；**→ Fields** 則不傳送，而是把那一列的座標填進上面的輸入框。
 
-**Z tolerance:** 只在**抵達時**替 Z 加上額外高度（uu）—— 儲存的項目仍保留當初擷取到的精確 Z 值。若剛好落在當初擷取位置的地板平面上，角色可能會直接穿過去掉落，加幾個單位的餘裕即可避免。`0` = 關閉。
+**Z tolerance:** 欄位**只在抵達時**替 Z 多加一點高度（uu），儲存的項目仍保留原本記下的 Z。剛好落在記錄位置的地板上時，有可能直接穿過去，留幾個單位的空間就能避免。`0` = 關閉。這個值也會寫進 Cheat Engine 的選擇視窗，但不會包含在 CSV 裡。
 
-**CSV 往返。** **Export CSV** 會匯出整份清單（而非僅過濾後的列），格式為 Excel 能正確開啟的 UTF-8 CSV；**Sample CSV** 則寫出一份可手動填寫的小範本。**Import CSV…** 刻意設計成**兩階段**：先顯示*將會*變更的內容 —— 新增／變更／移除，細到個別欄位 —— 在你按下 **Apply import** 之前不會寫入任何東西（**Cancel import** 則捨棄）。套用前會先備份前一份清單。勾選 **Replace (not merge)** 表示以該檔案取代整份清單；不勾選則只新增列與更新相符的列。
+**CSV 匯出與匯入。** **Export CSV** 把整個座標庫（不只是篩選後的列）寫成 UTF-8 CSV，Excel 可以正確開啟；**Sample CSV** 寫出一個小範本，方便手動填寫。**Import CSV…** 刻意分成**兩個步驟**：先顯示*將會*變動的內容（新增、修改、刪除，細到每一格），按下 **Apply import** 之前不會寫入任何東西（**Cancel import** 則放棄）。欄位是依標題名稱對應的，多出來或順序不同的欄位都沒關係。寫入前會先備份原本的座標庫。勾選 **Replace (not merge)** 時，檔案內容會變成整個座標庫；不勾選的話只會新增列，並更新對應到的列。
 
-**Cheat Engine 挑選器。** **Push to CE** 會把整份清單輸出成一個 Cheat Engine 腳本，內含可過濾的挑選視窗 —— 完全在 CE 內就能過濾、選取並傳送。**Save .lua** 把同一份腳本寫成檔案。**Push to CE (no DLL)** 產生的挑選器改以直接寫入記憶體來傳送，因此不需要注入 DLL；但它需要 **Standalone Trainer** 的 Setup 記錄，故僅在 AOBMaker 外掛已連線時可用（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。無 DLL 版沒有地圖檢查，且屬於較弱的路徑 —— 在某些遊戲上座標會改變，但角色不會實際移動。
+**Cheat Engine 選擇視窗。** **Push to CE** 把座標庫輸出成一段 Cheat Engine 指令碼，附帶自己的選擇視窗：可以篩選、選取並傳送，全部在 CE 裡完成。有連上 AOBMaker 時直接送進 CE，否則複製成可以貼上的 CE XML；這段指令碼透過 DLL 傳送，所以必須注入 DLL。**Save .lua** 把同一段指令碼存成檔案。**Push to CE (no DLL)** 產生的選擇視窗改用直接寫入記憶體的方式傳送，所以不需要注入 DLL；但它需要 **Standalone Trainer** 的 Setup 記錄，因此只有連上 AOBMaker 外掛時才能用（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。不用 DLL 的版本沒有地圖檢查，也比較不可靠：遊戲更新後位移就會失效，而且在某些遊戲上座標改了，角色卻沒有實際移動。
 
-**在應用程式外編輯。** 產生出來的腳本會把座標放在一段以 `@UE5CD:COORDS` 標記包住的區塊中，可以直接手動編輯。把整份腳本貼回輸入框並按 **Parse pasted script**（檔案則用 **Import .lua…**）即可載入 —— 只有該區塊會被讀取，且與 CSV 一樣會先預覽再由 **Apply import** 套用。欄位順序無關緊要，未知的鍵值會被忽略。
+**在工具外編輯。** 產生的指令碼會把座標放在一個以 `@UE5CD:COORDS` 標記的區塊裡，可以手動修改。把整段指令碼貼回輸入框，按 **Parse pasted script**（或用 **Import .lua…** 讀取檔案）即可載入。只會讀取那個區塊（其他部分不會被執行），而且和 CSV 一樣會先預覽，按 **Apply import** 才寫入。欄位順序不影響，不認得的鍵會被略過。
 
 ### Keep Foreground *（實驗性）*
 
-強制遊戲一律表現為前景 app，使其在未聚焦時不會讓遊戲執行緒閒置／暫停（`t.IdleWhenNotForeground`）。這讓 POV 讀取與 UFunction invoke 在會於背景化時停擺的遊戲上仍可運作（例如 Persona 3 Reload）。**Force ON / OFF / ↻**，外加 **Add to CE**。
+讓遊戲一直以為自己在前景，視窗失去焦點時也不會讓遊戲執行緒閒置或暫停（`t.IdleWhenNotForeground`）。有些遊戲切到背景就會停住（例如 Persona 3 Reload），開啟這個功能後，POV 讀取和 UFunction 呼叫才能繼續運作。預設關閉。有 **Force ON / OFF / ↻**，以及 **Add to CE**。
 
 ### Fly (no-gravity 3D flight) *（實驗性）*
 
-強制把 pawn 的 CharacterMovement 設為 `MOVE_Flying` 並以鍵盤操控它（輸入是*在遊戲內*讀取的，因此請保持遊戲視窗聚焦）。操控是 VIEW 相對的。挑選一個**鍵盤 preset**（WASD / 數字鍵盤 / 方向鍵）與一個**速度**，然後 **Fly ON / OFF**。**Noclip** 會停用角色的碰撞，讓你穿過幾何體（預設保留碰撞）。少數具有權威移動系統的遊戲（例如 FF7 Rebirth）會覆寫速度而不會移動。
+把 Pawn 的 CharacterMovement 強制切換成 `MOVE_Flying`，並用鍵盤操控（按鍵是在*遊戲內*讀取的，所以遊戲視窗要保持在前景）。操控方向以視角為準：往攝影機看的方向飛，上升 / 下降鍵則是垂直移動。選擇 **Keys:** 的按鍵配置（WASD / 數字鍵盤 / 方向鍵）和速度（**50～20000 uu/s**，預設 1200），再按 **Fly ON / OFF**。勾選 **Noclip (fly through walls)** 會關閉角色的碰撞，可以穿過物體飛行（預設保留碰撞）；關掉 Noclip 或 Fly 時會恢復碰撞。少數遊戲的移動系統會強制覆寫速度（例如 FF7 Rebirth），在這些遊戲上角色不會動。
 
 ### See-through (occluders) *（實驗性）*
 
-每一 tick 從攝影機沿視線方向射出一條線，若擋路的最近物件是世界幾何體（牆／柱），就讓它隱形。敵人、NPC 與你自己的角色永遠不會被隱藏。**Pierce depth** 設定要隱藏多少個最近的物件（1 = 最近的、2 = 它加上後面的牆、…）。**See-through ON / OFF / ↻**，外加 **Add to CE**（僅限 AOBMaker）。在把碰撞與可見網格拆成獨立 actor 的遊戲上（例如 FF7 Rebirth 的 `CollisionAssetActor`），射線會命中隱形的代理，因此沒有可見效果。
+每次更新時，從攝影機沿著視線方向發出一條射線；如果擋在最前面的是場景物體（牆壁、柱子），就把它隱藏起來。敵人、NPC 和您自己的角色永遠不會被隱藏。**Pierce depth:**（1～10，預設 1）設定要隱藏最前面的幾個物體（1 = 最前面的一個，2 = 再加上它後面的牆，依此類推）；開啟中修改會立即生效。有 **See-through ON / OFF / ↻**，以及 **Add to CE**（只能透過 AOBMaker）。關閉時遊戲必須正在執行：失去焦點就會暫停的遊戲，會在您點回遊戲視窗的那一刻把物體恢復顯示（Keep Foreground 卡片可以避免暫停）。有些遊戲把碰撞和看得到的模型拆成不同的 Actor（例如 FF7 Rebirth 的 `CollisionAssetActor`），射線打到的是看不見的碰撞體，所以沒有可見的效果。
 
 ### Stealth Meter *（實驗性）*
 
-自動在玩家 pawn（及其所擁有的 components）上找出一個數值型的「visibility／noise／detection／awareness」計量值並把它保持在 **0**，讓讀取該計量值的偵測系統永遠不會累積。Unreal **沒有通用的偵測旗標**——這只在遊戲有暴露這樣一個反射欄位時才有效。點擊 **Detect meter**（唯讀——它會顯示它鎖定到的欄位，例如 `BP_Player_C::Visibility`，讓你可以核對），然後 **Hold @0**；**Reset** 釋放它。若找不到任何東西，改到 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`）並在那裡把一個數值欄位 Force 成 0。此保持會套用到該欄位類別的每一個 live instance（徽章顯示有多少個）。僅限單人遊戲。
+在玩家 Pawn（和它擁有的元件）上自動找出一個代表「被看見程度 / 噪音 / 偵測 / 警覺」的數值，並固定在 **0**，讓依賴這個數值的偵測永遠不會累積。Unreal **沒有通用的偵測旗標**，只有遊戲本身公開了這類有反射資訊的欄位時才有用。先按 **Detect meter**（只讀取，會顯示它鎖定的欄位，例如 `BP_Player_C::Visibility`，方便您確認），再按 **Hold @0**；**Reset** 解除固定。如果找不到，請在 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`），在那裡把某個數值欄位 Force 成 0。固定會套用到這個欄位所屬類別的每一個存在中實例（標籤會顯示數量）。僅限單人遊戲。
 
 ### Experimental Hotkeys *（實驗性）*
 
-實驗性切換的全域熱鍵（Keep Foreground ON/OFF、Fly toggle、See-through toggle）。綁定方式與 **Hotkey Settings** 相同（**Set**，然後按下組合鍵）。
+實驗性開關的全域熱鍵（Keep Foreground ON / OFF、Fly toggle、See-through toggle）。綁定方式和 **Hotkey Settings** 相同（按 **Set** 再按組合鍵）。只有啟用實驗性功能時才有作用，關閉後這些熱鍵會解除綁定。滑鼠被鎖在遊戲視窗裡出不來時，Keep Foreground OFF 也可以當作緊急關閉鍵。
 
 ### Standalone Trainer (no DLL) *（實驗性）*
 
-把這個遊戲的 GWorld 指標鏈 + 位移烘焙成一個自足的 Cheat Engine Lua trainer（Move Speed / Gravity / Super Jump / God Mode / 座標 TP），並透過 AOBMaker 推送進 Cheat Engine。之後它**不需要 DLL** 即可運作。僅對這個精確的遊戲 build 有效——修補後需重新產生。需要 AOBMaker 外掛。
+**Export to CE (this game/version)** 把這個遊戲的 GWorld 指標鏈和位移寫進一個獨立的 Cheat Engine Lua 修改器（Move Speed / Gravity / Super Jump / God Mode / 座標傳送），並透過 AOBMaker 送進 Cheat Engine。之後**不需要 DLL** 就能執行。只對這個遊戲的這個版本有效，遊戲更新後請重新產生。需要 AOBMaker 外掛。
 
 ### Quick-jump navigation *（實驗性）*
 
-在 Teleport 分頁的任何地方按右鍵，即可彈出一個列出該分頁各卡片的選單；點擊其中一個就會直接捲動到它。清單是依目前可見的卡片建立的，因此隱藏／實驗性的卡片永遠不會出現。
+在 Teleport 分頁的任何地方按右鍵，會跳出這個分頁所有卡片的選單；點一個就會直接捲動到那張卡片。選單只列出目前看得到的卡片，隱藏的卡片或實驗性卡片不會出現。
 
 ---
 
 ## 相關頁面
 
-- [Live Walker](Live-Walker-zh-TW) —— **🌍 Locate** 按鈕落腳之處；在此凍結／檢查已定位的欄位。
-- [Value Search](Value-Search-zh-TW) —— 當 God Mode 被自訂血量系統繞過時，用來找 HP／統計值。
-- [System](System-zh-TW) —— GWorld / GameEngine / GNames 指標，含 HEX/ASM/SYM 匯出。
-- [AOBMaker Integration](AOBMaker-Integration-zh-TW) —— 「Add to CE」哪些直接推送、哪些複製到剪貼簿。
+- [Live Walker](Live-Walker-zh-TW)：**🌍 Locate** 按鈕跳過去的地方；可以在那裡鎖定或檢查找到的欄位。
+- [Value Search](Value-Search-zh-TW)：God Mode 被遊戲自己的血量系統繞過時，用來找 HP 或能力值。
+- [System](System-zh-TW)：GWorld / GameEngine / GNames 指標，附 HEX/ASM/SYM 匯出。
+- [AOBMaker Integration](AOBMaker-Integration-zh-TW)：「Add to CE」哪些會直接送進 CE、哪些改成複製到剪貼簿。

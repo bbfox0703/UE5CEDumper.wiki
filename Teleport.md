@@ -2,7 +2,7 @@
 
 # Teleport
 
-The **Teleport** tab is a live "player toolkit": read where your character and camera are, jump the character around the world, and force a handful of common cheats (God Mode, movement speed, gravity, super jump). It drives the game through the injected DLL — resolving the local `PlayerController → Pawn` by reflection and moving it via the engine's own functions where possible, with memory-write fallbacks.
+The **Teleport** tab is a live "player toolkit": read where your character and camera are, jump the character around the world, and force a handful of common cheats (God Mode, movement speed, gravity, super jump, time dilation). It drives the game through the injected DLL — resolving the local `PlayerController → Pawn` by reflection and moving it via the engine's own functions where possible, with memory-write fallbacks.
 
 > ⚠ **Single-player only.** Online games will rubber-band or may flag teleports.
 >
@@ -16,23 +16,25 @@ Most actions need a **live pawn** — enter actual gameplay first (not a menu/lo
 
 ### Current Pose
 
-Shows the player pawn's live transform. **Refresh** reads it once; **Auto (0.5s)** re-reads every half-second (and the camera POV too), stopping automatically on disconnect.
+Shows the player pawn's live transform. **Refresh** reads it once; **Auto (0.5s)** (off by default) re-reads every half-second (and the camera POV too), stopping automatically on disconnect.
 
 | Field | Meaning |
 |-------|---------|
-| **Location (X / Y / Z)** | World position (`RootComponent.RelativeLocation`; parent-relative on attached pawns). |
+| **Location (X / Y / Z)** | World position (`RootComponent.RelativeLocation`). On an attached pawn (vehicle / mount / moving platform) the DLL asks the engine for the world position instead; a small label beside the header shows how it was read (`invoke` or `raw`). If that request fails, the numbers fall back to the parent-relative value and **⚠ parent-relative** appears — they are **not** world coordinates, so don't save them as a marker or library entry. |
 | **Rotation (Pitch / Yaw / Roll)** | `Controller.ControlRotation` — the view/aim rotation. |
 | **Map** | Current level name. |
 | **Pawn** | The resolved pawn address (the object the Locate buttons target). |
-| **Velocity / Speed / Acceleration** | Read straight from the pawn's `CharacterMovement` (cm/s, cm/s²) — no invoke. Shown as `—` on pawns with no CharacterMovement (vehicles / custom movement). |
+| **Velocity / Speed / Acceleration** | Read straight from the pawn's `CharacterMovement` (cm/s, cm/s²) — no invoke. Shown as `—`, with a note, on pawns with no CharacterMovement (vehicles / custom movement). |
 
-**🌍 Locate** finds this pawn in the [Live Walker](Live-Walker) and selects it (walks the `GWorld → … → pawn` path). **⚙ Locate** does the same via the `UGameEngine` graph — but a pawn usually lives *below* GWorld, so for pawns the 🌍 button is the right one (⚙ is provided only for parity). Each individual value (position, rotation, velocity, acceleration, speed) has its **own** 🌍 Locate that lands directly on that exact `FVector` / `FRotator` field, so you can build a Cheat Engine pointer chain straight to those coordinates.
+**🌍 Locate** finds this pawn in the [Live Walker](Live-Walker) and selects it (walks the `GWorld → … → pawn` path). **⚙ Locate** does the same via the `UGameEngine` graph — but a pawn usually lives *below* GWorld, so for pawns the 🌍 button is the right one (⚙ is provided only for parity). Each individual value (position, rotation, velocity, acceleration, speed) has its **own** 🌍 Locate that lands directly on that exact `FVector` / `FRotator` field, so you can build a Cheat Engine pointer chain straight to those coordinates. (Speed has no field of its own; its 🌍 lands on the Velocity vector it is computed from.)
 
 ### Camera POV (read-only)
 
-Distinct from the pawn pose above — the **camera** can be independent of the character. **Get POV** invokes the camera-manager getters on the game thread (try it *during gameplay*; in menus/loading the game thread is idle and it can't read) and reports the on-screen **Location / Rotation / FOV**. A source note shows `invoke` (the getters) or `raw` (a direct read of the cached POV, used as a fallback on games where the getters return nothing, e.g. TQ2 / Octopath). Each value has its own **🌍 Locate** (lands on `APlayerCameraManager.CameraCachePrivate.POV.*`).
+Distinct from the pawn pose above — the **camera** can be independent of the character. **Get POV** invokes the camera-manager getters on the game thread (try it *during gameplay*; in menus/loading the game thread is idle and it can't read) and reports the on-screen **Location / Rotation / FOV**. A source note shows `invoke` (the getters) or `raw` (a direct read of the cached POV, used as a fallback on games where the getters return nothing, e.g. TQ2 / Octopath). Each value has its own **🌍 Locate** (lands on `APlayerCameraManager.CameraCachePrivate.POV.*`). Below the values, **Δ to pawn** shows the distance between the camera and the pawn.
 
-> Tip: if the camera location barely changes after a teleport, the camera is driven independently of the pawn on that game.
+> Tip: if that distance barely changes after a teleport, the camera is driven independently of the pawn on that game.
+
+There is no "Set POV": the view is recomputed every frame. To move the camera, use **Debug Camera** below.
 
 ---
 
@@ -40,7 +42,7 @@ Distinct from the pawn pose above — the **camera** can be independent of the c
 
 ### Markers
 
-Save/recall named position slots. **Save** stores the current pose (markers live in the DLL, so they survive a UI restart as long as the game process lives). **Recall** teleports back (invokes `K2_SetActorLocation` with `bTeleport=true`, restores rotation, zeroes velocity) — but is **refused if you've changed maps**. **Force** recalls anyway (may land you in an unloaded area). **Clear** forgets the slot.
+Three named position slots. **Save** stores the current pose (markers live in the DLL, so they survive a UI restart as long as the game process lives). **Recall** teleports back (invokes `K2_SetActorLocation` with `bTeleport=true`, restores rotation, zeroes velocity) — but is **refused if you've changed maps**. **Force** recalls anyway (may land you in an unloaded area). **Clear** forgets the slot.
 
 ### Last Position (auto-saved)
 
@@ -51,17 +53,17 @@ The dumper records where you were **just before** every Recall / Force / BugItGo
 **Teleport to cursor** moves the pawn to the world position under the mouse (uses `K2_TeleportTo`, so it lands *beside* geometry, not inside it).
 
 - **Z offset** — height added above the hit point so the capsule doesn't spawn in the ground (default 100).
-- **Channel** — the `ETraceTypeQuery` byte (0 = Visibility). Change it if cursor hits land on the wrong surface (games can remap channels).
-- **Fall back to screen center** — for HD-2D-style games with no cursor, trace from the screen center instead.
-- **Global cursor hotkey** — bind a system-wide key so you can trigger it while the game stays focused (auto-picks the first free combo, shown beside the box).
+- **Channel** — the `ETraceTypeQuery` byte (0–32; 0 = Visibility). Change it if cursor hits land on the wrong surface (games can remap channels).
+- **Fall back to screen center** (on by default) — for HD-2D-style games with no cursor, trace from the screen center instead.
+- **Global cursor hotkey (keep game focused)** — bind a system-wide key so you can trigger it while the game stays focused. It auto-picks the first free combo (Ctrl+F8 → F5, then Alt+F8 → F5), shown beside the box.
 
 ### Teleport in Facing Direction
 
-**Teleport forward** steps the pawn along the direction it's facing by **Distance (uu)** (1 uu ≈ 1 cm; negative = backward). **Horizontal only (keep Z)** moves on the ground plane (yaw only) when on, or follows the full view direction (pitch included, a fly/noclip feel) when off. Undo with **Recall last**.
+**Teleport forward** steps the pawn along the direction it's facing by **Distance (uu)** (default 100; 1 uu ≈ 1 cm; negative = backward). **Horizontal only (keep Z)** (on by default) moves on the ground plane (yaw only); turned off, it follows the full view direction (pitch included, a fly/noclip feel). Undo with **Recall last**.
 
 ### Teleport to Coordinates (force)
 
-Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Teleport to coordinates** — no map check, so you can jump anywhere on the current level. **Fill from current** copies your live pose into the boxes; **Also set rotation** additionally restores the Pitch/Yaw/Roll after the jump. Undo with **Recall last**.
+Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Teleport to coordinates** — no map check, so you can jump anywhere on the current level. **Fill from current pos** copies your live pose into the boxes; **Also set rotation** additionally restores the Pitch/Yaw/Roll after the jump (leave it off to keep your current facing). Undo with **Recall last**.
 
 ### BugItGo Interop
 
@@ -71,7 +73,7 @@ Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Telepo
 
 ## Hotkey Settings
 
-Bind **system-wide** hotkeys for markers (Save / Recall / Recall-last), BugItGo, Debug Camera, and the God Mode / Super Jump / Move Speed / Gravity toggles + teleport/cursor actions, so they fire while the game is focused. Click **Set**, then press the combo (hold Ctrl/Alt/Shift then a key, or a single key; Esc cancels); **Clear** unbinds a row. Keyboard only for now. A combo marked **⚠** is already held by another app — free it and reconnect, or bind a different one.
+Bind **system-wide** hotkeys so actions fire while the game is focused: Save / Recall for each marker, Recall last, Copy / Run BugItGo, Debug cam ON / OFF, God Mode ON / OFF, the Super Jump / Move Speed / Gravity / Gravity Dir toggles, Get POV, TP facing dir, TP to coords, and Cursor ON / OFF. Click **Set**, then press the combo (hold Ctrl/Alt/Shift then a key, or a single key; **Cancel** or Esc aborts); **Clear** unbinds a row. Bindings are saved automatically. Keyboard only for now (no mouse extra buttons or gamepad). A combo marked **⚠** is already held by another app — free it and reconnect, or bind a different one.
 
 ---
 
@@ -87,7 +89,7 @@ Detaches the view into a free-fly debug camera (`UCheatManager::ToggleDebugCamer
 
 ### God Mode
 
-Forces the player pawn's `AActor.bCanBeDamaged` to **false**, so damage through the standard engine pipeline (`ApplyDamage`) is dropped, re-asserted every ~300 ms so it survives respawns. **Force ON / OFF / ↻**, plus **Add to CE** (a self-contained AA record; pushed via AOBMaker, or copied as paste-able CE XML if AOBMaker isn't connected — see [AOBMaker Integration](AOBMaker-Integration)). Games with custom health systems may bypass it — then freeze the health value in [Value Search](Value-Search) or find the game's own immortal flag in [Properties](Properties).
+Forces the player pawn's `AActor.bCanBeDamaged` to **false**, so damage through the standard engine pipeline (`ApplyDamage`) is dropped, re-asserted every ~300 ms so it survives respawns. **Force ON / OFF / ↻**, plus **Add to CE** (a self-contained AA record; pushed via AOBMaker, or copied as paste-able CE XML if AOBMaker isn't connected — see [AOBMaker Integration](AOBMaker-Integration)). The **State** badge reads **ON** while the tool is holding it; **ON (pending)** means it is armed but there is no pawn to write to yet (it applies on spawn); **ON (contested)** means the game just changed the flag back and the tool will re-assert it; **ON (not held)** means the pawn is immune on its own, not because of this tool. Games with custom health systems may bypass it — then freeze the health value in [Value Search](Value-Search) or find the game's own immortal flag in [Properties](Properties).
 
 ### Move Speed
 
@@ -99,21 +101,24 @@ Slider **10 % – 1000 %** scaling `GravityScale` (below 100 % = floaty/moon-jum
 
 ### Super Jump
 
-A persistent high-jump toggle over `JumpZVelocity`. The slider is jump **height** (**10 % – 3000 %**, 100 % = base); because apex height grows with the square of launch velocity, the applied velocity multiplier is **√(height)** — e.g. 400 % height = ×2 velocity. **Force ON** holds it, **Force OFF** restores the base, **Reset** also snaps the slider to 100 %. Bind the "Super Jump toggle" hotkey (in Hotkey Settings) to flip it in-game.
+A persistent high-jump toggle over `JumpZVelocity`. The slider is jump **height** (**10 % – 3000 %**, 100 % = base); because apex height grows with the square of launch velocity, the applied velocity multiplier is **√(height)** — e.g. 400 % height = ×2 velocity. **Force ON** holds it, **Force OFF** restores the base, **Reset** also snaps the slider to 100 %; **↻** and **🌍 Locate** work as on the other cards. Bind the "Super Jump toggle" hotkey (in Hotkey Settings) to flip it in-game.
 
-### Gravity Direction (UE5.4+)
+### Gravity Direction (UE5.3+)
 
-Tilts gravity by setting per-axis components (each **−100 % … +100 %**). This is **direction only** — the DLL normalizes to a unit vector, so a single-axis value collapses to the axis; it does **not** change strength (use the Gravity card for that). Mix axes to tilt: e.g. `X=+100 %, Z=−100 %` → diagonal; `X=+100 %, Z=0` pulls gravity along +X (walk on a wall). Default `(0, 0, −100 %)` = straight down. **Apply / Reset / ↻ / 🌍 Locate**. Needs UE5.4+ with a reflected `GravityDirection` (pre-5.4 games show *Unavailable*).
+Tilts gravity by setting per-axis components (each **−100 % … +100 %**). This is **direction only** — the DLL normalizes to a unit vector, so a single-axis value collapses to the axis; it does **not** change strength (use the Gravity card for that). Mix axes to tilt: e.g. `X=+100 %, Z=−100 %` → diagonal; `X=+100 %, Z=0` pulls gravity along +X (walk on a wall). Default `(0, 0, −100 %)` = straight down. **Apply / Reset / ↻ / 🌍 Locate**; **Reset** restores the game's own direction and snaps the sliders back to straight down. Bind "Gravity Dir toggle" in Hotkey Settings to flip it in-game. Needs UE5.3+ with a reflected `GravityDirection` (older games show *Unavailable*).
 
 ### Time Dilation
 
-Slow, freeze, or speed up **game time** by forcing a reflected dilation float, re-asserted every ~250 ms so a slow-mo ability or a cutscene time track can't revert it.
+Slow, freeze, or speed up **game time** by forcing a reflected dilation float, re-asserted every ~250 ms so a slow-mo ability or a cutscene time track can't revert it. The card has **two independent levers**, each with its own State badge, slider, presets, **Apply** and **Reset**, and both can be held at once:
 
-- **Player only** — *off* writes the whole world's `AWorldSettings.TimeDilation`, so **everything** slows (enemies, projectiles, physics); *on* writes just the player pawn's `AActor.CustomTimeDilation`.
-- Drag the slider (**0 – 3×**) or press a preset (**Freeze / ¼× / ½× / 1× / 2×**), then **Apply**. **Reset** restores the game's natural value and snaps back to 1×; **↻** re-reads the live state.
-- `1×` = normal, `0.5×` = half speed, `0` = frozen. A literal `0` can destabilise physics on some games — use a small value like `0.05×` for a near-freeze.
+- **Whole world (AWorldSettings.TimeDilation)** — **everything** slows (enemies, projectiles, physics). Slider **0 – 3×**.
+- **Player pawn (AActor.CustomTimeDilation)** — just the player pawn. Slider **0 – 10×**.
 
-The held value lives in the DLL, so it survives a UI reconnect (reconnecting shows whatever is engaged), and your last slider value + target are remembered across UI restarts. **Add to CE / Save .CT** ship it as an on/off record.
+Drag a slider or press a preset (**Freeze / ¼× / ½× / 1× / 2×**), then that lever's **Apply**. **Reset** restores that lever's natural value and snaps its slider back to 1× (the other lever is untouched); **↻ Refresh both** re-reads both levers. `1×` = normal, `0.5×` = half speed, `0` = frozen. A literal `0` can destabilise physics on some games — use a small value like `0.05×` for a near-freeze.
+
+The player's real speed is **world × pawn** — the engine multiplies the world dilation into the pawn's, so the whole-world lever slows the player too. The **Combined player speed** line shows the product. For bullet time (a slow world, a normal-speed player) set Player = 1 ÷ World, e.g. World 0.5× + Player 2×.
+
+The held values live in the DLL, so they survive a UI reconnect (reconnecting shows whatever is engaged), and your last slider values are remembered across UI restarts. **Add action records to CE / Save .CT** ship one on/off record per lever.
 
 > A world paused by the game's own menu can't be stepped this way, and an active Sequencer/cutscene time track will briefly flicker as the override fights it. Single-player only.
 
@@ -140,9 +145,16 @@ Enable = register the symbol; disable = unregister (and free any buffer). Pushed
 
 ### CE Export
 
-**Add action records to CE** ships **17 momentary teleport records** (Save 1-3, Recall 1-3, Recall last, BugIt, BugItGo, Cursor, Get POV, Get current coords, TP facing direction, TP to coordinates, Cursor ON, Cursor OFF, Clear all) **plus 3 movement on/off toggles** (Move Speed / Gravity / Super Jump, baked at the current slider %) **and 2 time-dilation on/off toggles** (World / Player, baked at the current dilation) into the open Cheat Engine table via AOBMaker. Teleport records fire once and auto-untick; movement/time records stay on while ticked (the DLL holds the value). Requires the AOBMaker plugin connected.
+**Add action records to CE** ships these into the open Cheat Engine table via AOBMaker:
 
-**Save .CT…** is the backup for when AOBMaker isn't connected: it writes a Cheat Engine `.CT` file with the same 17 records + 3 movement + 2 time-dilation toggles. Import via CE **File → Open**.
+- **17 momentary teleport records** — Save 1-3, Recall 1-3, Recall last, BugIt, BugItGo, Cursor, Get POV, Get current coords, TP facing direction, TP to coordinates, Cursor ON, Cursor OFF, Clear all.
+- **4 movement on/off toggles** — Move Speed, Gravity, Super Jump (baked at the current slider %) and Gravity Direction (baked at the current sliders).
+- **2 time-dilation on/off toggles** — World and Player, each baked at its lever's current slider.
+- **4 Fly on/off toggles** — one per keyboard preset (WASD / Numpad / Arrows) plus Noclip.
+
+Teleport records fire once and auto-untick; the toggles stay on while ticked (the DLL holds the value). The directional / coordinate / movement / time records bake the current field values. Requires the AOBMaker plugin connected.
+
+**Save .CT…** is the backup for when AOBMaker isn't connected: it writes a Cheat Engine `.CT` file with the same records. Import via CE **File → Open**.
 
 ---
 
@@ -152,43 +164,45 @@ Enable = register the symbol; disable = unregister (and free any buffer). Pushed
 
 ### Coordinate Library *(experimental)*
 
-An unlimited, labelled and grouped list of positions, **saved per game**. It is separate from the 3 **Markers** above: those live in the DLL and are hotkey-driven, while this is a curated list that survives game patches. The card is collapsed by default — click the header to open it.
+An unlimited, labelled and grouped list of positions, **saved per game**. It is separate from the 3 **Markers** above: those live in the DLL and are hotkey-driven, while this is a curated list that survives game patches. The card is collapsed by default — click the header (it shows the entry count, e.g. `Coordinate Library (12 of 340)` while filtered) to open it. The list shows **Label**, **Group**, **Map**, **X / Y / Z**, **Yaw** and **Dist** (distance from you, blank for entries on other maps).
 
-**Building the list.** **＋ Save current pos** reads your live pose and adds it, labelled after the current map; **＋ From fields** adds whatever is typed in **Teleport to Coordinates (force)**. **Duplicate**, **Delete** and **Clear all** do what they say (**Clear all** has no undo). Select a row to edit its **Label:** and **Group:**, then **Apply**; **Update coords from current** overwrites just the coordinates of the selected row with your live position, keeping its name.
+**Building the list.** **＋ Save current pos** reads your live pose and adds it, labelled after the current map; **＋ From fields** adds whatever is typed in **Teleport to Coordinates (force)**. **Duplicate** and **Delete** act on the selected row. **Clear all** deletes every entry for this game after asking first, and writes a `.preclear.bak` backup you can restore by hand. Select a row to edit its **Label:** and **Group:**, then **Apply**; **Update coords from current** overwrites the selected row's coordinates (and map) with your live position, keeping its label and group.
 
 **Finding an entry.** The **Filter:** box is *space = AND* over label, group and map — `chest map01` matches rows containing both. **Group:** narrows to one group, and **Current map only** (on by default) hides entries saved on other maps.
 
-**Going there.** Select a row, then **Teleport**. Positions from a *different map* are refused with a message: the tool can only move you **within the level the game already has open** — it cannot load another map. **Force teleport** overrides that check; **→ Fields** copies the row into the coordinate boxes above instead of jumping.
+**Going there.** Select a row, then **Teleport**. Positions from a *different map* are refused with a message: the tool can only move you **within the level the game already has open** — it cannot load another map. **Force teleport** overrides that check (only useful when the map name changed but the level is the same); **→ Fields** copies the row into the coordinate boxes above instead of jumping.
 
-**Z tolerance:** adds extra height (uu) to Z **on arrival only** — the saved entry keeps its exact captured Z. Landing exactly on the floor a position was captured on can drop you through it, and a few units of clearance avoids that. `0` = off.
+**Z tolerance:** adds extra height (uu) to Z **on arrival only** — the saved entry keeps its exact captured Z. Landing exactly on the floor a position was captured on can drop you through it, and a few units of clearance avoids that. `0` = off. It is also baked into the Cheat Engine picker, but is not part of the CSV.
 
-**CSV round-trip.** **Export CSV** writes the whole library (not just the filtered rows) as UTF-8 CSV that Excel opens correctly; **Sample CSV** writes a small template to fill in by hand. **Import CSV…** is deliberately **two-stage**: it first shows what *would* change — added / changed / removed, down to individual cells — and nothing is written until you press **Apply import** (**Cancel import** discards it). A backup of the previous library is written first. **Replace (not merge)** makes the file become the whole library; left off, it only adds new rows and updates matching ones.
+**CSV round-trip.** **Export CSV** writes the whole library (not just the filtered rows) as UTF-8 CSV that Excel opens correctly; **Sample CSV** writes a small template to fill in by hand. **Import CSV…** is deliberately **two-stage**: it first shows what *would* change — added / changed / removed, down to individual cells — and nothing is written until you press **Apply import** (**Cancel import** discards it). Columns are matched by header name, so extra or reordered columns are fine. A backup of the previous library is written first. **Replace (not merge)** makes the file become the whole library; left off, it only adds new rows and updates matching ones.
 
-**Cheat Engine picker.** **Push to CE** emits the library as a Cheat Engine script with its own filterable picker window — a list you can filter, select from and teleport with, entirely inside CE. **Save .lua** writes the same script to a file. **Push to CE (no DLL)** produces a picker that teleports by raw memory write, so the DLL does not have to be injected; it needs the **Standalone Trainer**'s Setup record and is therefore only available with the AOBMaker plugin connected (see [AOBMaker Integration](AOBMaker-Integration)). The no-DLL picker has no map check and is the weaker path — on some games the coordinates change but the character does not visibly move.
+**Cheat Engine picker.** **Push to CE** emits the library as a Cheat Engine script with its own filterable picker window — a list you can filter, select from and teleport with, entirely inside CE. It is pushed via AOBMaker, or copied to the clipboard as paste-able CE XML without it; the script teleports through the DLL, so the DLL must be injected. **Save .lua** writes the same script to a file. **Push to CE (no DLL)** produces a picker that teleports by raw memory write, so the DLL does not have to be injected; it needs the **Standalone Trainer**'s Setup record and is therefore only available with the AOBMaker plugin connected (see [AOBMaker Integration](AOBMaker-Integration)). The no-DLL picker has no map check and is the weaker path — its offsets go stale when the game is patched, and on some games the coordinates change but the character does not visibly move.
 
-**Editing outside the app.** A generated script carries its coordinates in a fenced `@UE5CD:COORDS` block that you can hand-edit. Paste the whole script back into the box and press **Parse pasted script** (or **Import .lua…** for a file) to load it — only that block is read, and it goes through the same preview-then-**Apply import** flow as CSV. Field order does not matter and unknown keys are ignored.
+**Editing outside the app.** A generated script carries its coordinates in a fenced `@UE5CD:COORDS` block that you can hand-edit. Paste the whole script back into the box and press **Parse pasted script** (or **Import .lua…** for a file) to load it — only that block is read (the rest is never executed), and it goes through the same preview-then-**Apply import** flow as CSV. Field order does not matter and unknown keys are ignored.
 
 ### Keep Foreground *(experimental)*
 
-Forces the game to always behave as the foreground app so it doesn't idle/pause its game thread when unfocused (`t.IdleWhenNotForeground`). This keeps POV reads and UFunction invokes working on games that halt when backgrounded (e.g. Persona 3 Reload). **Force ON / OFF / ↻**, plus **Add to CE**.
+Forces the game to always behave as the foreground app so it doesn't idle/pause its game thread when unfocused (`t.IdleWhenNotForeground`). This keeps POV reads and UFunction invokes working on games that halt when backgrounded (e.g. Persona 3 Reload). Off by default. **Force ON / OFF / ↻**, plus **Add to CE**.
 
 ### Fly (no-gravity 3D flight) *(experimental)*
 
-Forces the pawn's CharacterMovement into `MOVE_Flying` and steers it with the keyboard (input is read *inside the game*, so keep the game window focused). Control is VIEW-relative. Pick a **keyboard preset** (WASD / numeric keypad / arrow keys) and a **speed**, then **Fly ON / OFF**. **Noclip** disables the character's collision so you fly through geometry (default keeps collision). A few games with an authoritative movement system (e.g. FF7 Rebirth) override the velocity and won't move.
+Forces the pawn's CharacterMovement into `MOVE_Flying` and steers it with the keyboard (input is read *inside the game*, so keep the game window focused). Control is VIEW-relative: you fly where the camera looks, and the up/down keys move straight up or down. Pick a **Keys:** preset (WASD / numeric keypad / arrow keys) and a speed (**50 – 20000 uu/s**, default 1200), then **Fly ON / OFF**. **Noclip (fly through walls)** disables the character's collision so you fly through geometry (default keeps collision); collision is restored when you turn Noclip or Fly off. A few games with an authoritative movement system (e.g. FF7 Rebirth) override the velocity and won't move.
 
 ### See-through (occluders) *(experimental)*
 
-Each tick traces a line from the camera along the view direction and, if the nearest thing in the way is world geometry (wall/pillar), makes it invisible. Enemies, NPCs and your own character are never hidden. **Pierce depth** sets how many nearest objects to hide (1 = the nearest, 2 = it plus the wall behind it, …). **See-through ON / OFF / ↻**, plus **Add to CE** (AOBMaker-only). On games that split collision and visible mesh into separate actors (e.g. FF7 Rebirth's `CollisionAssetActor`) the ray hits the invisible proxy, so it has no visible effect.
+Each tick traces a line from the camera along the view direction and, if the nearest thing in the way is world geometry (wall/pillar), makes it invisible. Enemies, NPCs and your own character are never hidden. **Pierce depth:** (1–10, default 1) sets how many nearest objects to hide (1 = the nearest, 2 = it plus the wall behind it, …); changing it while on applies immediately. **See-through ON / OFF / ↻**, plus **Add to CE** (AOBMaker-only). Turning it off needs the game running: a game that pauses when it loses focus un-hides the objects the moment you click back into it (the Keep Foreground card avoids the pause). On games that split collision and visible mesh into separate actors (e.g. FF7 Rebirth's `CollisionAssetActor`) the ray hits the invisible proxy, so it has no visible effect.
 
 ### Stealth Meter *(experimental)*
 
 Auto-finds a numeric "visibility / noise / detection / awareness" meter on the player pawn (and its owned components) and holds it at **0**, so detection that reads that meter never fills. Unreal has **no universal detection flag** — this only works when the game exposes such a reflected field. Click **Detect meter** (read-only — it shows the field it locked onto, e.g. `BP_Player_C::Visibility`, so you can verify it), then **Hold @0**; **Reset** releases it. If nothing is found, search the [Properties](Properties) tab (e.g. `visib`, `detect`, `noise`, `aware`) and Force a numeric field to 0 there instead. The hold applies across every live instance of the field's class (the badge shows how many). Single-player only.
 
-Global hotkeys for the experimental toggles (Keep Foreground ON/OFF, Fly toggle, See-through toggle). Bound the same way as **Hotkey Settings** (**Set**, then press the combo).
+### Experimental Hotkeys *(experimental)*
+
+Global hotkeys for the experimental toggles (Keep Foreground ON / OFF, Fly toggle, See-through toggle). Bound the same way as **Hotkey Settings** (**Set**, then press the combo). They are active only while the experimental features are enabled; turning those off unbinds them. Keep Foreground OFF doubles as an emergency key when the mouse is trapped in the game window.
 
 ### Standalone Trainer (no DLL) *(experimental)*
 
-Bakes this game's GWorld pointer chain + offsets into a self-contained Cheat Engine Lua trainer (Move Speed / Gravity / Super Jump / God Mode / coordinate TP) and pushes it into Cheat Engine via AOBMaker. It then runs **without the DLL**. Valid only for this exact game build — regenerate after a patch. Requires the AOBMaker plugin.
+**Export to CE (this game/version)** bakes this game's GWorld pointer chain + offsets into a self-contained Cheat Engine Lua trainer (Move Speed / Gravity / Super Jump / God Mode / coordinate TP) and pushes it into Cheat Engine via AOBMaker. It then runs **without the DLL**. Valid only for this exact game build — regenerate after a patch. Requires the AOBMaker plugin.
 
 ### Quick-jump navigation *(experimental)*
 
