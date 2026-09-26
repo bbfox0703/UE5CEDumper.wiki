@@ -50,7 +50,7 @@ The **Saved snapshots** list shows every capture for this game, with columns **L
 - **Delete Selected** / **Delete All** — remove snapshots (Delete All truncates + VACUUMs the DB to reclaim disk; **irreversible**).
 - **Open DB folder** — reveal this game's `snapshots.<pe_hash>.db` (in `%LOCALAPPDATA%\UE5CEDumper\Snapshots`) in the file browser. The database of a game you have not connected to for 21 days is deleted at startup to reclaim disk.
 
-**Min free disk:** is a safety net for every capture, manual or auto: the drive holding the snapshot database must have at least this much free space, or the capture is refused. It is set as a percentage of the drive **and** a GB floor (default 10 % / 50 GB), and the **smaller** of the two applies — e.g. a 1 TB drive needs 50 GB free, a 200 GB drive needs 20 GB. Set the percentage to 0 to rely on the GB floor alone.
+**Min free disk:** is a safety net for every capture, manual or auto: the drive holding the snapshot database must have at least this much free space, or the capture is refused. It is set as a percentage of the drive **and** a GB floor (default 10 % / 50 GB), and the **smaller** of the two applies — e.g. a 1 TB drive needs 50 GB free, a 200 GB drive needs 20 GB. A value of 0 switches that term off, so set the percentage to 0 to rely on the GB floor alone.
 
 ---
 

@@ -39,7 +39,7 @@ The **⚙ Pivot target** section (collapsible) chooses what to pivot. Pick a **S
 | **Snapshot Array** | A captured **struct array** (e.g. `Cargo`), chosen in **Array field:**, by its inner-key value. | **Key = inner-key value** — reorder- and session-immune. |
 | **DataTable** | A live game **DataTable** (use **🔄 Find DataTables** to list them; needs a live connection). | **Key = RowName** — zero-config, no discovery needed. |
 
-For the Snapshot sources, pick the **Snapshot** and filter the **Class** list (type to filter, then pick; space = AND, and the box remembers keywords that found classes). Then **Run Pivot**. To reach the underlying object, select a group and use **Open in Live Walker** / **Copy Address** (hands the group's representative instance to Cheat Engine), or **🌍** / **⚙** to Locate it in GWorld / GameEngine. These buttons work only when the pivoted results come from the current game session — an address from an earlier launch is stale.
+For the Snapshot sources, pick the **Snapshot** and filter the **Class** list (type to filter, then pick; space = AND, and the box remembers keywords that found classes). Then **Run Pivot**. To reach the underlying object, select a group and use **Open in Live Walker**, or **Copy Address** to hand the group's representative instance to Cheat Engine, or **🌍** / **⚙** to Locate it in GWorld / GameEngine. These buttons work only when the pivoted results come from the current game session — an address from an earlier launch is stale.
 
 ### Group by (key mode)
 
@@ -50,7 +50,7 @@ For the plain **Snapshot** source, **Group by** chooses how instances are keyed 
 
 ### From another tab: Pivot this property…
 
-Right-clicking a field in [Live Walker](Live-Walker), [Properties](Properties), [Value Search](Value-Search) (**📊 Pivot**) or [Interesting Properties](Interesting-Funcs-and-Props) offers **Pivot this property…**. It switches to this tab with the **Snapshot** source, selects that class in the newest snapshot and ticks the field as a value; then press **Run Pivot**. A field that is part of a struct array is pointed to the **Snapshot Array** source instead.
+Right-clicking a field in [Live Walker](Live-Walker), [Properties](Properties) or [Interesting Properties](Interesting-Funcs-and-Props) offers **Pivot this property…**; in [Value Search](Value-Search) it is the **📊 Pivot** row button. It switches to this tab with the **Snapshot** source, selects that class in the newest snapshot and ticks the field as a value; then press **Run Pivot**. A field that is part of a struct array is pointed to the **Snapshot Array** source instead.
 
 ---
 

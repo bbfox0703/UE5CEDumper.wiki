@@ -194,7 +194,7 @@ Each tick traces a line from the camera along the view direction and, if the nea
 
 ### Stealth Meter *(experimental)*
 
-Auto-finds a numeric "visibility / noise / detection / awareness" meter on the player pawn (and its owned components) and holds it at **0**, so detection that reads that meter never fills. Unreal has **no universal detection flag** — this only works when the game exposes such a reflected field. Click **Detect meter** (read-only — it shows the field it locked onto, e.g. `BP_Player_C::Visibility`, so you can verify it), then **Hold @0**; **Reset** releases it. If nothing is found, search the [Properties](Properties) tab (e.g. `visib`, `detect`, `noise`, `aware`) and Force a numeric field to 0 there instead. The hold applies across every live instance of the field's class (the badge shows how many). Single-player only.
+Auto-finds a numeric "visibility / noise / detection / awareness" meter on the player pawn (and its owned components) and holds it at **0**, so a detection gauge that reads that meter never fills up. Unreal has **no universal detection flag** — this only works when the game exposes such a reflected field. Click **Detect meter** (read-only — it shows the field it locked onto, e.g. `BP_Player_C::Visibility`, so you can verify it), then **Hold @0**; **Reset** releases it. If nothing is found, search the [Properties](Properties) tab (e.g. `visib`, `detect`, `noise`, `aware`) and Force a numeric field to 0 there instead. The hold applies across every live instance of the field's class (the badge shows how many). Single-player only.
 
 ### Experimental Hotkeys *(experimental)*
 
@@ -206,7 +206,7 @@ Global hotkeys for the experimental toggles (Keep Foreground ON / OFF, Fly toggl
 
 ### Quick-jump navigation *(experimental)*
 
-Right-click anywhere in the Teleport tab to pop up a menu of the tab's cards; click one to scroll straight to it. The list is built from the currently-visible cards, so hidden/experimental cards never appear.
+Right-click anywhere in the Teleport tab to pop up a menu of the tab's cards; click one to scroll straight to it. The list is built from the currently-visible cards, so hidden cards (for example experimental ones while experimental features are off) never appear.
 
 ---
 

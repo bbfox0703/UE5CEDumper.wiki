@@ -33,7 +33,7 @@ Tick the snapshots to include. The **oldest ticked snapshot is the baseline** (i
 
 Then **Run SPC** (**Refresh** reloads the snapshot list). With only two snapshots ticked a warning appears: a single direction matches very broadly and often hits the result cap (50,000 rows) — add a third snapshot to make the sequence discriminating.
 
-> A **hit → Addr / Live hands the *newest* ticked snapshot's live address to Cheat Engine** — the current one, so you can freeze it. The row buttons work only when that newest snapshot was captured in the current game session; an address from an earlier launch is stale.
+> A hit's **Addr / Live** buttons use the ***newest* ticked snapshot's live address** — the current one: **Addr** copies it for Cheat Engine so you can freeze it, **Live** opens it in Live Walker. The row buttons work only when that newest snapshot was captured in the current game session; an address from an earlier launch is stale.
 
 ### Results
 

@@ -39,7 +39,7 @@ Discover 結果的欄位：**Class · Property · Changed · Δ · Category · S
 | **Snapshot Array** | 快照中的某個**結構陣列**（例如 `Cargo`，在 **Array field:** 選擇），依陣列元素內的鍵值分組。 | **Key = 元素內的鍵值**，不受順序和遊戲重啟影響。 |
 | **DataTable** | 遊戲中執行中的 **DataTable**（用 **🔄 Find DataTables** 列出；需要連線到遊戲）。 | **Key = RowName**，不需要任何設定，也不用先找目標。 |
 
-使用 Snapshot 類的來源時，選擇 **Snapshot**，再篩選 **Class** 清單（輸入文字篩選後再選；空格代表 AND，欄位會記住曾經找到類別的關鍵字）。然後按 **Run Pivot**。想查看實際的物件時，選一組後按 **Open in Live Walker** / **Copy Address**（把該組的代表實例交給 Cheat Engine），或用 **🌍** / **⚙** 在 GWorld / GameEngine 中定位它。只有分析結果來自目前這次遊戲執行，這些按鈕才能用；之前執行時的位址已經失效。
+使用 Snapshot 類的來源時，選擇 **Snapshot**，再篩選 **Class** 清單（輸入文字篩選後再選；空格代表 AND，欄位會記住曾經找到類別的關鍵字）。然後按 **Run Pivot**。想查看實際的物件時，選一組後按 **Open in Live Walker**，或按 **Copy Address** 把該組的代表實例交給 Cheat Engine，或用 **🌍** / **⚙** 在 GWorld / GameEngine 中定位它。只有分析結果來自目前這次遊戲執行，這些按鈕才能用；之前執行時的位址已經失效。
 
 ### Group by（分組方式）
 
@@ -50,7 +50,7 @@ Discover 結果的欄位：**Class · Property · Changed · Δ · Category · S
 
 ### 從其他分頁送過來：Pivot this property…
 
-在 [Live Walker](Live-Walker-zh-TW)、[Properties](Properties-zh-TW)、[Value Search](Value-Search-zh-TW)（**📊 Pivot**）或 [Interesting Properties](Interesting-Funcs-and-Props-zh-TW) 的欄位上按右鍵，會有 **Pivot this property…**。它會切換到這個分頁，改用 **Snapshot** 來源，在最新的快照中選好那個類別，並把欄位勾成數值欄位；接著按 **Run Pivot** 即可。如果欄位屬於某個結構陣列，會提示您改用 **Snapshot Array** 來源。
+在 [Live Walker](Live-Walker-zh-TW)、[Properties](Properties-zh-TW) 或 [Interesting Properties](Interesting-Funcs-and-Props-zh-TW) 的欄位上按右鍵，會有 **Pivot this property…**；在 [Value Search](Value-Search-zh-TW) 則是每一列上的 **📊 Pivot** 按鈕。它會切換到這個分頁，改用 **Snapshot** 來源，在最新的快照中選好那個類別，並把欄位勾成數值欄位；接著按 **Run Pivot** 即可。如果欄位屬於某個結構陣列，會提示您改用 **Snapshot Array** 來源。
 
 ---
 

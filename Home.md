@@ -24,7 +24,7 @@
 | **[Object Tree](Object-Tree)** | The left-side hierarchy of all named UObjects; keyword filter; hand off a class to the **Instances** tab. |
 | **[Classes](Classes)** | The class-list browser — **Load** the game's UClasses, filter by name/super/package, then jump per class to **inst** / **Walk Class** / **Find Func**. |
 | **[Class Struct](Class-Struct)** | One class's full static layout — every UPROPERTY with offset, type, size, and the inheritance chain — no live instance needed. |
-| **[Instances](Instances)** | Find a class by class/object name, paste an address to reverse-look-up the object, and **Locate in GWorld** to check it's reachable in the live world. |
+| **[Instances](Instances)** | Find instances by class/object name, paste an address to reverse-look-up the object, and **Locate in GWorld** to check it's reachable in the live world. |
 | **[Live Walker](Live-Walker)** | The core browser — **Start from GWorld** (or **GameEngine**), drill into fields/pointers, edit values, the Options that change its behavior, and how it generates Cheat Engine data (**Copy CE XML** vs **Copy CE Field**). |
 | **[Options & CE Export Options](Options-and-CE-Export-Options)** | A per-item reference for the toolbar **⚙ Options** flyout (array/preview caps, drill depth, CE string length, locate depth) and Live Walker's **Options** menu (the *CE Export Options* — description format, chain folding, struct flattening, dedup): what each one does. |
 | **[Related](Related)** | A *helper* that, from one seed object, surfaces its directly-owned relations (class/outer, Controller↔Pawn, components, GAS ASC/AttributeSet) + 🎯 target detect — with its auxiliary-only limits spelled out. |
