@@ -1,113 +1,123 @@
 🌐 [English](Instances) · **繁體中文** · [日本語](Instances-ja-JP)
 
-# Instances (Instance Finder)
+# Instances（Instance Finder）
 
-**Instances** 分頁讓你透過類別名稱或物件名稱搜尋實時 UE5 物件圖譜、透過記憶體位址反向查找物件，以及檢查它們的欄位值。一旦找到實例，你可以瀏覽其欄位並將資料匯出至 Cheat Engine。
+**Instances** 分頁可以依類別名稱或物件名稱，在執行中遊戲的物件中搜尋；也可以從記憶體位址反查它屬於哪個物件，並查看物件的欄位值。找到實例後，可以瀏覽它的欄位，並把資料匯出到 Cheat Engine。
 
-## 按類別或物件名稱尋找實例
+有些分頁會直接幫您填好條件並執行搜尋：[Object-Tree](Object-Tree-zh-TW) 右鍵選單的 **Find Instances (Type)**、[Classes](Classes-zh-TW) 的 **inst**，以及 [Live-Walker](Live-Walker-zh-TW) 指標欄位上的 **inst**。
 
-使用頁面頂端的類別和物件名稱欄位來查詢實時遊戲。
+## 依類別或物件名稱找實例
 
-1. 在第一個欄位中輸入 **class name**（例如 `PlayerController`、`Character`）。預設為子字串比對；勾選 **Exact match** 以只比對整個名稱。
-2. （可選）在第二個欄位中輸入 **object name**（例如 `WB_HUD_MagicStone`）。搜尋不區分大小寫，並與類別欄位以 AND 方式組合 —— 兩者都必須符合結果。
-3. （可選）切換 **Newest first** 以從最高 InternalIndex 掃描（捕捉剛才生成的實例，如剛出現的敵人）。關閉時保持最舊優先（類別預設值 / 模板 / 最早的實例 —— 適合尋找藍圖的預設值）。
-4. 調整 **Max**（結果上限，100–50000；預設 5000）。遊戲端掃描總是詳盡的；這只限制返回的列表。如果你看到狀態中出現「⚠ capped」，請提高它。
-5. 點擊 **Search** 或按 Enter。
+用上方的類別名稱與物件名稱欄位查詢遊戲，兩者至少要填一個。
 
-結果會出現在下方的網格中。如果被截斷（「⚠ capped at N of max M」），請在類別篩選選取器 (⚑) 中 **exclude noise classes** —— 這會在遊戲中重新執行掃描，隱藏這些類別 —— 或提高 **Max**。
+1. 在第一個欄位輸入**類別名稱**（例如 `PlayerController`、`Character`）。預設是部分符合；勾選 **Exact match** 則必須完全相同（只對類別欄位有效）。
+2. （選用）在第二個欄位輸入**物件名稱**（例如 `WB_HUD_MagicStone`）。不分大小寫，和類別欄位是 AND 關係，兩者都要符合才會列出。類別欄位留空的話，就只依物件名稱搜尋。
+3. （選用）勾選 **Newest first**，會從 InternalIndex 最大的一端開始掃描，較容易抓到剛產生的實例（例如剛出現的敵人）。不勾選時從最舊的開始（類別預設物件、範本、最早產生的實例），適合用來找藍圖的預設值。
+4. 調整 **Max**（結果上限，100～50000，預設 5000）。遊戲端一定會掃描全部物件，這個值只限制傳回的筆數。狀態列出現「⚠ capped」時請調高。
+5. 按 **Search** 或 Enter。
 
-**提示：** **Newest first** 切換和 **Max** 上限經過調整，可以在實例生成後立即捕捉（避免提早截斷），並跳過系統雜物（UI 小工具、音效元件）。點擊 **Index** 欄位標題以按索引重新排序，如果你偏好不同的順序。
+結果會顯示在下方的表格中，狀態列會顯示類似「Found 42 instances (scanned 512,000, non-null …, named … (…%))」的訊息。如果清單被截斷（「⚠ capped at N of max M; exclude noise classes, or raise Max above M, or narrow」），可以用 **Class filter** 按鈕**排除雜訊類別**（遊戲端會排除這些類別後重新掃描），或調高 **Max**。
 
-## 暫時的用戶端篩選
+**小技巧：** 勾選 **Newest first** 可以避免剛產生的實例被上限截掉。不想讓系統雜項（UI 元件、音效元件）塞滿清單，請用 **Class filter**。想換個順序的話，按 **Index** 欄標題就能依索引重新排序。
 
-搜尋欄下方是標示為 **Filter results (Name / Class / Addr)** 的關鍵字篩選欄位。輸入空格分隔的搜尋詞條以縮小返回的列 *而不重新查詢遊戲* —— 詞條以 AND 方式跨越物件 Name、Class name 和 Address。此篩選只在已返回的集合內工作；若要恢復隱藏在結果上限後的實例，請使用類別篩選選取器或提高 **Max**。
+## Class filter（類別篩選）
 
-## 按位址尋找物件
+**Class filter** 按鈕（在 **Search** 旁邊）會把傳回的結果依類別分組。勾選某個類別就會隱藏它的列；按鈕上會顯示隱藏了幾個類別，狀態列旁也會出現「N hidden by filter」。類別的數量是依整次掃描統計的，所以即使某個類別的實例全都在上限之後，它仍會出現在清單中。**Auto-detect** 會預先勾選確定是引擎或系統雜訊的類別（UI 元件、音效、貼圖、材質、粒子、動畫實例、引擎 package），絕不會勾到遊戲玩法相關的類別；**Clear (show all)** 則全部還原。每次變更都會在遊戲端排除勾選的類別、重新執行同一個搜尋，所以原本被上限擋掉的列可能會重新出現。
 
-將位址貼入頂端的 **Address** 欄位（十六進位格式，例如 `0x7FF…` 或 `module.exe+offset`）。點擊 **Lookup** 或按 Enter。應用程式會反向查找該位址處的 UObject 並顯示：
+## 暫時性的 UI 端篩選
 
-- **Exact**：在該確切位址找到 UObject。
-- **Inside**：位址在物件的欄位內（位移 +0x...）。
-- **Contains**：位址在屬性內（通常在物件自身資料之後）。
-- **Backward**：在向後掃描期間找到（在 UObject 資料之後，可能是原始堆 / 原生資料）。
-- **Nearest** ⚠：位址處沒有 UObject —— 應用程式找到最近的一個。可能是原始堆 / 原生配置。點擊結果列以檢查它。
+搜尋列下方有一個關鍵字篩選欄位，標示為 **Filter results (Name / Class / Addr)**。輸入以空格分隔的關鍵字，就能縮小已傳回的結果，*不必再向遊戲查詢*。所有關鍵字都必須在物件名稱、類別名稱或位址中找得到（AND）。欄位會記住曾經找到結果的關鍵字，下次輸入時提示。這個篩選只作用在已傳回的結果上；要找回被上限擋掉的實例，請用 **Class filter** 或調高 **Max**。
 
-狀態行也顯示 `[scanned X/Y in Zms]` —— 如果出現「DEADLINE HIT」，掃描在完成所有物件之前逾時；重試以繼續。
+## 依位址找物件
 
-### 容器比對
+在 **Address (hex or module.exe+offset)** 欄位貼上位址（例如 `0x7FF…` 這樣的十六進位，或 `module.exe+offset`），再按 **Lookup** 或 Enter。UI 會反查這個位址所在的 UObject，按鈕旁的狀態會顯示：
 
-如果位址落在 **TArray** 緩衝區（陣列屬性）內，將在查找狀態下方出現單獨的部分，顯示所有容器擁有者物件。每列顯示：
+- **Exact UObject match**：這個位址剛好就是一個 UObject。
+- **Inside *名稱* (offset +0x…)**：位址落在該物件的欄位範圍內。
+- **Past *名稱* (offset +0x…) — backward scan**：位址在物件本身的資料之後，但遊戲端確認它是真正的子物件，所以仍會載入它的欄位。
+- **⚠ Not inside any UObject … Nearest is *名稱***：沒有任何 UObject 包含這個位址，很可能是堆積上的原始資料或原生配置的記憶體。會列出最近的物件，但不會自動開啟；要查看的話請點選結果那一列。
 
-| 欄位 | 意義 |
-|--------|---------|
-| Path | 從根到陣列元素的屬性路徑 |
-| Owner Class | 保有陣列的 UObject 類別 |
-| Inner | 陣列元素類型 |
-| Owner Addr | 擁有物件的位址 |
+不是有效十六進位的位址會被拒絕，顯示「Invalid address — expected hex (e.g. 0x7FF... or module.exe+RVA)」。
 
-每列動作（右側）：
+狀態列還會顯示 `[scanned X/Y in Zms]`。出現「DEADLINE HIT」表示掃描在檢查完所有物件前就逾時了，再試一次會接著掃。快速查詢找不到時，還會進行一次**深層**查詢，往多層容器裡找（例如 `SaveSlotList[1]…Tunes[N]`）。深層查詢在每個容器中最多只檢查 **Deep container scan cap** 個元素（在上方工具列的 **⚙ Options** 設定，見 [Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)），所以深層查詢找不到，不代表這個值一定不在任何容器裡；狀態列也會這樣提醒。
 
-- **Live** (⚡)：跳至 [Live-Walker] 中的擁有者。
-- **Addr** (⚡)：複製擁有者的位址。
-- **🌍** / **⚙**：從 GWorld 或 UGameEngine 進行路徑搜尋到擁有者，自動鑽入比對的容器元素。
+### 容器中的符合項目
 
-## 檢查欄位
-
-在結果網格中點擊實例以載入並在下方窗格中顯示其欄位。網格顯示：
+如果位址落在某個 **TArray** 的緩衝區（陣列屬性）裡，查詢狀態下方會出現 **Container matches** 區塊，列出所有擁有這個陣列的物件。每一列顯示：
 
 | 欄位 | 意義 |
 |--------|---------|
-| Offset | 物件內的十六進位位移 |
+| Path | 從起點到陣列元素的屬性路徑 |
+| Owner Class | 擁有這個陣列的 UObject 類別 |
+| Inner | 陣列元素的型別 |
+| Owner Addr | 擁有者物件的位址 |
+
+每一列右側的按鈕：
+
+- **Live**：在 [Live-Walker](Live-Walker-zh-TW) 開啟擁有者，狀態列會告訴您要往哪個欄位點進去。
+- **Addr**：複製擁有者的位址。
+- **🌍** / **⚙**：從 GWorld 或 UGameEngine 找出到擁有者的路徑，並自動點進符合的容器元素。
+
+## 查看欄位
+
+在結果表格點選一個實例，下方窗格就會載入並顯示它的欄位。表格有下列幾欄（按標題可以排序）：
+
+| 欄位 | 意義 |
+|--------|---------|
+| Offset | 在物件中的位移（十六進位） |
 | Name | 欄位名稱 |
-| Type | 欄位類型 |
-| Value | 解釋的值（標量、字串、指標等） |
-| Hex | 原始十六進位位元組 |
+| Type | 欄位型別 |
+| Value | 解讀後的值（純量、字串、指標等） |
+| Hex | 原始的十六進位位元組 |
 | Address | 欄位的絕對記憶體位址 |
 
-點擊任何欄位上的 **Addr** 以將其絕對位址複製到剪貼簿。
+按任一欄位的 **Addr**，就能把它的絕對位址複製到剪貼簿。
 
-### 欄位網格上方的動作按鈕
+### 欄位表上方的按鈕
 
-（只在選取實例時可見。）
+（只有選取了實例時才會出現。）
 
-- **Copy CE XML**：將實例匯出為 CE XML 指標鏈（複製到剪貼簿）。
-- **Open in Live Walker**：在 [Live-Walker] 分頁中開啟所選實例以進行詳細檢查和指標追蹤。
-- **🌍 Locate in GWorld**：尋找從 GWorld 到此實例的最短指標路徑。僅限可達物件。在 Live Walker 中顯示路徑。
-- **⚙ Locate in GameEngine**：與上述相同，但從實時 UGameEngine，可達 GWorld 未公開的引擎層物件。如果引擎未初始化，則不可用。
-- **🔗 Related**：在 [Related] 分頁中顯示相關物件（元件、GAS ASCs、控制器 ↔ 角色連結）。
+- **Copy CE XML**：把這個實例匯出成 CE XML 指標鏈（複製到剪貼簿）。
+- **Open in Live Walker**：在 [Live-Walker](Live-Walker-zh-TW) 分頁開啟選取的實例，做更詳細的查看與指標追蹤。
+- **🌍 Locate**：找出從 GWorld 到這個實例最短的指標路徑。只適用於找得到路徑的物件，結果顯示在 Live Walker。
+- **⚙**：Locate in GameEngine，作用同上，但改從執行中的 UGameEngine 開始找，可以找到 GWorld 找不到的引擎層物件。引擎還沒初始化時無法使用。
+- **🔗 Related**：在 [Related](Related-zh-TW) 分頁顯示相關物件（元件、GAS 的 ASC、Controller 與 Pawn 的連結）。
 
-## 尋找需要類別參數的函式
+## 找出以某個類別為參數的函式
 
-在網格中選取一個或多個實例並點擊 **⤋ Find Func**（右上方）以查看哪些 UFunctions 以所選實例的類別作為參數或返回值。這是包括原生函式的反射掃描。
+在表格中選取一個或多個實例（按住 Ctrl 或 Shift 點選），再按搜尋列上的 **⤋ Find Func**，就能看到哪些 UFunction 以這些實例的類別作為參數或回傳值。這是用反射資訊做的掃描，原生函式也包含在內。
 
-- 點擊 **⤋ Find Func** 以掃描所有可見實例。如果選取超過 25 個不同的類別，系統會提示確認（每個類別觸發完整的遊戲範圍掃描；共享一個類別的列重複使用一個）。
-- 點擊 **✕ Cancel** 以提早停止掃描。
-- 每個實例 **Find Func** 按鈕（每列右側，紫色文字）：只掃描該實例的類別。
+- 沒有選取任何列時，**⤋ Find Func** 會掃描所有目前顯示的實例。要掃描的不同類別超過 25 個時，會先跳出確認（每個類別都要掃描整個遊戲一次；同類別的列會共用同一次結果）。
+- 按 **✕ Cancel** 可以提早停止。
+- 已經有結果的列會略過；標示 **⚠ partial**（掃描時間用完）的列會重新掃描。
 
-結果出現在每列的 **Funcs** 欄中，在運行中按類別去重。
+結果會顯示在每一列的 **Funcs** 欄，例如「3 · SetHealth, Jump, …」（**N+** 表示實際數量可能比收集到的更多）。
 
-## 每個實例的內部動作（每列右側）
+## 每一列的按鈕（右側）
+
+除了 **Address**、**Name**、**Type**（類別）和 **Index** 欄之外，每一列還有：
 
 - **Addr**：複製實例的位址。
-- **AA**：產生 CE Auto Assembler 暫存器符號指令碼（複製到剪貼簿）。
+- **AA**：以實例目前的位址產生 CE Auto Assembler 的 registersymbol 指令碼，符號以類別命名（複製到剪貼簿）。
 - **Name**：複製物件名稱。
 - **Class**：複製類別名稱。
-- **Find Func**：只為此實例的類別尋找 UFunctions。
+- **Find Func**：只針對這個實例的類別開啟 **Functions taking class** 對話框（不會填入 **Funcs** 欄）。
 
-## 在實時物件圖譜中定位實例
+## 在物件關係中定位實例
 
-一旦找到實例，使用 **🌍 Locate in GWorld** 或 **⚙ Locate in GameEngine** 以驗證它在實時物件圖譜中是否可達：
+找到實例後，可以用 **🌍 Locate** 或 **⚙**（Locate in GameEngine）確認它在執行中的物件關係裡找得到：
 
-- **GWorld**：世界的角色及其元件。如果實例不在 GWorld 階層中，則靜默失敗。
-- **GameEngine**：實時 UGameEngine 及其下的所有內容 —— 引擎子系統、主控台、檢視區等。可達 GWorld 不公開的物件。
+- **GWorld**：遊戲世界中的 Actor 和它們的元件。大部分世界中的 Actor 都用這個。
+- **GameEngine**：執行中的 UGameEngine 以及它底下的一切，包括引擎子系統、主控台、Viewport 等，可以找到 GWorld 找不到的物件。
 
-兩個按鈕都從其根進行路徑搜尋到實例，並在 [Live-Walker] 中開啟路徑，停留在指向它的父層，以便你可以進入目標。
+兩個按鈕都會從各自的起點找到這個實例的路徑，並在 [Live-Walker](Live-Walker-zh-TW) 開啟。畫面會停在指向它的上一層物件，方便您自己點進目標。找不到路徑時，Live Walker 會顯示提示框說明原因。搜尋的層數由上方工具列 **⚙ Options** 裡的 **Locate in GWorld depth** 決定。
 
 ## 相關頁面
 
-- [Quick-Start](Quick-Start-zh-TW) —— 基本逐步解說
-- [Live-Walker](Live-Walker-zh-TW) —— 詳細物件檢查和指標追蹤
-- [Object-Tree](Object-Tree-zh-TW) —— 按階層瀏覽所有物件
-- [Value-Search](Value-Search-zh-TW) —— 按欄位值尋找物件
-- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-zh-TW) —— 函式和屬性的精選分析
-- [Home](Home-zh-TW) —— 文件索引
+- [Quick-Start](Quick-Start-zh-TW)：基本操作說明
+- [Live-Walker](Live-Walker-zh-TW)：詳細查看物件與追蹤指標
+- [Object-Tree](Object-Tree-zh-TW)：以階層方式瀏覽所有物件
+- [Classes](Classes-zh-TW)：瀏覽所有類別，按 **inst** 跳到這裡
+- [Value-Search](Value-Search-zh-TW)：依欄位值找物件
+- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-zh-TW)：整理過的函式與屬性分析
+- [Home](Home-zh-TW)：文件索引
