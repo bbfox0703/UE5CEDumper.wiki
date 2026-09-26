@@ -3,7 +3,7 @@
 
 # Proxy Deploy
 
-**Proxy Deploy** 分頁可以找出 Steam 上安裝的 UE 遊戲（或裝在任何磁碟上的 UE 遊戲）、把 Proxy DLL 放進各遊戲的資料夾，並統一管理多款遊戲的 Proxy 更新。這是不透過 Cheat Engine 就能把 UE5CEDumper 載入遊戲的建議做法：放好 Proxy DLL、照平常方式啟動遊戲，再用 UI 連線即可。
+**Proxy Deploy** 分頁可以找出 Steam 上安裝的 UE 遊戲（或裝在任何磁碟上的 UE 遊戲）、把 Proxy DLL 放進各遊戲的資料夾，並統一管理多款遊戲的 Proxy 更新。這是不透過 Cheat Engine 就能把 UE5CEDumper 載入遊戲的建議做法：放置 Proxy DLL 到正確資料夾位置、照平常方式啟動遊戲，再用 UI 連線即可。
 
 分頁上方有一段說明，依優劣列出把 DLL 載入遊戲的幾種方式：① 部署 Proxy DLL（就是這個分頁）；② **Inject into running game…**（見下文）；③ **Tools** 選單裡的 Cheat Engine 做法；④ 獨立的 `UE5CEDumper.CT`。
 
@@ -19,12 +19,12 @@
 
 | Proxy 類型 | 適用情況 |
 |---|---|
-| **version.dll**（建議） | **請先試這個。** 幾乎每個 Windows 程式都會載入 version.dll，所以能相容的遊戲最多。Proxy 啟動時只會開一條背景執行緒，掃描和具名管道伺服器都在這條執行緒上執行，而且要等 Windows 釋放 loader lock（載入 DLL 期間持有的鎖）之後才開始。這是預設選項。 |
+| **version.dll**（建議） | **請先試這個方法**：幾乎每個 Windows 程式都會載入 version.dll，所以能相容的遊戲最多。Proxy 啟動時只會開一條背景執行緒，掃描和具名管道伺服器都在這條執行緒上執行，而且要等 Windows 釋放 loader lock（載入 DLL 期間持有的鎖）之後才開始。這是預設選項。 |
 | **dinput8.dll** | 當 **version.dll** 和安裝程式的檢查或防竄改機制衝突時，改用這個。有些遊戲會先確認 version.dll 是不是 Windows 原本的檔案，才允許讀取存檔。如果放了 **version.dll** 之後遊戲讀不到存檔或無法執行，請改用 **dinput8.dll**。不過會匯入它的 UE 遊戲很少，所以通常不是正確的選擇。 |
 | **dxgi.dll** | 適用於主程式（EXE）**既不**匯入 **version.dll**、**也不**匯入 **dinput8.dll** 的 D3D11/D3D12 遊戲（例如部分 SQUARE ENIX 或 Bandai Namco 的遊戲）。所有 D3D11/D3D12 的 UE 遊戲都一定會匯入 **dxgi.dll**，所以前兩者載入不了的時候，這個通常還是可以。只用 Vulkan 或 OpenGL 的遊戲不適用。 |
-| **winmm.dll** | 備用選項。當 **dxgi.dll** 或 **version.dll** 這個檔名已經被別的東西*占用*時使用：ReShade 常常把自己裝成 dxgi.dll，有些遊戲或 mod 載入器也會自帶 version.dll。Proxy 必須用沒人占用的檔名才能運作。能匯入 winmm.dll 的遊戲和 dxgi.dll 相同，所以 dxgi 載入不了的遊戲，換成它也一樣不行。 |
+| **winmm.dll** | 備用選項。當 **dxgi.dll** 或 **version.dll** 這個檔名已經被別的東西*占用*時使用：ReShade 常常把自己偽裝成 dxgi.dll，有些遊戲或 mod 載入器也會自帶 version.dll。Proxy 必須使用沒人佔用的檔名、且原來就會進行載入的DLL才能運作。能匯入 winmm.dll 的遊戲和 dxgi.dll 相同，所以 dxgi 載入不了的遊戲，換成它也一樣不行。 |
 
-UI 上每個選項都有說明，滑鼠移過去就會顯示。
+UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示。
 
 選項按鈕旁邊的 **Suggest proxy** 核取方塊勾選後，遊戲清單會多出一個 **Suggested proxy** 欄（見下方〈[遊戲清單](#遊戲清單)〉）。有操作正在執行時，這些選項按鈕會暫時無法切換。
 
@@ -64,7 +64,7 @@ UI 上每個選項都有說明，滑鼠移過去就會顯示。
 
 ### 4. 部署到勾選的遊戲
 
-勾選好之後按 **Deploy**，Proxy DLL 就會被複製到各遊戲的 `Binaries/Win64/` 資料夾。完成後 UI 會顯示結果摘要（例如「Deployed: 5 success, 0 failed」）。
+勾選好之後按 **Deploy**，Proxy DLL 就會被複製一份到各遊戲的 `Binaries/Win64/` 資料夾。完成後 UI 會顯示結果摘要（例如「Deployed: 5 success, 0 failed」）。
 
 部署完成後，該遊戲的 Status 欄會顯示 **DeployedCurrent**，**Version** 欄則顯示目前安裝的 Proxy 版本。下次啟動遊戲時，Proxy DLL 就會自動載入。
 
@@ -79,7 +79,7 @@ UI 上每個選項都有說明，滑鼠移過去就會顯示。
 
 除了 **Game**、**Binaries Path**、**Status**、**Version**、**Details** 之外，清單還有兩欄可以幫忙判斷 Proxy 是否真的有作用：
 
-- **Loaded?**：UE5Dumper 是否*確實*在該遊戲中載入過。判斷方式是檢查 `%LOCALAPPDATA%\UE5CEDumper\Logs\` 底下有沒有這款遊戲自己的記錄檔資料夾。如果顯示 **DeployedCurrent**，這欄卻是「not observed」，代表檔案放好了、但 Proxy 從來沒有執行過，請換一種 Proxy 或改用注入。開頭出現「shared · 」表示清單中另一款遊戲也寫入同一個記錄檔資料夾（執行檔名稱相同），所以顯示的載入紀錄可能是那款遊戲的；「stale · 」表示那裡最新的記錄檔已經很舊了。
+- **Loaded?**：UE5CEDumper 是否*確實*在該遊戲中載入過。判斷方式是檢查 `%LOCALAPPDATA%\UE5CEDumper\Logs\` 底下有沒有這款遊戲自己的記錄檔資料夾。如果顯示 **DeployedCurrent**，這欄卻是「not observed」，代表檔案放好了、但 Proxy 從來沒有執行過，請換一種 Proxy 或改用注入。開頭出現「shared · 」表示清單中另一款遊戲也寫入同一個記錄檔資料夾（執行檔名稱相同），所以顯示的載入紀錄可能是那款遊戲的；「stale · 」表示那裡最新的記錄檔已經很舊了。
 - **Suggested proxy**（勾選 **Suggest proxy** 時才會出現）：建議部署的 Proxy，優先順序依序是：這個執行檔確認可用的類型（「confirmed working」）、您上次為這款遊戲選的類型（「last used」）、如果只用注入方式載入過就顯示「injection」，都沒有的話就是預設的 **version.dll**，並附上這個 EXE 還能載入的其他 Proxy 當作替代選項。這一欄本身不會更改您選的類型。
 
 ## 更新與重新部署
@@ -131,7 +131,7 @@ UI 上每個選項都有說明，滑鼠移過去就會顯示。
    - **dinput8.dll** 只對少數會載入它的遊戲有用。
    - **Suggested proxy** 欄會列出這個 EXE 能載入哪些 Proxy。
 
-   每種 Proxy 在 Windows 載入流程中被載入的時間點不同，這個不行，換一個可能就可以。換類型的方法：勾選遊戲、按 **Undeploy**，再選另一個選項按鈕，然後按 **Deploy**。
+   每種 Proxy 在 Windows 載入流程中被載入的時間點不同，這個 Proxy DLL 不行，換一個可能就可以成功。換類型的方法：勾選遊戲、按 **Undeploy**，再選另一個選項按鈕，然後按 **Deploy**。
 
 3. **所有 Proxy 都不行時**（EA 啟動器、Epic Games 啟動器，或防竄改保護很嚴格的遊戲）：
    - 遊戲的啟動器或反作弊機制可能會完全擋掉 Proxy DLL。
@@ -142,10 +142,10 @@ UI 上每個選項都有說明，滑鼠移過去就會顯示。
 
 UI 資料夾底下的 `proxy/` 子資料夾放著建置好的 Proxy DLL：
 
-- `proxy/version.dll`：選擇此類型時部署。
-- `proxy/dinput8.dll`：選擇此類型時部署。
-- `proxy/dxgi.dll`：選擇此類型時部署。
-- `proxy/winmm.dll`：選擇此類型時部署。
+- `proxy/version.dll`：UI 選擇 version.dll 類型時部署。
+- `proxy/dinput8.dll`：UI 選擇 dinput8.dll 類型時部署。
+- `proxy/dxgi.dll`：UI 選擇 dxgi.dll 類型時部署。
+- `proxy/winmm.dll`：UI 選擇 winmm.dll 類型時部署。
 
 右下角的 **Source DLL:** 會顯示目前所選類型的來源 DLL 版本。
 
