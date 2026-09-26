@@ -52,7 +52,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Cle
 
 - **`version.dll`** — 適用於大多數遊戲。先試這個。
 - **`dxgi.dll`**：遊戲能啟動、UI 卻**連不上**時使用，原因是這個 EXE 根本不會匯入 `version.dll`。**所有 D3D11/D3D12 的 UE 遊戲都會匯入 `dxgi`**，所以它載入很穩定。
-- **`winmm.dll`**：`dxgi.dll` 或 `version.dll` 這個檔名已經被 ReShade 或其他 mod 載入器占用時的備用選項。
+- **`winmm.dll`**：`dxgi.dll` 或 `version.dll` 這個檔名已經被 ReShade 或其他 mod 載入器佔用時的備用選項。
 - **`dinput8.dll`**：最後才考慮；會載入它的 UE 遊戲很少。
 
 > 💡 UI 的 **Proxy Deploy** 分頁可以掃描您的 Steam 收藏庫（或各個磁碟）、為每個遊戲建議適合的 Proxy，可以簡單的部署 DLL。詳見 [Proxy Deploy](Proxy-Deploy-zh-TW)。
@@ -101,7 +101,7 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 
 | 症狀 | 解決方式 |
 |---------|-----|
-| **UI 連不上（Proxy）** | Proxy 選錯了 → 改用 **`dxgi.dll`**（如果 `dxgi.dll` 這個檔名已被占用，就用 **`winmm.dll`**）。或是 Proxy 沒有放在*真正的* exe 旁邊 → 模組化建置的遊戲請放在 `Engine\Binaries\Win64\`。[Proxy Deploy](Proxy-Deploy-zh-TW) 分頁的 **Loaded?** 欄會顯示 DLL 是否曾經載入。 |
+| **UI 連不上（Proxy）** | Proxy 選錯了 → 改用 **`dxgi.dll`**（如果 `dxgi.dll` 這個檔名已被佔用，就用 **`winmm.dll`**）。或是 Proxy 沒有放在*真正的* exe 旁邊 → 模組化建置的遊戲請放在 `Engine\Binaries\Win64\`。[Proxy Deploy](Proxy-Deploy-zh-TW) 分頁的 **Loaded?** 欄會顯示 DLL 是否曾經載入。 |
 | **UI 連不上（CE）** | 確認已附加到遊戲的處理程序，而且 `init` 和 `Inject DLL` 兩個指令碼都已啟用；等掃描完成後再按 **Connect**。 |
 | **畫面是空的／沒有物件** | 掃描前請先**讀取存檔，進到遊戲主世界**。在標題畫面或選單時，引擎物件還沒有載入。 |
 | **EA / Epic 啟動器的遊戲** | Proxy 載入不了（啟動器限制了 DLL 搜尋路徑）→ 改用**方法 C（注入）**或**方法 B（Cheat Engine）**。 |

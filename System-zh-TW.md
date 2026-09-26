@@ -72,7 +72,7 @@ Dumper 在 GObjects 陣列中看到的 `UObject` 數量。可以快速確認陣�
 ## Diagnostics
 
 - **UI build / DLL build**：UI 與已注入 DLL 的建置編號，以及比對結果：**✓ matched**（相符），或 **⚠ DLL outdated — redeploy from Proxy Deploy tab (game must be closed)**。不相符代表注入的 DLL 是舊版，請到 [Proxy Deploy](Proxy-Deploy-zh-TW) 重新部署。（顯示 **⚠ DLL pre-dates build-number probe** 時，請當作是舊版。）
-- **AOBMaker plugin**：顯示 **● Connected**，或是 **○** 加上連不上的原因（例如 *AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*；或是 *AOBMaker pipe busy*，表示另一個程式占用了它唯一的連線）。HEX/ASM/SYM 按鈕（以及整個程式中其他推送到 AOBMaker 的功能）能不能用，就看這裡。
+- **AOBMaker plugin**：顯示 **● Connected**，或是 **○** 加上連不上的原因（例如 *AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*；或是 *AOBMaker pipe busy*，表示另一個程式佔用了它唯一的連線）。HEX/ASM/SYM 按鈕（以及整個程式中其他推送到 AOBMaker 的功能）能不能用，就看這裡。
 - **Run Self-Test**：自動挑一個 `KismetMathLibrary` 的輔助函式，以 static-native 的快速路徑呼叫，並檢查回傳值。這可以確認 **ProcessEvent hook** 裝在正確的 vtable 位置上，而所有函式呼叫都建立在這個 hook 之上。綠色訊息表示通過，紅色表示失敗。失敗時會說明可能的原因，例如 vtable 位置判斷錯誤（請在 `init-*.log` 中找 `VALIDATION FAILED`；重新部署 DLL 也無法解決），或是這款遊戲編譯該輔助函式的方式，讓它透過 ProcessEvent 呼叫時不會有任何作用。
 
 ---

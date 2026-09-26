@@ -15,7 +15,7 @@
 3. 在 CE 的外掛程式設定中，把這個 DLL 加入為 CE 外掛程式。
 4. 啟動遊戲並用 Cheat Engine 附加上去。UE5CEDumper 會自動偵測這條連線。
 
-頂端工具列有一個狀態標籤，會顯示 **AOBMaker · Connected**（外掛程式連得上）或 **AOBMaker · Offline**，旁邊的 **⟳** 按鈕可以重新偵測。各個跳轉與新增記錄的按鈕在按下時也會重新偵測，所以這個標籤只是讓您一眼看出狀態，不需要手動更新。離線時，狀態訊息（以及 **System** 分頁）會說明*原因*，例如 *AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*；或是 *AOBMaker pipe busy*，表示另一個程式占用了外掛程式唯一的連線。這種情況下再開一個 Cheat Engine 也沒有用，請關掉那個程式，再按 **⟳**。
+頂端工具列有一個狀態標籤，會顯示 **AOBMaker · Connected**（外掛程式連得上）或 **AOBMaker · Offline**，旁邊的 **⟳** 按鈕可以重新偵測。各個跳轉與新增記錄的按鈕在按下時也會重新偵測，所以這個標籤只是讓您一眼看出狀態，不需要手動更新。離線時，狀態訊息（以及 **System** 分頁）會說明*原因*，例如 *AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*；或是 *AOBMaker pipe busy*，表示另一個程式佔用了外掛程式唯一的連線。這種情況下再開一個 Cheat Engine 也沒有用，請關掉那個程式，再按 **⟳**。
 
 ---
 

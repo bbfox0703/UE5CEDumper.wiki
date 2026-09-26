@@ -22,7 +22,7 @@
 | **version.dll**（建議） | **請先試這個方法**：幾乎每個 Windows 程式都會載入 version.dll，所以能相容的遊戲最多。Proxy 啟動時只會開一條背景執行緒，掃描和具名管道伺服器都在這條執行緒上執行，而且要等 Windows 釋放 loader lock（載入 DLL 期間持有的鎖）之後才開始。這是預設選項。 |
 | **dinput8.dll** | 當 **version.dll** 和安裝程式的檢查或防竄改機制衝突時，改用這個。有些遊戲會先確認 version.dll 是不是 Windows 原本的檔案，才允許讀取存檔。如果放了 **version.dll** 之後遊戲讀不到存檔或無法執行，請改用 **dinput8.dll**。不過會匯入它的 UE 遊戲很少，所以通常不是正確的選擇。 |
 | **dxgi.dll** | 適用於主程式（EXE）**既不**匯入 **version.dll**、**也不**匯入 **dinput8.dll** 的 D3D11/D3D12 遊戲（例如部分 SQUARE ENIX 或 Bandai Namco 的遊戲）。所有 D3D11/D3D12 的 UE 遊戲都一定會匯入 **dxgi.dll**，所以前兩者載入不了的時候，這個通常還是可以。只用 Vulkan 或 OpenGL 的遊戲不適用。 |
-| **winmm.dll** | 備用選項。當 **dxgi.dll** 或 **version.dll** 這個檔名已經被別的東西*占用*時使用：ReShade 常常把自己偽裝成 dxgi.dll，有些遊戲或 mod 載入器也會自帶 version.dll。Proxy 必須使用沒人佔用的檔名、且原來就會進行載入的DLL才能運作。能匯入 winmm.dll 的遊戲和 dxgi.dll 相同，所以 dxgi 載入不了的遊戲，換成它也一樣不行。 |
+| **winmm.dll** | 備用選項。當 **dxgi.dll** 或 **version.dll** 這個檔名已經被別的東西*佔用*時使用：ReShade 常常把自己偽裝成 dxgi.dll，有些遊戲或 mod 載入器也會自帶 version.dll。Proxy 必須使用沒人佔用的檔名、且原來就會進行載入的DLL才能運作。能匯入 winmm.dll 的遊戲和 dxgi.dll 相同，所以 dxgi 載入不了的遊戲，換成它也一樣不行。 |
 
 UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示。
 
@@ -127,7 +127,7 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 
 2. **換一種 Proxy**：
    - **version.dll** 連不上或當掉 → 改用 **dxgi.dll**。
-   - **dxgi.dll** 這個檔名已經被 ReShade 或其他工具占用 → 改用 **winmm.dll**。
+   - **dxgi.dll** 這個檔名已經被 ReShade 或其他工具佔用 → 改用 **winmm.dll**。
    - **dinput8.dll** 只對少數會載入它的遊戲有用。
    - **Suggested proxy** 欄會列出這個 EXE 能載入哪些 Proxy。
 
@@ -162,7 +162,7 @@ UI 資料夾底下的 `proxy/` 子資料夾放著建置好的 Proxy DLL：
 | 部署時出現「File locked (game running?)」 | 遊戲還在執行，或有檔案正被開啟。請關閉遊戲，以及任何正在使用該資料夾的編輯器後再試一次。 |
 | 部署後 UI 連不上遊戲 | 請見上方〈Proxy 沒有載入，或導致遊戲當掉時〉。先看 **Loaded?** 欄，再試著換一種 Proxy。 |
 | Details 欄警告有多個 Proxy DLL | 同一款遊戲被放了兩個以上的 Proxy（例如 **version.dll** *和* **dinput8.dll**）。請按 **Undeploy** 全部移除，再只部署想用的那一個。 |
-| 遊戲顯示 **OtherProxy** | 有其他程式的 DLL 用了這個檔名。請改選檔名沒被占用的 Proxy 類型（例如 **winmm.dll**）；如果真的要覆蓋，再勾選 **Replace other tools' DLLs**（無法復原）。 |
+| 遊戲顯示 **OtherProxy** | 有其他程式的 DLL 用了這個檔名。請改選檔名沒被佔用的 Proxy 類型（例如 **winmm.dll**）；如果真的要覆蓋，再勾選 **Replace other tools' DLLs**（無法復原）。 |
 | 部署 Proxy 後遊戲當掉 | 這種 Proxy 可能和遊戲的載入機制衝突。請先 **Undeploy**，換一種 Proxy 類型後再部署。 |
 
 ## 相關頁面
