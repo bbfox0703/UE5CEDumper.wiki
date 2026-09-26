@@ -2,70 +2,75 @@
 
 # Live Funcs
 
-以「行為」為基礎的 UFunction 探索工具 — 掛勾 UObject::ProcessEvent，統計遊戲在一段錄製視窗內實際派發的每個 UFunction，讓真正的入口函式浮上檯面。
+即時的 ProcessEvent 呼叫記錄工具：在遊戲裡做一個動作，就能看到實際被觸發的 UFunction 有哪些，而且會排序，讓真正引發這個動作的進入點浮到最上面。
 
-## What This Tab Does
+## 這個分頁的用途
 
-這是一個 Live ProcessEvent Call Profiler。它會掛勾 UObject::ProcessEvent，並在你按下 Start／Stop 的錄製視窗內，統計遊戲派發的每一個 UFunction。
+這是**依行為**找 UFunction 的方法。它會掛鉤（hook）`UObject::ProcessEvent`，在按下 **● Start** 到 **■ Stop** 這段記錄期間，計算遊戲分派的每一個 UFunction 被呼叫了幾次。Interesting Funcs 分頁是依*名稱*替函式打分數；這個分頁則是依*行為*：不必猜哪個函式負責打開商店，直接在遊戲裡打開商店，分頁就會列出實際被觸發的 UFunction。名稱根本猜不到的遊戲專屬函式也找得到，而且會排序，讓*引發*這個動作的函式浮到最上面。
 
-它是 Interesting Functions 分頁（以「名稱」評分）的「行為」評分對應版本：與其靠函式名稱去猜，你在遊戲裡實際「執行一個動作」（開商店、衝刺、攻擊），本分頁就會顯示哪些 UFunction 真的被觸發，並加以排名，讓造成該動作的因果入口浮到最上方。它能找到那些名稱根本無從猜起、遊戲專屬的函式。
+開始記錄時會強制安裝遊戲執行緒上的 ProcessEvent 掛鉤，所以不需要先呼叫過任何函式：打開分頁、按 **● Start** 就可以。沒有基準記錄時，結果依呼叫次數由多到少排列。
 
-按下開始錄製會強制安裝 game-thread 的 ProcessEvent 掛勾，因此不需要事先做任何 invoke。
+## 操作流程
 
-## Workflow
+1. **建立基準記錄**：按 **● Start**，在遊戲裡站著不動幾秒，按 **■ Stop**，再按 **⚑ Set Baseline**。這會記下閒置時的參考資料（每一格畫面都會跑的 Tick、動畫等雜訊），並開啟 **Diff vs baseline** 模式。按鈕旁邊會顯示基準記錄裡有多少個函式；按 **Clear baseline** 會丟掉基準記錄，回到單純依呼叫次數排序。
+2. **記錄動作**：按 **● Start**，用 ALT-TAB 切到遊戲，只做**一個**動作（打開商店、衝刺、攻擊），再切回來按 **■ Stop**。
+3. **看差異**：只在做動作時才被觸發的列，會在 **Δ vs base** 欄標示 **NEW**（綠色）並排在最前面，接著是增加最多的。差異模式下 **New/changed only** 預設是開啟的，所以閒置時也以同樣頻率觸發的函式（也就是每格畫面的 Tick 雜訊）都會被藏起來；取消勾選就能看到完整的差異。
+4. **隱藏 UI 小工具**：打開選單或商店時，遊戲會*建立*它的 UI 小工具，這個小工具自己的方法會一口氣全部觸發，塞滿整個清單（在 **Kind** 欄標示 **UI**）。開啟 **Hide UI widgets** 就能把它們去掉，剩下的才是一直存在、負責*打開*它的函式（通常在 PlayerController、管理 UI 的子系統，或互動用的元件上）。
+5. **隱藏事件 / 委派**：`On*` 或回呼函式（在 **Type** 欄標示 **Event** 或 **Deleg**）是引擎在事情發生*之後*通知遊戲的反應，不是您可以呼叫來*讓*事情發生的函式。開啟 **Hide events/delegates**，就只留下主動執行動作的函式。
+6. **最早的排前面**：動作的進入點一定比它引發的反應*更早*執行，所以開啟 **Earliest first**（依 **Order** 欄由小到大排序），真正負責打開的函式就會浮到最上面。這是依因果關係、和名稱無關的判斷方式。
+7. **接著操作**：在某一列按 **Live**，會在 [Live-Walker](Live-Walker-zh-TW) 中，以一個存在中的實例開啟這個函式（沒有存在中的實例時改開 Class Struct），在那裡就能呼叫它。**Name** 會複製函式名稱。
 
-1. **Set Baseline** — 先按 **Start**，靜置不動幾秒，按 **Stop**，然後點 **Set Baseline**。這會擷取一份「閒置」參考基準並開啟 Diff 模式。
-2. 錄製動作 — 按 **Start**，ALT-TAB 切回遊戲，只執行「一個」動作，ALT-TAB 切回來，按 **Stop**。
-3. 判讀差異 — 只在動作期間才觸發的列會被標記為 NEW（綠色）；開啟 **New/changed only** 可隱藏每幀都會跑的 Tick 雜訊。
-4. **Hide UI widgets** — 開啟選單／商店會「建立」它的 widget，於是該 widget 自己的所有方法會同時觸發，把清單灌爆（在 Kind 欄標記為 "UI"）。把它們隱藏後，剩下的是那個常駐的「開啟者」（位於 PlayerController／某個 UI-manager subsystem／某個 interaction component 上）。
-5. **Hide events/delegates** — On*／callback 類函式（在 Type 欄標記為 Event／Deleg）是引擎「對」遊戲觸發的反應，而不是你去「呼叫」以促成該動作的函式。把它們隱藏後，剩下的是命令式的 "Call" 函式。
-6. **Earliest first** — 一個動作的入口點會「早於」它所觸發的那些反應被呼叫，因此依呼叫順序（Order 欄，遞增）排序會讓真正的開啟者浮到最上方。這就是那個與名稱無關的因果訊號。
-7. 動手 — 對某一列點 **Live**，即可在 Live Walker 中以一個 live instance 開啟該函式（若無 live instance 則退回 Class Struct），你可以在那裡對它做 invoke；**Name** 則複製函式名稱。
+**只會取回呼叫次數最多的前 300 個函式。**記錄到的函式比這個多時，狀態列會顯示 `(showing top 300 of N by count)`。因為留下的是次數*最多*的，很少被呼叫的函式可能會被截掉。如果連基準記錄都被截掉了，基準那一行會警告 **⚠ PARTIAL baseline**：這時某一列顯示 NEW，可能只是因為它在閒置時排在截斷線以下。在相信最上面幾列之前，請把記錄時間縮短，或先用篩選欄位縮小範圍。
 
-## Finding periodic timer callbacks (idle window)
+## 找出定時觸發的回呼（閒置記錄）
 
-上面的流程能找出某個**一次性**動作背後的函式。**反過來**，則能找出以**重複 timer** 觸發的函式——驅動冷卻、重生、持續傷害（DoT）tick，或週期性 AI 決策的那個 callback。
+上面的流程是找出**一次性**動作背後的函式。反過來也可以找出由**重複計時器**觸發的函式，例如控制冷卻時間、重生、持續傷害，或 AI 定期判斷的回呼。
 
-1. 進入你想檢查的狀態（例如站在持續傷害的區域裡，或某個數值會依 timer 回復的地方）。
-2. 按 **Start**，然後**靜置不動約 15–20 秒**——長到足以讓你關注的最慢 timer 至少觸發 ~4 次。
-3. 按 **Stop**，然後開啟 **Periodic only**。
+1. 先進入想觀察的狀態（例如站在會持續扣血的區域，或某個數值會定時回復的地方）。
+2. 按 **● Start**，然後**不動約 15～20 秒**，讓最慢的那個計時器至少觸發 4 次。
+3. 按 **■ Stop**，再開啟 **Periodic only**。
 
-留下來的，就是在每幀 Tick 範圍之外、以**規律節奏**觸發的函式——在 **Kind** 欄標記為 **Timer**，並在 **Period** 欄顯示測得的間隔。本分頁會量測每個函式到達間隔的規律性，因此每幀的 Tick（以及不規律、由輸入驅動的函式）都會被濾掉。實際例子：在某款 UE4 遊戲上做一次閒置錄製，從 ~90 個函式中標記出一個 Blueprint 的 `TryAttackEnable`，其穩定維持在 **~325 ms**——一個真正的 ~3 Hz timer。
+剩下的就是以**固定間隔**觸發、而且不屬於每格畫面 Tick 的函式，在 **Kind** 欄標示 **Timer**，**Period** 欄顯示量到的間隔。分頁會量測每個函式兩次觸發之間的間隔有多規律：至少要觸發 4 次、間隔穩定，而且週期大約在 40 毫秒到 30 秒之間，所以每格畫面的 Tick（以及不規律、由輸入觸發的函式）都會被過濾掉。例如在某款 UE4 遊戲閒置記錄時，從約 90 個函式中找出了一個 Blueprint 的 `TryAttackEnable`，穩定地每 **~325 毫秒**觸發一次，確實是約 3 Hz 的計時器。
 
-**限制：** 只有**綁定 UFUNCTION** 的 timer 才看得到（一個 Blueprint 的 *Set Timer by Event / Function Name*，或一個 dynamic-delegate timer）。native C++ 的 `SetTimer(this, &UClass::Method)` 會直接呼叫它的 callback 並**繞過 ProcessEvent**，因此永遠不會出現在這裡——與本分頁其餘部分相同的根本限制。
+**限制**：只看得到**綁定在 UFUNCTION 上**的計時器（Blueprint 的 *Set Timer by Event / Function Name*，或動態委派的計時器）。原生 C++ 的 `SetTimer(this, &UClass::Method)` 會直接呼叫回呼、**不經過 ProcessEvent**，所以永遠不會出現在這裡。這和這個分頁其他功能的根本限制相同。
 
-## Columns
+## 解讀結果：欄位說明
 
-- **Order** — 第一次觸發時在呼叫串流中的位置（越小＝越早＝越可能是入口點）
-- **Calls** — 觸發次數
-- **Δ vs base** — NEW，或當它比 baseline 觸發得更頻繁時顯示 +N
-- **Type** — Event／Deleg／Call／native（取自 FunctionFlags）
-- **Kind** — "Timer" 標記一個週期性 timer 節奏的 callback；"UI" 標記一個短命 widget 的方法
-- **Class**
-- **Function**
-- **Params**
-- **Period** — 對週期性函式，測得的觸發間隔（例如 `325 ms`、`1 s`）；否則留空
+| 欄 | 意義 |
+|---|---|
+| **Order** | 這個函式*第一次*觸發時，在整個呼叫順序中的位置。越小表示越早，越可能是進入點。 |
+| **Calls** | 記錄期間這個函式被觸發的次數。 |
+| **Δ vs base** | 閒置時從沒觸發過就顯示 **NEW**；比閒置時多就顯示 **+N**，比較少則顯示 **−N**。不在差異模式時是空白。 |
+| **Kind** | **Timer** 表示定時觸發的回呼；**UI** 表示暫時性的 UI 小工具方法。 |
+| **Type** | **Deleg** / **Event** / **Call**（BlueprintCallable）/ **native**，依 FunctionFlags 判斷。 |
+| **Class** | 擁有這個函式的類別。 |
+| **Function** | UFunction 名稱。 |
+| **Params** | 參數數量和總大小，例如 `2 (16B)`；沒有參數時是空白。 |
+| **Period** | 量到的平均觸發間隔（例如 `325 ms`、`1 s`）；只觸發過一次時是空白。 |
 
-## Limits — What It Can and Can't See
+篩選欄位可以縮小清單（不分大小寫；比對函式名稱和類別名稱，空格代表 AND），並會記住曾經找到結果的關鍵字。**Refresh** 會在不停止記錄的情況下重新取回次數：記錄中可以先偷看一下，停止後也可以再取一次。**Clear** 會清空結果清單和篩選欄位（不會停止正在進行的記錄）。**Live** 和 **Name** 是每一列的按鈕。記錄期間，篩選欄位旁邊會出現一個紅點。
 
-ProcessEvent 掛勾「只」能觀察到透過反射／Blueprint 派發的呼叫。一個 native C++ → native C++ 的呼叫對它是「不可見」的。
+## 限制：看得到與看不到的
 
-如果開啟 **Hide events/delegates** 後清單變空，代表該動作真正的入口點是 native（或是面板尚未完全出現 — 請持續錄製到它出現在畫面上為止）。這是以行為為基礎之探索的根本限制，不是 bug。
+ProcessEvent 掛鉤只看得到**透過反射或 Blueprint 分派**的呼叫。原生 C++ 直接呼叫原生 C++ 的情況，它完全**看不到**。如果開啟 **Hide events/delegates** 後清單變成空的，表示這個動作真正的進入點是原生程式碼（或是記錄時面板還沒完全出現；請一路記錄到它完整顯示在畫面上為止）。這是依行為找函式這種方法的根本限制，不是程式錯誤。
 
-對大多數 UE 遊戲（以 Blueprint 驅動的玩法）而言，動作對應的函式可以直接被找到。實際例子：某款遊戲是透過 native C++ 呼叫開啟商店，因此只看得到它的 Blueprint 事件 callback（On*）；另一款遊戲的商店則是一個以串流方式載入的選單關卡，能乾淨俐落地被找出來。
+大多數 UE 遊戲的玩法是由 Blueprint 驅動的，通常可以直接找到動作對應的函式。實際例子：某款遊戲是用原生 C++ 呼叫打開商店，所以只看得到它的 Blueprint 事件回呼（`On*`）；另一款遊戲的商店是一個串流載入的選單關卡，就能清楚地找出來。
 
-## If the Hook Won't Install
+## 掛鉤無法安裝時
 
-如果 **Start** 回報 PE 掛勾無法安裝（遊戲明明在跑，計數卻一直停在 0），代表 MinHook 無法在此行程中於 ProcessEvent 附近放置它的 trampoline。請切換到另一張地圖／場景後再按一次 **Start** — 關卡重新載入會重新洗牌記憶體，幾乎總能空出所需的空間。若問題持續，請重新啟動遊戲並重新注入。
+如果 **● Start** 無法安裝掛鉤，次數會一直是 0，狀態列會說明是下列三種情況中的哪一種：
 
-這與遊戲是否受支援無關；同一款遊戲在一個全新／載入方式不同的行程中通常都能正常掛勾。再次點 **Start** 也會重試安裝。
+- **已找到 ProcessEvent，但掛鉤沒有裝上**：可能是無法在它附近放置跳板程式碼（trampoline），或無法從存在中的物件解析出它的位址。請換到別的地圖或場景，再按一次 **● Start**（重新載入關卡會重新配置記憶體，幾乎都能騰出空間）；還是不行的話，重新啟動遊戲並重新注入。
+- **ProcessEvent 還沒解析出來**：通常是這個處理程序還沒執行過掃描（proxy DLL 只會啟動管道伺服器）。請先執行掃描，再按一次 **● Start**。
+- **這款遊戲的 ProcessEvent 偵測失敗**：請重新啟動遊戲並重新注入；重新部署 DLL 沒有幫助。
 
-## Notes
+`%LOCALAPPDATA%\UE5CEDumper\Logs\<遊戲處理程序>\` 裡的 `init-*.log` 會寫明是哪個原因。這和遊戲本身是否受支援無關：同一款遊戲換一個新啟動、或載入狀態不同的處理程序，通常就能正常掛上。
 
-錄製為選擇性啟用，閒置時幾乎沒有成本；離開本分頁會自動停止任何進行中的錄製。本分頁僅走 pipe（沒有 CE Lua／.CT）。清單上方有一個關鍵字篩選框（space = AND，同時比對 function 與 class 名稱）可縮小清單範圍。
+## 其他說明
 
-## Related
+記錄要手動開始，沒有在記錄時幾乎不佔資源。離開這個分頁時，正在進行的記錄會自動停止（「Recording auto-stopped (left the tab). Re-open and Refresh to see counts.」），和遊戲斷線時也一樣。這個分頁只透過具名管道（named pipe）運作，不使用 CE Lua 或 `.CT`。
 
-- [Interesting Functions & Properties](Interesting-Funcs-and-Props-zh-TW) — 以名稱為基礎的對應版本
-- [Live Walker](Live-Walker-zh-TW) — 對一個 live instance 呼叫已找到的函式
-- [Console](Console-zh-TW) — UFUNCTION(exec) 指令探索
+## 相關頁面
+- [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-zh-TW)：依名稱找函式的對應工具
+- [Live-Walker](Live-Walker-zh-TW)：在存在中的實例上呼叫找到的函式
+- [Console](Console-zh-TW)：找出 UFUNCTION(exec) 指令
