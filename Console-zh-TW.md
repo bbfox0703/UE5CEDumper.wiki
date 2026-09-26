@@ -15,7 +15,7 @@ Console 分頁會掃描 UFUNCTION(exec) 主控台指令，並透過 ProcessEvent
 3. **查看**：表格有 **Class** | **Command** | **Flags** | **Params** 四欄。點一下某一列即可選取，滑鼠移過去會顯示詳細資訊。
 4. **從表格執行**：按該列的 **Run**（或選取後按 **Run Selected**）即可執行。有參數的指令會開啟對話框讓您輸入；沒有參數的指令會直接執行。每一列還有：
    - **Live**：在 [Live Walker](Live-Walker-zh-TW) 開啟實作這個指令的類別。如果這個類別還沒有執行中的實例（UCheatManager 的子類別常常要等 PlayerController 產生後才會有），就改在 [Class Struct](Class-Struct-zh-TW) 開啟。
-   - **AA(B)**：開啟 **Copy AA Script (Baked)** 對話框，把這次呼叫寫成 Cheat Engine 的 Auto Assembler 指令碼，方便放進 table 分享（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。
+   - **AA(B)**：開啟 **Copy AA Script (Baked)** 對話框，把這次呼叫寫成 Cheat Engine 的 Auto Assembler 指令碼，方便放進 CE 表格（.CT）分享（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。
 5. **從命令列執行**：在輸入框輸入指令名稱（例如 `fly`；開頭的 `/` 會被忽略，所以輸入 `/fly` 也可以），再按 **Run**。名稱必須完全相同（不分大小寫）；如果有好幾個類別都有同名指令，會執行第一個符合的。
 6. **查看記錄**：最近執行過的指令會列在下方的 **Recent invocations** 面板，每一筆包含時間、`Class::Command`、**OK** / **Err** 標記、執行結果，以及可以重新執行的 **↻** 按鈕。重新執行時，已載入的指令清單必須還在。
 

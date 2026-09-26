@@ -107,7 +107,7 @@ UE5CEDumper 有**兩組各自獨立的設定**，分別決定它讀取哪些資�
 
 ### Flatten primitive-leaf structs
 
-**Flatten GAS attributes 的超集合。** 攤平**任何**其全部內容皆為基本數值（int / float / bool / enum）的未端節點 —— 例如 `Vector`（X/Y/Z）、`Rotator`，或單純的 `{Min, Max}` 組合 —— 壓平為和上一層同一個深度位置、例如變成 `Struct ▸ Field` 同層節點。如果結構裡有指標／物件、字串（`FString` / `FName` / `FText`）或容器，就保留原本的多層節點（透過指標取得的數值一律不會壓平）。
+**Flatten GAS attributes 的超集合。** 攤平**任何**其全部內容皆為基本數值（int / float / bool / enum）的末端節點 —— 例如 `Vector`（X/Y/Z）、`Rotator`，或單純的 `{Min, Max}` 組合 —— 壓平為和上一層同一個深度位置、例如變成 `Struct ▸ Field` 同層節點。如果結構裡有指標／物件、字串（`FString` / `FName` / `FText`）或容器，就保留原本的多層節點（透過指標取得的數值一律不會壓平）。
 
 ### Flatten leaf records (names/strings)
 

@@ -17,7 +17,7 @@
 **選項 1 — 下載最新版本（最簡單）：**
 從 **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** 下載最新的 `UE5CEDumper-vNNNN-win-x64.zip`，解壓縮到任何位置即可。
 
-**選項 2 — 從原始碼構建 (環境要先建置好)：**
+**選項 2 — 從原始碼建置 (環境要先準備好)：**
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Clean
 ```
