@@ -2,74 +2,74 @@
 
 # UE5CEDumper Wiki
 
-**UE5CEDumper** は C++ DLL + Cheat Engine Lua ブリッジの **Unreal Engine ダンパー** であり、**UE4 (4.11+)** および **UE5 (5.0 – 5.8)** に対応しています。グローバルエンジンポインタ (GObjects / GNames / GWorld) を特定し、ライブの `UObject` / `UStruct` 階層を走査して、すべてのデータを Avalonia GUI にストリーミング配信し、ブラウジング、インスタンス検索、Cheat Engine エクスポート機能を提供します — オフセットは **動的に** 検出され（ハードコードされない）、新しいゲームやエンジンマイナーバージョンは通常、変更なしで動作します。
+**UE5CEDumper** は、C++ の DLL と Cheat Engine の Lua ブリッジで構成された **Unreal Engine のダンパー** で、**UE4（4.11 以降）** と **UE5（5.0～5.8）** に対応しています。エンジンのグローバルポインター（GObjects / GNames / GWorld）を見つけ、実行中の `UObject` / `UStruct` の階層をたどり、すべてのデータを Avalonia の GUI に送って、閲覧、インスタンスの検索、Cheat Engine へのエクスポートに使えるようにします。オフセットは **動的に** 検出する（ハードコードは一切しない）ので、新しいゲームやエンジンのマイナーバージョンでも、たいていは変更なしで動作します。
+
+> 📌 **この Wiki は、ビルド 3560 の時点の内容を説明しています。** それ以降のビルドでは機能が追加または変更される場合がありますが、このドキュメントが追従しているとは限りません。
 
 ---
 
-> 📌 **この Wiki は build 2133 時点のドキュメントです。** 以降のビルドで追加・変更される機能には必ずしも追従しません。
-
 ## 📖 ページ
 
-**はじめ方**
+**使い始める**
 
 | ページ | 内容 |
-|--------|------|
-| **[Quick Start: Install & Run](Quick-Start-ja-JP)** | UE5CEDumper をゲームに組み込み、ライブデータを確認してください — **Proxy DLL**（Cheat Engine 不要、推奨）または **Cheat Engine DLL インジェクション**経由で。 |
-| **[Proxy Deploy](Proxy-Deploy-ja-JP)** | **Scan Steam** を使用してゲームを検出し、プロキシ DLL をデプロイします。更新・再デプロイしてください。最初に `version.dll` を試し、ロードできないか、ゲームがクラッシュする場合は別のプロキシ — または CE インジェクション — にフォールバックしてください。 |
+|------|----------------|
+| **[Quick Start: Install & Run](Quick-Start-ja-JP)** | UE5CEDumper をゲームに読み込ませ、実行中のゲームのデータを確認する方法です。**プロキシ DLL**（Cheat Engine は不要。推奨）、**Cheat Engine による DLL インジェクション**、すでに実行中のゲームへの注入（Cheat Engine も再起動も不要）のどれかを使います。 |
+| **[Proxy Deploy](Proxy-Deploy-ja-JP)** | **Scan Steam**（Steam 以外のゲームには **Scan Drives**）でゲームを検出し、4 種類のプロキシ DLL のどれかを配置します。更新、再配置、削除もできます。まず `version.dll` を試し、読み込まれない場合やゲームがクラッシュする場合は、別のプロキシ（または **Inject into running game…** や CE によるインジェクション）に切り替えます。 |
 
-**オブジェクトグラフのブラウジング**
+**オブジェクトグラフの閲覧**
 
 | ページ | 内容 |
-|--------|------|
-| **[Object Tree](Object-Tree-ja-JP)** | すべての名前付き UObject の左側の階層。キーワードフィルタリング。クラスを **Instances** タブに渡すことができます。 |
-| **[Classes](Classes-ja-JP)** | クラスリストブラウザ — UClass をゲームから **Load** し、名前・スーパークラス・パッケージでフィルタリング、クラスごとに **inst** / **Walk Class** / **Find Func** にジャンプできます。 |
-| **[Class Struct](Class-Struct-ja-JP)** | 1 つのクラスの完全な静的レイアウト — すべての UPROPERTY（オフセット、型、サイズ、継承チェーン）— ライブインスタンスは不要です。 |
-| **[Instances](Instances-ja-JP)** | クラス・オブジェクト名でクラスを見つけ、アドレスを貼り付けてオブジェクトを逆引きし、**Locate in GWorld** でライブワールドに到達可能かチェックします。 |
-| **[Live Walker](Live-Walker-ja-JP)** | コアブラウザ — **Start from GWorld**、フィールド/ポインタにドリルダウン、動作を変更するオプション、および Cheat Engine データの生成方法（**Copy CE XML** vs **Copy CE Field**）。 |
-| **[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** | 項目ごとのリファレンス：ツールバーの **⚙ Options** ポップアップ（配列/プレビュー上限、ドリル深度、CE 文字列長、ロケート深度）と Live Walker の **Options** メニュー（*CE Export Options* — 説明フォーマット、チェーン折りたたみ、構造体フラット化、重複排除）の各項目が何をするか。 |
-| **[Related](Related-ja-JP)** | 1 つのシードオブジェクトから直接所有する関係（クラス・外部、Controller↔Pawn、コンポーネント、GAS ASC/AttributeSet）と 🎯 ターゲット検出を表示する *ヘルパー* — 補助専用の制限事項を説明しています。 |
-| **[Dump Explorer](Dump-Explorer-ja-JP)** | 「Dump All」`.jsonl` に対する**オフライン**ブラウザ — 単一のキーワード検索ですべての class/property/function を横断し、**現在のゲームでライブ**（🡒 Jump / 🔍 Instances）vs 否に分割。ゲーム未接続でも使えます。 |
+|------|----------------|
+| **[Object Tree](Object-Tree-ja-JP)** | 名前を持つすべての UObject を表示する、左側の階層です。キーワードで絞り込み、クラスを **Instances** タブに引き継げます。 |
+| **[Classes](Classes-ja-JP)** | クラスの一覧のブラウザーです。**Load** でゲームの UClass を読み込み、名前、親クラス、パッケージで絞り込んでから、クラスごとに **inst** / **Walk Class** / **Find Func** に移動します。 |
+| **[Class Struct](Class-Struct-ja-JP)** | 1 つのクラスの静的な構造全体です。すべての UPROPERTY のオフセット、型、サイズと、継承のチェーンを表示します。生存中のインスタンスは必要ありません。 |
+| **[Instances](Instances-ja-JP)** | クラス名やオブジェクト名でクラスを探し、アドレスを貼り付けてオブジェクトを逆引きし、**Locate in GWorld** で実行中のワールドからたどり着けるかを確認します。 |
+| **[Live Walker](Live-Walker-ja-JP)** | 中心となるオブジェクトブラウザーです。**Start from GWorld**（または **GameEngine**）から始めてフィールドやポインターをドリルダウンし、値を編集します。動作を変える Options と、Cheat Engine 用のデータの生成方法（**Copy CE XML** と **Copy CE Field** の違い）も説明します。 |
+| **[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP)** | ツールバーの **⚙ Options** フライアウト（配列やプレビューの上限、ドリルダウンの深さ、CE の文字列長、検索の深さ）と、Live Walker の **Options** メニュー（*CE Export Options*。説明文の形式、チェーンの折りたたみ、構造体の平坦化、重複の排除）の、項目ごとの解説です。各項目の働きを説明します。 |
+| **[Related](Related-ja-JP)** | 1 つの起点のオブジェクトから、直接所有している関係（Class / Outer、Controller↔Pawn、コンポーネント、GAS の ASC / AttributeSet）を表示する *補助的な機能* で、🎯 によるターゲットの検出もあります。補助的な機能としての制限も明記しています。 |
+| **[Dump Explorer](Dump-Explorer-ja-JP)** | 「Dump All」でエクスポートした `.jsonl` を閲覧する **オフラインのブラウザー** です。1 つのキーワード検索ですべてのクラス、プロパティ、関数を探し、**現在のゲームで生存している** もの（🡒 Jump / 🔍 Instances）とそうでないものに分けて表示します。ゲームに接続していなくても使えます。 |
 
 **検索と分析**
 
 | ページ | 内容 |
-|--------|------|
-| **[Value Search](Value-Search-ja-JP)** | シングル値および複数値（グループ）スキャン、条件、**Locate in GWorld** — さらに **Native-C** データとは何か、なぜゲームに存在するのか、通常のスキャンでは見つからない理由について。 |
-| **[Properties](Properties-ja-JP)** | すべてのクラス全体で UPROPERTY フィールドを **名前で** 検索します（オプションの深いストラクト/コンテナ降下付き）— フィールドが「Health」と呼ばれることはわかっているが、どのクラスが所有しているかわからない場合。 |
-| **[Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP)** | スコア付き候補リストが存在する理由 — 何千もの手動スキャンの代わりに、テレポート/ダメージ/マネー関数、HP/ゴールド/ステータトプロパティに直接ジャンプします。 |
-| **[Console](Console-ja-JP)** | **UFUNCTION(exec)** コマンド（開発者がキュレートしたチートサーフェス）を発見し、ワンクリックで呼び出します — およびほとんどのエンジン `UCheatManager` チートがシッピングビルドで何もしない理由（本体がコンパイル出力される）、一方ゲーム固有のコマンドがしばしば機能し続ける理由について。 |
-| **[Live Funcs](Live-Funcs-ja-JP)** | **挙動ベース**の関数発見 — アクション（ショップを開く、ダッシュ）を実行したときにゲームが実際に呼び出す UFunction を記録し、原因となるエントリポイントを先頭にランク付けします — あるいはアイドルウィンドウの記録で**周期的なタイマー**コールバックをフラグ付けします。名前が推測できない場合の Interesting Functions の対になる存在。 |
+|------|----------------|
+| **[Value Search](Value-Search-ja-JP)** | 単一の値と複数の値（グループ）のスキャン、条件、**Locate in GWorld** を説明します。さらに、**Native-C** のデータとは何か、なぜゲームにそうしたデータがあるのか、通常のスキャンではなぜ見つからないのかも説明します。 |
+| **[Properties](Properties-ja-JP)** | すべてのクラスを対象に、UPROPERTY フィールドを **名前で** 検索します（必要に応じて、構造体やコンテナーの中まで深く探せます）。フィールドの名前が「Health」だとわかっていても、どのクラスが持っているかがわからない場合に使います。 |
+| **[Interesting Functions & Properties](Interesting-Funcs-and-Props-ja-JP)** | スコアを付けた候補の一覧がある理由を説明します。何千もの項目を手作業で調べる代わりに、テレポート、ダメージ、所持金に関する関数や、HP、ゴールド、ステータスのプロパティに直接たどり着けます。 |
+| **[Console](Console-ja-JP)** | **UFUNCTION(exec)** のコマンド（開発者が選別したチート機能の入り口）を見つけ出し、ワンクリックで呼び出します。エンジンの `UCheatManager` のチートの多くが Shipping ビルドでは何もしない理由（チートを実行する対象となる実体の CheatManager を、ゲームが作らないため）も説明します。一方、ゲーム固有のコマンドは、それでも動作することがよくあります。 |
+| **[Live Funcs](Live-Funcs-ja-JP)** | **動作に基づいて** 関数を見つけます。操作（ショップを開く、ダッシュする）を行ったときにゲームが実際に呼び出した UFunction を記録し、原因となった入り口を上位に順位付けします。何もしない間の記録で、**周期的なタイマー** のコールバックに印を付けることもできます。名前から推測できない場合に使う、Interesting Functions と対になる機能です。 |
 
-**ライブツール**
-
-| ページ | 内容 |
-|--------|------|
-| **[Teleport](Teleport-ja-JP)** | ライブのプレイヤーツールキット — pawn／カメラのポーズを読み、動き回り（markers、カーソル、座標、向いている方向、保存済みの **Coordinate Library**）、一般的なチート（God Mode、Move Speed、Gravity、Super Jump、Time Dilation）を強制、加えて Global Pointers → CE symbols と CE エクスポート。一部のカードは実験的です。 |
-
-**Cheat Engine 統合**
+**実行中のゲームで使うツール**
 
 | ページ | 内容 |
-|--------|------|
-| **[System](System-ja-JP)** | ステータスダッシュボード — 特定した **GObjects / GNames / GWorld** ポインタ（HEX/ASM/SYM プッシュ付き）、UE バージョンバッジ + override、オブジェクト数、build 一致チェック、AOBMaker ステータス、ProcessEvent セルフテスト、ライブ pipe トラフィックログ。 |
-| **[AOBMaker Integration](AOBMaker-Integration-ja-JP)** | オプションの AOBMaker CE プラグイン — Cheat Engine に直接プッシュされるフィーチャ vs **クリップボードにフォールバック**、および **AOBMaker のみ**（HEX/+CE/ASM/SYM、Freeze、ヘルパー Lua インジェクト、Teleport→CE）。 |
+|------|----------------|
+| **[Teleport](Teleport-ja-JP)** | 実行中のゲームで使うプレイヤー用ツールキットです。ポーンやカメラのポーズを読み取り、あちこちへ移動し（マーカー、カーソル、座標、向いている方向、保存した **Coordinate Library**）、よく使われるチート（God Mode、Move Speed、Gravity、Super Jump、Gravity Direction、Time Dilation、Debug Camera）を強制できます。Global Pointers → CE symbols と、CE へのエクスポートもあります。一部のカード（Coordinate Library、Fly、See-through など）は試験的な機能です。 |
 
-**上級（実験的）**
-
-> これらのタブは実験的で、デフォルトでは非表示です。
+**Cheat Engine との連携**
 
 | ページ | 内容 |
-|--------|------|
-| **[Detect Stats](Detect-Stats-ja-JP)** | dump メタデータのスコアリング（任意で snapshot の「値が下がった」シグナルで強化）によりプレイヤーの HP / MP / Gold プロパティを自動検出し、各々をライブゲームに対して確認します。低精度の候補リスト。 |
-| **[Snapshot](Snapshot-ja-JP)** | すべてのオブジェクトのすべての数値プロパティをディスクにキャプチャし、2 つの snapshot を **diff** するか複数の値を **group-match**（「HP↓、MaxHP 変化なし」向けの時間的 *Compare-with* 付き）。容量コントロール（Scope / Type / クォータ / max-size / estimate）で大きなゲームを抑制。 |
-| **[SPC Query](SPC-Query-ja-JP)** | *複数の* snapshot 上で Cheat Engine の「Unknown Initial Value + Increased/Decreased」を実行：値が一連の snapshot にわたって**方向チェーン**（Increased / Decreased / Unchanged / Changed）に従ったフィールド（またはフィールドのグループ）を、ゲーム再起動をまたいでも見つけます。 |
-| **[Class Pivot](Class-Pivot-ja-JP)** | 1 つのクラスのインスタンスを key（`ItemID`／同一性／複合 `Team·Slot`）でピボットし、グループごとにフィールドを射影 — キャプチャ済み snapshot 上の表計算。**🔍 Discover** がアクション前後で変わった (class, property) をランク付けするので、クラスを推測しなくて済みます。 |
+|------|----------------|
+| **[System](System-ja-JP)** | 状態をまとめたダッシュボードです。見つけた **GObjects / GNames / GWorld** のポインター（HEX / ASM / SYM で CE に送れます）、UE のバージョンのバッジと上書き、オブジェクト数、ビルドの一致、AOBMaker の状態、ProcessEvent のセルフテスト、パイプ通信のライブログ、ログフォルダーのメンテナンスを表示します。 |
+| **[AOBMaker Integration](AOBMaker-Integration-ja-JP)** | 任意で使う AOBMaker の CE プラグインについてのページです。どの機能が Cheat Engine に直接送り、どの機能が **クリップボードへのコピーに切り替わる** か、どの機能が **AOBMaker 専用** か（HEX / +CE / ASM / SYM、Freeze、補助 Lua の注入、Teleport → CE）を説明します。 |
 
-> この wiki は **Home** をインデックスとして使用します。上記の各トピックは独自のページです。
+**高度な機能（試験的）**
+
+> これらのタブは試験的な機能で、既定では非表示です。
+
+| ページ | 内容 |
+|------|----------------|
+| **[Detect Stats](Detect-Stats-ja-JP)** | ダンプしたメタデータをスコアリングして（必要に応じて、スナップショットの「値が減った」という手がかりでスコアを引き上げて）、プレイヤーの HP / MP / Gold のプロパティを自動で検出し、それぞれを実行中のゲームで確認します。精度の低い候補の一覧です。 |
+| **[Snapshot](Snapshot-ja-JP)** | すべてのオブジェクトのすべての数値プロパティをディスクにキャプチャし、2 つのスナップショットの **差分** を取ったり、複数の値を **グループで照合** したりします（「HP↓、MaxHP は変化なし」を探すための、以前のスナップショットと比べる *Compare-with* もあります）。容量の設定（Scope / Type / クォータ / 最大サイズ / 見積もり / 空き容量の安全策）で大規模なゲームでもサイズを抑えられ、**Auto snapshot** でタイマーによるキャプチャもできます。 |
+| **[SPC Query](SPC-Query-ja-JP)** | Cheat Engine の「Unknown Initial Value + Increased/Decreased」を、*N* 個のスナップショットに対して行います。一連のスナップショットを通して、値が **方向の連鎖**（Increased / Decreased / Unchanged / Changed）をたどったフィールド（またはフィールドのグループ）を、ゲームの再起動をまたいでも見つけられます。 |
+| **[Class Pivot](Class-Pivot-ja-JP)** | 1 つのクラスのインスタンスをキー（`ItemID`、同一性、複合キーの `Team·Slot`）でピボットし、グループごとにフィールドを射影します。キャプチャしたスナップショットや、実行中のゲームの DataTable に対する表計算のような機能です。**🔍 Discover** は、操作の前後で変化した (class, property) を順位付けするので、クラスを推測する必要はありません。 |
+
+> この Wiki は、**Home** を目次として使っています。上の各トピックは、それぞれ独立したページです。
 
 ---
 
 ## 🔗 その他
 
-- **[Repository README](https://github.com/bbfox0703/UE5CEDumper#readme)** — 完全なフィーチャリスト、スクリーンショット、テスト済みゲーム表。
-- **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** — プリビルド Windows x64 バイナリ。
-- リポジトリ内 **`docs/`** — ロードマップ、ヒント、パイププロトコル、エクスポート形式、技術ノート。
+- **[Repository README](https://github.com/bbfox0703/UE5CEDumper#readme)** — すべての機能の一覧、スクリーンショット、動作確認済みのゲームの一覧です。
+- **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** — ビルド済みの Windows x64 版のバイナリです。
+- リポジトリ内の **`docs/`** — ロードマップ、ヒント、パイプのプロトコル、エクスポートの形式、技術的なメモです。
