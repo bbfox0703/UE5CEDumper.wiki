@@ -2,7 +2,7 @@
 
 # UE5CEDumper Wiki
 
-**UE5CEDumper** は C++ DLL + Cheat Engine Lua ブリッジの **Unreal Engine ダンパー** であり、**UE4 (4.18+)** および **UE5 (5.0 – 5.8)** に対応しています。グローバルエンジンポインタ (GObjects / GNames / GWorld) を特定し、ライブの `UObject` / `UStruct` 階層を走査して、すべてのデータを Avalonia GUI にストリーミング配信し、ブラウジング、インスタンス検索、Cheat Engine エクスポート機能を提供します — オフセットは **動的に** 検出され（ハードコードされない）、新しいゲームやエンジンマイナーバージョンは通常、変更なしで動作します。
+**UE5CEDumper** は C++ DLL + Cheat Engine Lua ブリッジの **Unreal Engine ダンパー** であり、**UE4 (4.11+)** および **UE5 (5.0 – 5.8)** に対応しています。グローバルエンジンポインタ (GObjects / GNames / GWorld) を特定し、ライブの `UObject` / `UStruct` 階層を走査して、すべてのデータを Avalonia GUI にストリーミング配信し、ブラウジング、インスタンス検索、Cheat Engine エクスポート機能を提供します — オフセットは **動的に** 検出され（ハードコードされない）、新しいゲームやエンジンマイナーバージョンは通常、変更なしで動作します。
 
 ---
 
