@@ -2,7 +2,7 @@
 
 # Related
 
-**The Related tab** shows the objects directly connected to a seed object via fixed forward-owned relationships: its Class, Outer, Controller↔Pawn link, and owned components / GAS AbilitySystemComponent / AttributeSet. This is a **helper feature**, not an exhaustive reference graph — it walks only the relationships the panel explicitly collects and does NOT find every reverse reference.
+**The Related tab** shows the objects directly connected to a seed object via a fixed set of forward relationships (links the seed points along, not links pointing at it): its Class, Outer, Controller↔Pawn link, and owned components / GAS AbilitySystemComponent / AttributeSet. This is a **helper feature**, not an exhaustive reference graph — it walks only the relationships the panel explicitly collects and does NOT find every reverse reference.
 
 ## When to use it
 
@@ -103,7 +103,7 @@ Click a column header (**Relation**, **Object**, **Address**) to sort by that co
 
 ## What it does NOT find
 
-This panel is **intentionally limited** to forward-owned relationships:
+This panel is **intentionally limited** to forward relationships:
 
 - **No reverse references:** It does NOT find all objects that point AT the seed. Use **Find Refs** in [Live-Walker](Live-Walker) for that.
 - **Nothing it does not own:** Weak / soft / lazy pointers are followed only when they resolve to a loaded object, and like every other pointer they must still pass the ownership test.

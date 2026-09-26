@@ -39,7 +39,7 @@
 
 不是有效十六進位的位址會被拒絕，顯示「Invalid address — expected hex (e.g. 0x7FF... or module.exe+RVA)」。
 
-狀態列還會顯示 `[scanned X/Y in Zms]`。出現「DEADLINE HIT」表示掃描在檢查完所有物件前就逾時了，再試一次會接著掃。快速查詢找不到時，還會進行一次**深層**查詢，往多層容器裡找（例如 `SaveSlotList[1]…Tunes[N]`）。深層查詢在每個容器中最多只檢查 **Deep container scan cap** 個元素（在上方工具列的 **⚙ Options** 設定，見 [Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)），所以深層查詢找不到，不代表這個值一定不在任何容器裡；狀態列也會這樣提醒。
+狀態列還會顯示 `[scanned X/Y in Zms]`。出現「DEADLINE HIT」表示掃描在檢查完所有物件前就逾時了，再試一次會接著掃。快速查詢找不到時，還會進行一次**深層**查詢，往多層容器裡找（例如 `SaveSlotList[1]…Tunes[N]`）。深層查詢在每個容器中最多只檢查 **Deep container scan cap** 個元素（在上方工具列的 **⚙ Options** 設定，見 [Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)），所以深層查詢找不到，不代表這個位址一定不在任何容器裡；狀態列也會這樣提醒。
 
 ### 容器中的符合項目
 

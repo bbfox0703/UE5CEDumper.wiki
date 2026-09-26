@@ -39,7 +39,7 @@ Paste an address into the **Address (hex or module.exe+offset)** field (hex form
 
 An address that is not valid hex is rejected with "Invalid address — expected hex (e.g. 0x7FF... or module.exe+RVA)".
 
-The status line also shows `[scanned X/Y in Zms]`. If "DEADLINE HIT" appears, the scan timed out before completing all objects; retry to continue. When the quick lookup finds nothing, a **deep** pass also looks inside nested containers (e.g. `SaveSlotList[1]…Tunes[N]`); it probes at most **Deep container scan cap** elements per container (set in the top toolbar's **⚙ Options**, see [Options & CE Export Options](Options-and-CE-Export-Options)), so a deep miss is not proof that the value is in no container — the status says so.
+The status line also shows `[scanned X/Y in Zms]`. If "DEADLINE HIT" appears, the scan timed out before completing all objects; retry to continue. When the quick lookup finds nothing, a **deep** pass also looks inside nested containers (e.g. `SaveSlotList[1]…Tunes[N]`); it probes at most **Deep container scan cap** elements per container (set in the top toolbar's **⚙ Options**, see [Options & CE Export Options](Options-and-CE-Export-Options)), so a deep miss is not proof that the address is in no container — the status says so.
 
 ### Container Matches
 

@@ -39,7 +39,7 @@
 
 16 進として正しくないアドレスは、「Invalid address — expected hex (e.g. 0x7FF... or module.exe+RVA)」と表示されて受け付けられません。
 
-ステータス行には `[scanned X/Y in Zms]` も表示されます。「DEADLINE HIT」と表示された場合は、すべてのオブジェクトを調べ終わる前にスキャンが時間切れになっています。続けるには、もう一度実行してください。高速な検索で何も見つからない場合は、**深い** スキャンで入れ子になったコンテナーの中（例：`SaveSlotList[1]…Tunes[N]`）も調べます。ただし、コンテナー 1 つあたりに調べる要素は、最大で **Deep container scan cap** の数までです（上部ツールバーの **⚙ Options** で設定します。[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) を参照）。そのため、深いスキャンで見つからなくても、その値がどのコンテナーにもないとは限りません。ステータスにもその旨が表示されます。
+ステータス行には `[scanned X/Y in Zms]` も表示されます。「DEADLINE HIT」と表示された場合は、すべてのオブジェクトを調べ終わる前にスキャンが時間切れになっています。続けるには、もう一度実行してください。高速な検索で何も見つからない場合は、**深い** スキャンで入れ子になったコンテナーの中（例：`SaveSlotList[1]…Tunes[N]`）も調べます。ただし、コンテナー 1 つあたりに調べる要素は、最大で **Deep container scan cap** の数までです（上部ツールバーの **⚙ Options** で設定します。[Options & CE Export Options](Options-and-CE-Export-Options-ja-JP) を参照）。そのため、深いスキャンで見つからなくても、そのアドレスがどのコンテナーにもないとは限りません。ステータスにもその旨が表示されます。
 
 ### Container matches
 

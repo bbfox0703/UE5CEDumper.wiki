@@ -31,7 +31,7 @@ Results are sorted by **Score** (a relevance heuristic from the DLL scan, highes
 
 | Column | Meaning |
 |--------|---------|
-| **Score** | Heuristic relevance rank from the DLL scan; higher = more likely interesting. It adds up the class's field types, gives a bonus for gameplay parent classes and for larger property blocks, and penalises classes with no properties. |
+| **Score** | Heuristic relevance rank from the DLL scan; higher = more likely interesting. It sums a weight for each of the class's field types, gives a bonus for gameplay parent classes and for larger property blocks, and penalises classes with no properties. |
 | **Class** | UClass name (e.g. `Actor`, `BP_Enemy_C`). |
 | **Super** | Parent/super class name (e.g. `Actor`, `Character`). |
 | **Package** | UE package prefix: `/Game`, `/Script/Engine`, etc. |
