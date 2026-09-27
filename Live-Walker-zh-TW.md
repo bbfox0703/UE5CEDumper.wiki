@@ -8,7 +8,7 @@
 
 **Live Walker** 分頁一開始是空的。請依下列步驟開始：
 
-1. 按 **Start from GWorld**，列出遊戲世界中最上層的物件；或按 **Start from GameEngine**，從引擎物件（UEngine）開始，再往下查看 GameInstance、GameViewport、World。（從 GameEngine 開始時無法使用 AOB 匯出，匯出的是直接位址。）
+1. 在已經 `Connected` 的情況下，按 **Start from GWorld**，列出遊戲世界中最上層的物件；或按 **Start from GameEngine**，從引擎物件（UEngine）開始，再往下查看 GameInstance、GameViewport、World。（從 GameEngine 開始時無法使用 AOB 匯出，匯出的是直接位址。）
 2. 載入後，上方的**路徑列**（breadcrumb）會顯示目前的位置。按路徑上任何一段，就能跳回那一層。
 3. 下方的**欄位表**會列出目前物件的每個屬性：位移、名稱、型別、目前的值、十六進位值、位址；指標欄位還會顯示它指向的位址（**[Ptr]** 欄）。按欄位標題可以排序。
 
@@ -47,7 +47,7 @@
 
 ## 修改數值
 
-數值欄位（各種大小的 int、float、double）、**bool** 和**列舉**欄位，可以在 **Value** 欄上按兩下直接修改；bool 欄位會出現 true / false 的下拉式選單。按 Enter 寫入遊戲，按 Esc 取消。編輯期間自動重新整理會暫停；輸入到一半按 **Refresh**，會先把輸入的值寫入再重新讀取。修改 bool 之後，UI 會再讀一次：如果遊戲馬上又把它改回去，狀態列會警告這個欄位「may be recomputing this field」（遊戲可能一直在重新計算它）。指標、結構、字串、容器和推測出來的列都不能修改。
+數值欄位（各種位元長度的 int、float、double）、**bool** 和**列舉**欄位，可以在 **Value** 欄上按兩下直接修改；bool 欄位會出現 true / false 的下拉式選單。按 Enter 寫入遊戲，按 Esc 取消。編輯期間自動重新整理會暫停；輸入到一半按 **Refresh**，會先把輸入的值寫入再重新讀取。修改 bool 之後，UI 會再讀一次：如果遊戲馬上又把它改回去，狀態列會警告這個欄位「may be recomputing this field」（遊戲可能一直在重新計算它）。指標、結構、字串、容器和推測出來的列都不能修改。
 
 ## 搜尋欄位
 
