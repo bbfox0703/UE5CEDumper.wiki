@@ -14,7 +14,7 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Quick Start: Install & Run](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看即時資料——透過 **Proxy DLL**（建議使用，不需要 Cheat Engine）、**經Cheat Engine 進行 DLL 注入**，或直接注入已經在執行的遊戲（不需要 Cheat Engine，也不必重開遊戲）。 |
+| **[Quick Start: Install & Run](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入遊戲並查看即時資料——透過 **Proxy DLL**（建議使用，不需要 Cheat Engine）、**經Cheat Engine 進行 DLL 注入**，或使用 UE5DumpUI 直接注入已經在執行的遊戲（不需要 Cheat Engine，也不必重開遊戲）。 |
 | **[Proxy Deploy](Proxy-Deploy-zh-TW)** | 使用 **Scan Steam**（不在 Steam 的遊戲用 **Scan Drives**）偵測遊戲，並部署四種代理 DLL 之一；更新/重新部署/移除；先嘗試 `version.dll`，若無法載入或導致遊戲崩潰，則改用其他代理、**Inject into running game…** 或 CE DLL 注入。 |
 
 **瀏覽物件圖**
