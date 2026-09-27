@@ -47,7 +47,7 @@ After drilling into a field, a new breadcrumb entry is added so you can navigate
 
 ## Editing Values
 
-Double-click the **Value** cell of a numeric (int / float / double, all sizes), **bool** or **enum** field to edit it; bool fields offer a true/false dropdown. Press Enter to write the value into the game, Escape to cancel. Auto-refresh pauses while you edit. After a bool edit the field is read back: if the game immediately changed it again, the status line warns that it "may be recomputing this field". Pointers, structs, strings, containers and guessed rows cannot be edited.
+Double-click the **Value** cell of a numeric (int / float / double, all sizes), **bool** or **enum** field to edit it; bool fields offer a true/false dropdown. Press Enter to write the value into the game, Escape to cancel. Auto-refresh pauses while you edit, and pressing **Refresh** while typing writes the typed value first. After a bool edit the field is read back: if the game immediately changed it again, the status line warns that it "may be recomputing this field". Pointers, structs, strings, containers and guessed rows cannot be edited.
 
 ## Searching Fields
 
