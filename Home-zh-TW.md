@@ -14,7 +14,7 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[Quick Start: Install & Run](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入 (injection) 遊戲並查看即時資料——透過 **Proxy DLL**（建議使用，不需要 Cheat Engine）、**經Cheat Engine 進行 DLL 注入**，或使用 UE5DumpUI 直接注入已經在執行的遊戲（不需要 Cheat Engine，也不必重開遊戲）。 |
+| **[Quick Start: Install & Run](Quick-Start-zh-TW)** | 將 UE5CEDumper 注入 (injection) 遊戲並查看即時資料 —— 透過 **Proxy DLL**（建議使用，不需要 Cheat Engine）、**經Cheat Engine 進行 DLL 注入**，或使用 UE5DumpUI 直接注入已經在執行的遊戲（不需要 Cheat Engine，也不必重開遊戲）。 |
 | **[Proxy Deploy](Proxy-Deploy-zh-TW)** | 使用 **Scan Steam**（不在 Steam 的遊戲用 **Scan Drives**）偵測遊戲，並部署四種代理 DLL 之一；更新/重新部署/移除；先嘗試 `version.dll`，若無法載入或導致遊戲崩潰，則改用其他代理、**Inject into running game…** 或 CE DLL 注入。 |
 
 **瀏覽物件圖**
@@ -25,7 +25,7 @@
 | **[Classes](Classes-zh-TW)** | 類別清單瀏覽器：**Load** 遊戲的 UClass，依名稱、父類別、套件篩選，再從各個類別跳到 **inst** / **Walk Class** / **Find Func**。 |
 | **[Class Struct](Class-Struct-zh-TW)** | 某個類別的完整靜態結構宣告：每個 UPROPERTY 的位移、型別、大小，以及繼承鏈，不需要存在中的實例。 |
 | **[Instances](Instances-zh-TW)** | 依類別或物件名稱尋找，貼上位址反查是哪個物件，並用 **Locate in GWorld** 確認從目前的遊戲世界找得到它。 |
-| **[Live Walker](Live-Walker-zh-TW)** | 核心瀏覽器——**Start from GWorld**（或 **GameEngine**），能由GWorld逐步深入到欄位/指標、改變其內容，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
+| **[Live Walker](Live-Walker-zh-TW)** | 核心瀏覽器 —— **Start from GWorld**（或 **GameEngine**），能由GWorld逐步深入到欄位/指標、改變其內容，以及其如何產生 Cheat Engine 資料（**Copy CE XML** vs **Copy CE Field**）。 |
 | **[Options & CE Export Options](Options-and-CE-Export-Options-zh-TW)** | 逐項說明兩個設定選單裡每個項目的作用：工具列的 **⚙ Options** 彈出選單（陣列 / 預覽上限、深入層數、CE 字串長度、定位深度），以及 Live Walker 的 **Options** 選單（也就是 *CE Export Options*：描述格式、指標鏈收合、結構攤平、去除重複）。 |
 | **[Related](Related-zh-TW)** | 一個 *輔助工具*，設計上理念是目前選定的物件、由該物件出發，顯示其直接擁有的關係（類別/外部、Controller↔Pawn、元件、GAS ASC/AttributeSet）+ 🎯 目標偵測 —— 並說明其僅限輔助性的限制。 |
 | **[Dump Explorer](Dump-Explorer-zh-TW)** | 「Dump All」`.jsonl` 的**離線**瀏覽器：用一個關鍵字搜尋所有 class / property / function，並分成**目前遊戲中存在的**（🡒 Jump / 🔍 Instances）和不存在的。沒有連線遊戲也能用。 |
