@@ -42,7 +42,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Cle
 
 不需要用到 Cheat Engine。Windows 在遊戲啟動時會載入我們的 DLL。
 
-1. **放置一個 Proxy DLL。** 從 `proxy\` 複製單一檔案到遊戲的**可執行檔資料夾**（在遊戲 `.exe` 旁邊、一般在 Win64 資料夾）。**先從 `version.dll` 開始。**
+1. **放置一個 Proxy DLL。** 從 `proxy\` 複製單一檔案到遊戲的**可執行檔資料夾**（跟遊戲 `.exe` 同一個資料夾、一般在 Win64 資料夾、一般來說，遊戲安裝根目錄的那個 `.exe` 並不是真正最後執行的程式）。**先從 `version.dll` 開始。**
 2. **照平常方式啟動遊戲。** Proxy 會自動載入，並在背景啟動管道伺服器。
 3. **讀取存檔，進到遊戲主世界。** 這樣 UE 物件才會真正載入到記憶體中。
 4. **連線並掃描。** 執行 `UE5DumpUI.exe` → 按 **Connect** → 按 **Start Scan**。
@@ -105,7 +105,7 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 | **UI 連不上（CE）** | 確認已附加到遊戲的處理程序，而且 `init` 和 `Inject DLL` 兩個指令碼都已啟用；等掃描完成後再按 **Connect**。 |
 | **畫面是空的／沒有物件** | 掃描前請先**讀取存檔，進到遊戲主世界**。在標題畫面或選單時，引擎物件還沒有載入。 |
 | **EA / Epic 啟動器的遊戲** | Proxy 載入不了（啟動器限制了 DLL 搜尋路徑）→ 改用**方法 C（注入）**或**方法 B（Cheat Engine）**。 |
-| **找不到 GWorld** | 少數遊戲會用假的位址把 `GWorld` 藏起來。Dumper 會自動找回真正的位址，您也可以改從 **Object Tree** 或 **Instances** 分頁開始。 |
+| **找不到 GWorld** | 少數遊戲會用假的位址把 `GWorld` 藏起來。Dumper 會試著自動找回真正的位址，您也可以改從 **Object Tree** 或 **Instances** 分頁開始。 |
 
 ---
 
