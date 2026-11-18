@@ -35,10 +35,10 @@ A tick or a choice follows its function by name, so it still applies after the g
 
 Good to know:
 
-- Every new **● Start** in Live Funcs, traced or not, gives the previous unread trace back to the game. Read a trace before the next Start.
+- Every new **● Start** in Live Funcs, traced or not, discards the previous unread trace and frees its memory in the game. Read a trace before the next Start.
 - Once this tab has read a trace, the game's buffer is freed and the trace lives in this tab; **Load trace** then answers `The DLL holds nothing newer.` The trace on screen stays until the next one is read, also after the game disconnects. Export it to keep it.
 - Leaving the Live Funcs tab stops a running recording. Switching to **Call Trace** in the middle of a recording therefore stops it, and the tab then reads what it traced.
-- Turning the experimental features off gives an unread trace back to the game. Once the **Call Trace** tab has been opened, the experimental features stay on until the UI restarts.
+- Turning the experimental features off discards an unread trace and frees its memory in the game. Once the **Call Trace** tab has been opened, the experimental features stay on until the UI restarts.
 
 ## Trace settings (in Live Funcs)
 
@@ -47,7 +47,7 @@ The settings are in Live Funcs' capture settings; the top of this tab shows a re
 - The trace **Buffer** — the slider on the trace row, 32 to 512 MB. The buffer is held in the game's memory from **● Start** until this tab has read the trace. When it is full, the newest calls overwrite the oldest, so **■ Stop** keeps the calls just before it: a larger buffer keeps a longer stretch, at the cost of the game's memory. Beside the slider, an estimate says how long the buffer would last if every call were traced, at the last recording's call rate; ticked functions and **Leave out per-frame** make it last longer. A line below says what a buffer that fills costs in memory: the game's part from Start, and this UI's part while it loads the trace and after (this UI's figures are a reference measured on the developer's PC, as the line says). The line turns orange when that is more than the memory free now, and Start still runs. If the game cannot spare the memory, Start is refused and says so.
 - **Leave out per-frame** — leaves out of the trace the functions the previous recording found firing every frame (Tick and the like). What they call is still traced, and shows under their caller.
 - The snapshot **Buffer** — the slider on the **Parameters:** row, 8 to 128 MB. It holds the parameter copies, and the stacks too. Every chosen function keeps the same number of calls; once its share is full, its newest calls overwrite its oldest. The line under the row estimates how many calls each chosen function keeps, and turns orange when the busiest choice keeps less time than the trace does. If the buffer would keep too few calls for each function, the line says that Start will be refused: choose fewer functions or a larger buffer. A per-second budget also limits the parameter copies; a grey note says how many calls a second it will skip. **Choose shown rows** chooses every row the filter and check boxes leave on screen (rows without parameters are left out).
-- **Stack budget:** — **Standard** or **Low**, shown once a stack is chosen. A native stack costs far more than a parameter copy, so a per-second budget caps how many are taken. **Standard** takes at most 25 stacks a second for each chosen function and 50 a second in all; **Low** takes at most 12 and 25, for a slower PC or a game where a capture costs more. The budget keeps the first calls of each second, so a lower budget leaves more calls without a stack and takes less of the game's time. Each stack keeps up to 16 return addresses. The estimate line says about how many stacks a second the budget will take and how much of the game's time a second that costs; it turns orange above 2 ms a second. The stack budget is not remembered: the UI starts at **Standard** every time.
+- **Stack budget:** — **Standard** or **Low**, shown once a stack is chosen. A native stack costs far more than a parameter copy, so a per-second budget caps how many are taken. **Standard** takes at most 25 stacks a second for each chosen function and 50 a second in all; **Low** takes at most 12 and 25, for a slower PC or a game where a capture costs more. Within each second, the first calls get a stack until the budget is used up, so a lower budget leaves more calls without a stack and takes less of the game's time. Each stack keeps up to 16 return addresses. The estimate line says about how many stacks a second the budget will take and how much of the game's time a second that costs; it turns orange above 2 ms a second. The stack budget is not remembered: the UI starts at **Standard** every time.
 
 > ⚠ **Native stacks run on the game's own thread.** The dumper reads the stack in software, inside the hooked call — not as a debugger capture like Cheat Engine's — and the time is added to the game's frame. Many captures in one frame make that frame longer, which shows as stutter. The walk is guarded against the cases foreseen, but an unforeseen case could still stall or crash the game: **save first, and choose few functions.** Choosing a function that fires every frame asks first (**Take stacks of a per-frame function?**), once per connection.
 
@@ -84,7 +84,7 @@ What ran and where its code is, on what, when, and for how long:
 
 - the function, and the address of its UFunction object (the function's data, not its code);
 - for a native function, its native entry as a Cheat Engine address (`"Game.exe"+RVA`); a Blueprint function is marked as running in the interpreter;
-- the calling object (name, class and address), the thread, the start time, the duration, and how many calls were made inside it;
+- the object it was called on (name, class and address), the thread, the start time, the duration, and how many calls were made inside it;
 - under `Called from (outermost first):`, the chain of callers — the call stack at the UFunction level.
 
 ### Call stack
