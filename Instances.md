@@ -4,7 +4,7 @@
 
 The **Instances** tab lets you search the live UE5 object graph by class name or object name, reverse-look-up objects by memory address, and inspect their field values. Once you find an instance, browse its fields and export data to Cheat Engine.
 
-Other tabs can fill in the search and run it for you: **Find Instances (Type)** in the [Object-Tree](Object-Tree) right-click menu, **inst** in [Classes](Classes), and **inst** on a pointer field in [Live-Walker](Live-Walker).
+Other tabs can fill in the search and run it for you: **Find Instances (Type)** and **Find Instances (Type + Name)** in the [Object-Tree](Object-Tree) right-click menu, **inst** in [Classes](Classes) and [Value-Search](Value-Search), and **inst** on a pointer field in [Live-Walker](Live-Walker).
 
 ## Finding Instances by Class or Object Name
 
@@ -20,13 +20,15 @@ Results appear in the grid below, and the status line reads e.g. "Found 42 insta
 
 **Tip:** **Newest first** keeps the cap from cutting off instances that just spawned. To keep system cruft (UI widgets, sound components) from filling the list, use the **Class filter**. Click the **Index** column header to re-sort by index if you prefer a different order.
 
+The list includes **templates** on purpose: a class's default object (`Default__…`) and its subobjects, which hold a Blueprint's defaults. Other tabs pass templates over. Their buttons that open "an object of class X" (for example **Live** on [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props)) pick a live object of the class or a subclass, and Freeze and Force on [Properties](Properties) never write a template. To change a template's value anyway, find it here and edit it at its address, for example in [Live-Walker](Live-Walker).
+
 ## Class Filter
 
 The **Class filter** button (next to **Search**) groups the returned rows by class. Tick a class to hide its rows; the button shows how many classes are hidden, and a "N hidden by filter" note appears next to the status. The class counts cover the whole scan, so a class whose instances all sit past the cap still appears in the list. **Auto-detect** pre-ticks classes that are provably engine/system noise (UI widgets, sound, textures, materials, particles, anim instances, engine packages) — never your gameplay classes — and **Clear (show all)** restores everything. Each change re-runs the same search in the game with the ticked classes excluded, so rows that were hidden past the cap can come back.
 
 ## Temporary Client-Side Filter
 
-Below the search bar is a keyword filter box labeled **Filter results (Name / Class / Addr)**. Type space-separated search terms to narrow the returned rows *without re-querying the game* — terms are ANDed across object Name, Class name, and Address. The box remembers keywords that found something and suggests them again. This filter only works within the already-returned set; to recover an instance hidden past the result cap, use the **Class filter** or raise **Max**.
+Below the search bar is a keyword filter box labeled **Filter results (Name / Class / Addr)**. Type space-separated search terms to narrow the returned rows *without re-querying the game* — terms are ANDed across object Name, Class name, and Address. The box remembers keywords that found something and suggests them again. The grid keeps your place while you type: rows you selected stay selected and on screen, and clearing the keyword brings the first selected row to the top. This filter only works within the already-returned set; to recover an instance hidden past the result cap, use the **Class filter** or raise **Max**.
 
 ## Finding Objects by Address
 
@@ -56,6 +58,7 @@ Per-row actions (right side):
 
 - **Live**: open the owner in [Live-Walker](Live-Walker); the status tells you which field to drill into.
 - **Addr**: copy the owner's address.
+- **HEX**: show the owner in Cheat Engine's hex view.
 - **🌍** / **⚙**: path-search from GWorld or UGameEngine down to the owner, auto-drilling into the matched container element.
 
 ## Inspecting Fields
@@ -71,7 +74,17 @@ Click an instance in the results grid to load and display its fields in the bott
 | Hex | Raw hex bytes |
 | Address | Absolute memory address of the field |
 
-Click **Addr** on any field to copy its absolute address to clipboard.
+Each field row has three buttons:
+
+- **Addr**: copy the field's absolute address to the clipboard.
+- **HEX**: show the field in Cheat Engine's hex view.
+- **+CE**: add the field to Cheat Engine's address list as a record of its type.
+
+**HEX** (here, on instance rows and on container matches) and **+CE** need the AOBMaker plugin in Cheat Engine and are disabled without it; see [AOBMaker Integration](AOBMaker-Integration).
+
+### Type Definitions
+
+A class or struct object (one whose class is `Class`, `BlueprintGeneratedClass`, `WidgetBlueprintGeneratedClass` or `ScriptStruct`) is a type definition. When you select one, the bottom pane shows its member layout, and the status line reads "ℹ This is a type definition (its member layout), not a live object: its rows have no address and no value, so they cannot be edited, frozen or exported as data." The rows have no **Address**. **Copy CE XML**, and **Addr**, **HEX** and **+CE** on a field row, do nothing there and say why, for example "⚠ Copy CE XML: nothing done — this is a type definition (its member layout), not a live object, so there is no data at these offsets."
 
 ### Action Buttons Above the Fields Grid
 
@@ -80,12 +93,12 @@ Click **Addr** on any field to copy its absolute address to clipboard.
 - **Copy CE XML**: export the instance as a CE XML pointer chain (copied to clipboard).
 - **Open in Live Walker**: open the selected instance in the [Live-Walker](Live-Walker) tab for detailed inspection and pointer-chasing.
 - **🌍 Locate**: find the shortest pointer path from GWorld down to this instance. Reachable objects only. Shows the path in Live Walker.
-- **⚙**: Locate in GameEngine — same as above but from the live UGameEngine, reaching engine-layer objects that GWorld doesn't expose. Not available if the engine isn't initialized.
+- **⚙**: Locate in GameEngine — same as above but from the live UGameEngine, reaching engine-layer objects that GWorld doesn't expose. If the live UGameEngine cannot be found, Live Walker says so.
 - **🔗 Related**: show related objects (components, GAS ASCs, controller↔pawn links) in the [Related](Related) tab.
 
 ## Finding Functions That Take a Class Parameter
 
-Select one or more instances in the grid (Ctrl/Shift-click) and click **⤋ Find Func** (in the search bar) to see which UFunctions take their classes as a parameter or return value. This is a reflection scan that includes native functions.
+Select one or more instances in the grid (Ctrl/Shift-click) and click **⤋ Find Func** (in the search bar) to see which UFunctions take their classes as a parameter or return value. This is a reflection scan that includes native functions. Only a function's real parameters and return value are matched; a Blueprint function's local variables do not count.
 
 - With no rows selected, **⤋ Find Func** scans all visible instances. If more than 25 distinct classes would be scanned, you'll be prompted to confirm (each class triggers a full game-wide scan; rows sharing a class reuse one).
 - Click **✕ Cancel** to stop the scan early.
@@ -97,8 +110,9 @@ Results appear in the **Funcs** column of each row, e.g. "3 · SetHealth, Jump, 
 
 Besides **Address**, **Name**, **Type** (class) and **Index**, each row has:
 
-- **Addr**: copy the instance's address.
-- **AA**: generate a CE Auto Assembler register-symbol script for the instance's current address, named after its class (copied to clipboard).
+- **Addr** (under **Copy Address**): copy the instance's address.
+- **HEX** (beside **Addr**): show the object in Cheat Engine's hex view.
+- **AA** (under **Copy CE AA Script**): generate a CE Auto Assembler script that registers the instance's current address as a symbol named after its class. With the AOBMaker plugin connected, the script goes straight into Cheat Engine's address list, unticked: tick it to register the symbol. Otherwise it is copied to the clipboard for you to paste into the address list. If Cheat Engine does not take the script, it is copied too; the status line says which happened.
 - **Name**: copy the object name.
 - **Class**: copy the class name.
 - **Find Func**: open the **Functions taking class** dialog for just this instance's class (it does not fill the **Funcs** column).
@@ -120,4 +134,5 @@ Both buttons path-search from their root to the instance and open the path in [L
 - [Classes](Classes) — browse every class and jump here with **inst**
 - [Value-Search](Value-Search) — find objects by field values
 - [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props) — curated analysis of functions and properties
+- [AOBMaker-Integration](AOBMaker-Integration) — what **HEX**, **+CE** and the **AA** push need
 - [Home](Home) — documentation index
