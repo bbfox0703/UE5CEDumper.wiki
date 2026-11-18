@@ -27,7 +27,7 @@
 - 掃描時的進度列
 - 狀態文字（例如「5 related object(s).」）
 
-如果走訪不得不提早停止，狀態列會說明原因，例如「⚠ Not the whole graph: it ran out of its 8 s time budget, so owned objects past that point were not examined.」（8 秒的時間用完了，之後的子物件沒有檢查到）。其他可能的原因包括：清單達到 128 列的上限、所屬的子物件達到 128 個、遇到非常大的容器（已追蹤 20 萬個指標），或是被取消。
+如果走訪不得不提早停止，狀態列會說明原因，例如「⚠ Not the whole graph: it ran out of its 8 s time budget, so owned objects past that point were not examined.」（8 秒的時間用完了，之後的子物件沒有檢查到）。其他可能的原因包括：清單達到 128 列的上限、屬於起點物件的子物件達到 128 個、遇到非常大的容器（已追蹤 20 萬個指標），或是被取消。
 
 ### 3.（選用）自動偵測目前的目標
 
@@ -80,7 +80,7 @@
 | **Live**（Open in Live Walker） | 直接在 [Live-Walker](Live-Walker-zh-TW) 分頁開啟這個物件，逐一查看欄位並往下展開。 |
 | **finder**（Find Instances） | 開啟 [Instances](Instances-zh-TW) 分頁，搜尋這個物件所屬類別的所有實例。 |
 | **Addr**（Copy Address） | 把這個物件的位址複製到剪貼簿，並顯示狀態訊息。 |
-| **HEX** | 在 Cheat Engine 的十六進位檢視中顯示這個物件；狀態列會說明 Cheat Engine 跳到了哪裡，或為什麼沒有跳過去。需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛；沒有外掛時，這個按鈕會停用。 |
+| **HEX** | 在 Cheat Engine 的十六進位檢視中顯示這個物件；狀態列會說明 Cheat Engine 跳到了哪裡，或為什麼沒有跳過去。需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛；沒有外掛時，這個按鈕會禁用。 |
 
 ## 欄位與排序
 
@@ -135,7 +135,7 @@
 - **Outer 鏈損壞**：某個物件的 Outer 指標無效或指向已釋放的記憶體時，走訪可能會提早停止。
 - **沒有使用 GAS**：不使用 GAS 的遊戲不會出現 AbilitySystem / AttributeSet 列（走訪時會略過）。
 - **層數太深（最多 3 層）**：遊戲把元件放在超過 3 層深的地方時，就找不到。
-- **走訪上限**：最多 128 列、128 個所屬的子物件、8 秒的時間，以及追蹤 20 萬個指標；碰到任何一個上限，狀態列都會說明。
+- **走訪上限**：最多 128 列、128 個屬於起點物件的子物件、8 秒的時間，以及追蹤 20 萬個指標；碰到任何一個上限，狀態列都會說明。
 
 ## 另請參閱
 
