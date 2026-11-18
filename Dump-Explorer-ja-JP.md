@@ -20,7 +20,7 @@
 
 ## ダンプの内容（と、ここに表示される行の意味）
 
-「Dump All」でエクスポートした内容は、ゲームの **型のメタデータ** です。すべてのクラス（`UClass`）、構造体、列挙型の静的な構造が含まれます。プロパティ（オフセットと型を含む）、関数とその引数、列挙型の値です。そのため、ここに表示される行はすべて **型の定義** で、生存中のインスタンスではありません。
+「Dump All」でエクスポートした内容は、ゲームの **型のメタデータ** です。すべてのクラス（`UClass`）、構造体、列挙型の静的な構造が含まれます。具体的には、プロパティ（オフセットと型を含む）、関数とその引数、列挙型の値です。そのため、ここに表示される行はすべて **型の定義** で、生存中のインスタンスではありません。
 
 > ⓘ Rows are type definitions (classes, structs, enums: metadata), not live instances — a type isn't part of the GWorld/GameEngine object graph, so there's no Locate here. 🡒 Jump opens the owning class, struct or enum; 🔍 Instances (classes only) finds a live instance you can then Locate via [Related](Related-ja-JP).
 
@@ -38,7 +38,7 @@
 
 読み込みが終わると、ボタンの横の行に、ダンプの UE のバージョン、ゲームのモジュール、件数（「N classes · N structs · N enums · N props · N funcs」。構造体と列挙型は、ファイルに含まれている場合だけ表示されます）、ダンプを取った日時が表示されます。ダンプの作成時に列挙型を完全には読み取れなかった場合は、件数のあとに ⚠ の注記が付きます。すでにゲームに接続している場合は、読み込みの直後に生存確認が自動で実行されます。
 
-ここでオブジェクトのインデックス（`….objects.jsonl`）を開くと、行は表示されません。代わりに、隣にあるどのクラスのダンプを開けばよいかが、ステータス行に表示されます。
+ここでオブジェクトのインデックス（`….objects.jsonl`）を開くと、行は表示されません。代わりに開くべき、隣にあるクラスのダンプの名前が、ステータス行に表示されます。
 
 ## 検索
 
@@ -77,7 +77,7 @@
 
 ### 生存確認は、別のゲームには照合しない
 
-照合は名前で行います。UE のゲームにはどれも `Actor`、`Pawn`、`PlayerController` という名前のクラスがあるので、生存確認では最初に、ダンプのゲームと接続中のゲームを比べます。ダンプが別のゲームのものなら、照合を拒否して「Live match refused: this dump is from X, but the connected game is Y.」と表示します。同じゲームでもビルドが違う場合（またはビルドを確認できない場合）は照合を実行しますが、ステータス行の先頭に「Different build of the same game — offsets may have moved.」のような警告が表示されます。そのあと、ステータスに「Live match: N class(es) in the current game (M of T rows matched).」と表示されます。
+照合は名前で行います。UE のゲームにはどれも `Actor`、`Pawn`、`PlayerController` という名前のクラスがあるので、生存確認では最初に、ダンプのゲームと接続中のゲームを比べます。ダンプが別のゲームのものなら、照合を拒否して「Live match refused: this dump is from X, but the connected game is Y.」と表示します。同じゲームでもビルドが違う場合（またはビルドを確認できない場合）は照合を実行しますが、ステータス行の先頭に「Different build of the same game — offsets may have moved.」のような警告が表示されます。そのあと、ステータス行に「Live match: N class(es) in the current game (M of T rows matched).」と表示されます。
 
 ## 2 つのダンプの比較
 
@@ -85,7 +85,7 @@
 
 1. 2 つのダンプのどちらか一方を読み込みます。
 2. **Compare…** をクリックし、もう一方の `.jsonl` を選びます。
-3. レポートの保存先を選びます。推奨されるファイル名は `<古いダンプ> to <新しいダンプ>.html` です。
+3. レポートの保存先を選びます。推奨されるファイル名は `<older dump> to <newer dump>.html` です。
 
 どちらを読み込んだかに関係なく、先に取ったダンプが古い側になります。2 つのダンプの日時が同じか記録されていない場合は、読み込んだダンプが新しい側になります。書き出しが終わると、レポートは Windows で `.html` ファイルに関連付けられたプログラム（通常はブラウザー）で開きます。ステータス行には、レポートのファイル名と、変更のあったクラス、構造体、列挙型の数が表示されます（どちらかのファイルに含まれていない種類は「not compared」と表示されます）。
 
