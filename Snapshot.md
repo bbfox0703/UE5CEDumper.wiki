@@ -2,7 +2,7 @@
 
 # Snapshot
 
-> ⚗ **Experimental tab** (off by default).
+> ⚗ **Experimental tab** (off by default). To show it, tick the faint check box at the bottom of the [System](System#experimental-features) tab; its tooltip reads **Enable advanced experimental features**. Once this tab has been opened, the experimental features stay on until the UI restarts.
 
 The **Snapshot** tab captures **every numeric `UPROPERTY` of every (scoped) object** into a persisted, on-disk snapshot. You can then **diff** two snapshots to see what changed, or **group-match** several values across one snapshot — the classic "which object holds *all* of these numbers?" hunt, but over a captured corpus instead of live memory. Snapshots also feed the [SPC Query](SPC-Query) and [Class Pivot](Class-Pivot) tabs.
 
@@ -50,6 +50,13 @@ The **Saved snapshots** list shows every capture for this game, with columns **L
 - **Delete Selected** / **Delete All** — remove snapshots (Delete All truncates + VACUUMs the DB to reclaim disk; **irreversible**).
 - **Open DB folder** — reveal this game's `snapshots.<pe_hash>.db` (in `%LOCALAPPDATA%\UE5CEDumper\Snapshots`) in the file browser. The database of a game you have not connected to for 21 days is deleted at startup to reclaim disk.
 
+A capture that does not finish is not kept. **Cancel** or a lost connection removes what was written, and the status line ends in `incomplete data removed`. If UE5DumpUI crashes in the middle of a capture, the half-written snapshot is not listed, and the next capture removes it.
+
+Two marks can appear on a label:
+
+- `(partial: stopped at the size cap)` or `(partial: stopped on low disk)` at the end — the capture stopped early at **Max size** or on low disk and kept the objects it had scanned. Such a snapshot is still used like any other.
+- **⚠** at the start — the snapshot cannot be trusted: the object list changed a lot while the capture ran (a level change, for example), or the DLL failed to read part of it. The capture's status line said which. SPC Query, Class Pivot and Detect Stats leave such a snapshot out, and the next capture removes it.
+
 **Min free disk:** is a safety net for every capture, manual or auto: the drive holding the snapshot database must have at least this much free space, or the capture is refused. It is set as a percentage of the drive **and** a GB floor (default 10 % / 50 GB), and the **smaller** of the two applies — e.g. a 1 TB drive needs 50 GB free, a 200 GB drive needs 20 GB. A value of 0 switches that term off, so set the percentage to 0 to rely on the GB floor alone.
 
 ---
@@ -60,11 +67,15 @@ A **Mode** toggle switches the lower half between **Diff** and **Group (Multiple
 
 ### Diff mode — what changed between two snapshots
 
-Pick an **Old** and a **New** snapshot and **Run Diff** to list every field whose value changed. The diff **is always deep** — it includes nested array / struct-array element changes (e.g. `SupportActionGauge[3]`, shown as `Array[N]`); no Deep toggle is needed here.
+Pick an **Old** and a **New** snapshot and **Run Diff** to list every field whose value changed. The pickers start on the two newest snapshots without a **⚠** mark. The diff **is always deep** — it includes nested array / struct-array element changes (e.g. `SupportActionGauge[3]`, shown as `Array[N]`); no Deep toggle is needed here.
 
 > Diff joins fields by **object identity within a session** (the same game launch), so **Old and New should be from the same play session**.
 
-Narrow the results with the **Class / Field / Object** boxes, the **Change** filter (**Any / Increased / Decreased**), a **Filter all** box (matches any column), and an **Old / New** numeric range (**Apply range** / **Reset**). Every text box treats *space = AND*, and **Filter all** remembers keywords that found results. Result columns: **Δ · Class · Object · Field · Old · New**. Each row offers **Live** (open in [Live Walker](Live-Walker)), **Addr** (copy), **🌍** (Locate in GWorld) and **⚙** (Locate in GameEngine). *These row buttons work only when the New snapshot was captured in the current game session* — an address from an earlier launch is stale.
+A class can have two properties of the same name (a subclass can declare a name its parent already uses). Diff compares each of them with itself, so both can appear with the same **Field** name.
+
+Narrow the results with the **Class / Field / Object** boxes, the **Change** filter (**Any / Increased / Decreased**), a **Filter all** box (matches any column), and an **Old / New** numeric range (**Apply range** / **Reset**). Every text box treats *space = AND*, and **Filter all** remembers keywords that found results. The result list keeps your place while you edit the boxes: an edit that leaves the same rows does not move it, and the selected row stays selected and on screen. Result columns: **Δ · Class · Object · Field · Old · New**. Each row offers **Live** (open in [Live Walker](Live-Walker)), **Addr** (copy the field's address), **HEX**, **+CE**, **🌍** (Locate in GWorld) and **⚙** (Locate in GameEngine). *These row buttons work only when the New snapshot was captured in the current game session* — an address from an earlier launch is stale.
+
+**HEX** shows the field in Cheat Engine's hex view, and **+CE** adds it to Cheat Engine's address list as a typed record; both need the [AOBMaker](AOBMaker-Integration) Cheat Engine plugin and are disabled without it. A row for an array element (a **Field** with `[N]` in it) is refused, because the snapshot kept only its owner's address; the status line says so. For the same reason, **Addr** on such a row copies the owning object's address, not the element's.
 
 ### Group mode — objects holding several values
 
@@ -76,7 +87,7 @@ Find objects that hold **all of 2–4 values at distinct numeric offsets** acros
 - **Deep (nested containers)** — also match values inside nested containers / struct-array elements (e.g. `SaveSlotList[1]…Tunes[2]`), folded into the owning object's block. Off = direct fields only (faster, less noise).
 - **Rounding:** — how a fractional target is reduced for **integer** fields: **Round** (default, to nearest), **Trunc** (down) or **Ceil** (up); e.g. 10.9 → 11 / 10 / 11. Float/double fields use the value as-is.
 
-Results are **master-detail**: one row per matched object (**Class · Object · Matched values**); expand a row for the per-slot detail. **Matched values** shows one example field per value, not every match — `(+35)` after a value means 35 other fields on that object matched it too (Value Search's live Group Scan can list them by name). The object row offers **Live** (open in [Live Walker](Live-Walker)); **Addr · 🌍 · ⚙** sit on the expanded per-slot detail rows. As in Diff mode, these work only when the newer of the chosen snapshots is from the current game session.
+Results are **master-detail**: one row per matched object (**Class · Object · Matched values**); expand a row for the per-slot detail. **Matched values** shows one example field per value, not every match — `(+35)` after a value means 35 other fields on that object matched it too (Value Search's live Group Scan can list them by name). The object row offers **Live** (open in [Live Walker](Live-Walker)); **Addr · HEX · +CE · 🌍 · ⚙** sit on the expanded per-slot detail rows. As in Diff mode, these work only when the newer of the chosen snapshots is from the current game session, and a slot that matched an array element is handled as in Diff mode: **HEX** / **+CE** refuse it, and **Addr** copies the owning object's address.
 
 > **Groups often need *Unchanged*.** The classic "current HP went down, max HP didn't" pattern only isolates the right object when one slot is *Decreased* **and** another is *Unchanged* — so pick a **Compare with** snapshot and use the relative predicates.
 

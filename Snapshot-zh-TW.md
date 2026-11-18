@@ -2,9 +2,9 @@
 
 # Snapshot
 
-> ⚗ **實驗性分頁**（預設關閉）。
+> ⚗ **實驗性分頁**（預設關閉）。要顯示這個分頁，請勾選 [System](System-zh-TW#實驗性功能) 分頁最下方那個淡色的核取方塊；它的工具提示是 **Enable advanced experimental features**。開啟過這個分頁之後，實驗性功能會一直保持開啟，直到 UI 重新啟動為止。
 
-**Snapshot** 分頁會把**每一個（在範圍內的）物件的每一個數值型 `UPROPERTY`** 擷取下來，存成硬碟上的快照。之後可以**比對**兩份快照，看哪些值變了；也可以在一份快照中**群組比對**多個數值，也就是常見的「哪個物件*同時*持有這幾個數字？」，只是搜尋對象換成已擷取的資料，而不是即時的記憶體。快照也是 [SPC Query](SPC-Query-zh-TW) 和 [Class Pivot](Class-Pivot-zh-TW) 分頁的資料來源。
+**Snapshot** 分頁會把**每一個（在範圍內的）物件的每一個數值型 `UPROPERTY`** 擷取下來，存成硬碟上的快照。之後可以**比對**兩份快照，看哪些值變了；也可以在一份快照中**群組比對**多個數值，也就是常見的「哪個物件*同時*含有這幾個數字？」，只是搜尋對象換成已擷取的資料，而不是即時的記憶體。快照也是 [SPC Query](SPC-Query-zh-TW) 和 [Class Pivot](Class-Pivot-zh-TW) 分頁的資料來源。
 
 快照是所有數值的完整傾印，大型遊戲的快照可能**很大**；下面的擷取設定就是用來控制大小的。
 
@@ -50,6 +50,13 @@
 - **Delete Selected** / **Delete All**：刪除快照（Delete All 會清空資料庫並執行 VACUUM 釋放硬碟空間；**無法復原**）。
 - **Open DB folder**：在檔案總管中顯示這個遊戲的 `snapshots.<pe_hash>.db`（位於 `%LOCALAPPDATA%\UE5CEDumper\Snapshots`）。超過 21 天沒有連線的遊戲，程式啟動時會刪除它的資料庫，釋放硬碟空間。
 
+沒有完成的擷取不會保留。按 **Cancel** 或連線中斷時，已寫入的資料會被刪除，狀態列最後會顯示 `incomplete data removed`。如果 UE5DumpUI 在擷取途中當掉，寫到一半的快照不會出現在清單中，下一次擷取時會把它刪除。
+
+快照名稱上可能出現兩種標記：
+
+- 名稱最後的 `(partial: stopped at the size cap)` 或 `(partial: stopped on low disk)`：擷取因為達到 **Max size** 或磁碟空間不足而提前停止，並保留了已掃描的物件。這種快照仍然可以和其他快照一樣使用。
+- 名稱開頭的 **⚠**：這份快照不可靠。可能是擷取期間物件清單變動很大（例如切換關卡），或是 DLL 有一部分物件清單沒有讀到；擷取時的狀態列會說明是哪一種。SPC Query、Class Pivot 和 Detect Stats 都不會使用這種快照，下一次擷取時也會把它刪除。
+
 **Min free disk:** 是所有擷取（手動或自動）的安全檢查：存放快照資料庫的磁碟，剩餘空間至少要有這麼多，否則會拒絕擷取。它同時設定一個磁碟容量的百分比**和**一個 GB 下限（預設 10 % / 50 GB），實際採用**比較小**的那個。例如 1 TB 的磁碟需要 50 GB 剩餘空間，200 GB 的磁碟則需要 20 GB。設成 0 代表不採用那一項，所以百分比設成 0，就只看 GB 下限。
 
 ---
@@ -60,23 +67,27 @@
 
 ### Diff 模式：兩份快照之間哪些值變了
 
-選好 **Old** 和 **New** 兩份快照，按 **Run Diff**，就會列出所有值有變動的欄位。Diff **一律包含深層資料**：多層陣列和結構陣列中元素的變動也會列出（例如 `SupportActionGauge[3]`，顯示為 `Array[N]`），這裡不需要 Deep 選項。
+選好 **Old** 和 **New** 兩份快照，按 **Run Diff**，就會列出所有值有變動的欄位。這兩個選單一開始會選好最新的兩份沒有 **⚠** 標記的快照。Diff **一律包含深層資料**：多層陣列和結構陣列中元素的變動也會列出（例如 `SupportActionGauge[3]`，顯示為 `Array[N]`），這裡不需要 Deep 選項。
 
 > Diff 是依**同一次遊戲執行中的物件身分**來對應欄位的，所以 **Old 和 New 應該來自同一次遊玩**。
 
-結果可以用 **Class / Field / Object** 欄位、**Change** 篩選（**Any / Increased / Decreased**）、**Filter all** 欄位（比對任何一欄），以及 **Old / New** 的數值範圍（**Apply range** / **Reset**）縮小範圍。所有文字欄位都是*空格代表 AND*，**Filter all** 會記住曾經找到結果的關鍵字。結果欄位：**Δ · Class · Object · Field · Old · New**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製位址）、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。*只有 New 快照是在目前這次遊戲執行中擷取的，這些按鈕才能用*：之前執行時的位址已經失效。
+一個類別可能有兩個同名的屬性（子類別可以宣告一個父類別已經用過的名稱）。Diff 會讓這兩個屬性各自和自己比對，所以結果中可能出現兩列 **Field** 名稱相同的資料。
 
-### Group 模式：同時持有多個數值的物件
+結果可以用 **Class / Field / Object** 欄位、**Change** 篩選（**Any / Increased / Decreased**）、**Filter all** 欄位（比對任何一欄），以及 **Old / New** 的數值範圍（**Apply range** / **Reset**）縮小範圍。所有文字欄位都是*空格代表 AND*，**Filter all** 會記住曾經找到結果的關鍵字。編輯這些欄位時，結果清單會保持在原本的位置：編輯後列出的列如果沒有變，清單就不會移動；選取的列也會保持選取，並留在畫面上。結果欄位：**Δ · Class · Object · Field · Old · New**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製欄位的位址）、**HEX**、**+CE**、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。*只有 New 快照是在目前這次遊戲執行中擷取的，這些按鈕才能用*：之前執行時的位址已經失效。
 
-在一份快照中，找出**在不同位移上同時持有 2～4 個數值**的物件，相當於 [Value Search](Value-Search-zh-TW) 的 Group Scan 的快照版。
+**HEX** 會在 Cheat Engine 的十六進位檢視中顯示這個欄位；**+CE** 會把它以已設定型別的記錄加進 Cheat Engine 的位址清單。這兩個按鈕都需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛，沒有外掛時會停用。陣列元素的那一列（**Field** 裡有 `[N]`）會被拒絕，因為快照只記下了它所屬物件的位址，狀態列會說明這一點。也因為這樣，在這種列上按 **Addr**，複製的是所屬物件的位址，不是元素的位址。
+
+### Group 模式：同時含有多個數值的物件
+
+在一份快照中，找出**在不同位移上同時含有 2～4 個數值**的物件，相當於 [Value Search](Value-Search-zh-TW) 的 Group Scan 的快照版。
 
 - 選擇要搜尋的 **Snapshot**，再按 **Find**（**Clear** 重設）。
 - **+ value / − value**：新增或移除數值列（2～4 列）。每一列有寬度範圍（`NumericNoByte` / `NumericAll`）、**比較條件**（**Exact / Bigger / Smaller / Between**，以及下面的相對條件）和**數值**（*Between* 還有上限 **to**）。
 - **Compare with**（*Mode B*）：選一份**較舊**的快照來比較。這樣就能使用**相對**條件 **Changed / Unchanged / Increased / Decreased**，例如找出**目前 HP 減少、但最大 HP 沒變**的物件。不選的話，就是在單一快照中比對絕對數值。（**✕** 清除選擇。）
-- **Deep (nested containers)**：也比對多層容器和結構陣列元素裡的數值（例如 `SaveSlotList[1]…Tunes[2]`），並歸到擁有它的物件底下。關閉時只比對物件自己的欄位（比較快，雜訊也比較少）。
+- **Deep (nested containers)**：也比對多層容器和結構陣列元素裡的數值（例如 `SaveSlotList[1]…Tunes[2]`），並歸到它所屬的物件底下。關閉時只比對物件自己的欄位（比較快，雜訊也比較少）。
 - **Rounding:**：目標值有小數、而欄位是**整數**時的處理方式：**Round**（預設，四捨五入）、**Trunc**（捨去）或 **Ceil**（進位）；例如 10.9 分別變成 11 / 10 / 11。浮點數欄位直接使用原值。
 
-結果是主從式的：每個符合的物件一列（**Class · Object · Matched values**），展開後可以看到每個數值的詳細資料。**Matched values** 每個數值只顯示一個符合的欄位當作例子，不是全部：數值後面的 `(+35)` 表示這個物件上還有 35 個欄位也符合（Value Search 的即時 Group Scan 可以依名稱全部列出）。物件那一列有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）；**Addr · 🌍 · ⚙** 在展開後每個數值的明細列上。和 Diff 模式一樣，只有選定的快照中較新的那一份來自目前這次遊戲執行，這些按鈕才能用。
+結果是主從式的：每個符合的物件一列（**Class · Object · Matched values**），展開後可以看到每個數值的詳細資料。**Matched values** 每個數值只顯示一個符合的欄位當作例子，不是全部：數值後面的 `(+35)` 表示這個物件上還有 35 個欄位也符合（Value Search 的即時 Group Scan 可以依名稱全部列出）。物件那一列有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）；**Addr · HEX · +CE · 🌍 · ⚙** 在展開後每個數值的明細列上。和 Diff 模式一樣，只有選定的快照中較新的那一份來自目前這次遊戲執行，這些按鈕才能用；符合的是陣列元素時，處理方式也和 Diff 模式相同：**HEX** / **+CE** 會拒絕，**Addr** 複製的是所屬物件的位址。
 
 > **群組比對常常需要 *Unchanged*。** 經典的「目前 HP 減少、最大 HP 不變」，必須一個數值設成 *Decreased*、**另一個**設成 *Unchanged*，才能準確找到對的物件。所以請選一份 **Compare with** 快照，並使用相對條件。
 
