@@ -2,7 +2,7 @@
 
 # Class Pivot
 
-> ⚗ **Experimental tab** (off by default). Works over captured [snapshots](Snapshot) (or a live DataTable).
+> ⚗ **Experimental tab** (off by default). Works over captured [snapshots](Snapshot) (or a live DataTable). To show it, tick the faint check box at the bottom of the [System](System#experimental-features) tab; its tooltip reads **Enable advanced experimental features**. Once this tab has been opened, the experimental features stay on until the UI restarts.
 
 The **Class Pivot** tab is a **spreadsheet-style pivot** over a game's data. It groups **one class's instances by a key** (a key field's value like `ItemID`, or by object identity) and **projects the value fields per group** — so you can see, at a glance, every inventory item by `ItemID` with its Count, or every enemy by team with its stats.
 
@@ -18,7 +18,9 @@ The **🔍 Suggest targets — find what changed** panel is the automatic front 
 2. **🔍 Discover** ranks the **(class, property)** targets that **moved** — scored by how much each looks like game state (named fields, specific changes, low noise).
 3. Pick a row and **Use → (pivot this)** to load it into the pivot below (a struct-array target loads under the **Snapshot Array** source). No class/key guessing.
 
-Discover result columns: **Class · Property · Changed · Δ · Category · Shape · Sample (oldest → newest) · Score**.
+Discover result columns: **Class · Property · Changed · Δ · Category · Shape · Sample (oldest → newest) · Score**. A class can have two properties of the same name (a subclass can declare a name its parent already uses); Discover keeps them apart and labels each with its offset, like the field picker (`Name@+0x…`).
+
+Snapshots marked **⚠** in the [Snapshot](Snapshot) tab's list are not offered here or in the **Pivot target** section below.
 
 > **ⓘ How it works & limits:**
 > - Capture 2–4 snapshots around the action (Before … After).
@@ -39,7 +41,9 @@ The **⚙ Pivot target** section (collapsible) chooses what to pivot. Pick a **S
 | **Snapshot Array** | A captured **struct array** (e.g. `Cargo`), chosen in **Array field:**, by its inner-key value. | **Key = inner-key value** — reorder- and session-immune. |
 | **DataTable** | A live game **DataTable** (use **🔄 Find DataTables** to list them; needs a live connection). | **Key = RowName** — zero-config, no discovery needed. |
 
-For the Snapshot sources, pick the **Snapshot** and filter the **Class** list (type to filter, then pick; space = AND, and the box remembers keywords that found classes). Then **Run Pivot**. To reach the underlying object, select a group and use **Open in Live Walker**, or **Copy Address** to hand the group's representative instance to Cheat Engine, or **🌍** / **⚙** to Locate it in GWorld / GameEngine. These buttons work only when the pivoted results come from the current game session — an address from an earlier launch is stale.
+A DataTable's values are read live, so an enum column, `TEnumAsByte` included, shows the enumerator's name.
+
+For the Snapshot sources, pick the **Snapshot** and filter the **Class** list (type to filter, then pick; space = AND, and the box remembers keywords that found classes). Then **Run Pivot**. To reach the underlying object, select a group and use **Open in Live Walker**, **Copy Address** to hand the group's representative instance to Cheat Engine, **HEX** to show it in Cheat Engine's hex view, or **🌍** / **⚙** to Locate it in GWorld / GameEngine. For the DataTable source, the address these buttons use is the selected row's data. These buttons work only when the pivoted results come from the current game session — an address from an earlier launch is stale. **HEX** also needs the [AOBMaker](AOBMaker-Integration) Cheat Engine plugin; without it the button is disabled.
 
 ### Group by (key mode)
 
@@ -63,9 +67,11 @@ Tick which columns matter:
 
 The picker also shows each field's **Type · Distinct · Instances · Key score** — the **Key score** hints which field makes a good key (high-cardinality, ID-shaped fields score best).
 
+When a class has two properties of the same name (a subclass can declare a name its parent already uses), the picker lists each copy with its offset, for example `Health@+0x2A8` and `Health@+0x3C0`. A **Pivot this property…** handoff ticks the copy you picked.
+
 ## Results
 
-One row per group, with columns **Count · Key · Projected values**, and a **filter results…** box (space = AND, with keyword memory). A group whose members disagree on a projected value shows the collision form `⟨N: v1, v2, +M⟩`, which is itself a signal (a field that's constant within a group but varies across groups is likely that group's identity/stat).
+One row per group, with columns **Count · Key · Projected values**, and a **filter results…** box (space = AND, with keyword memory). The list keeps your place while you type: an edit that leaves the same rows does not move it, and the selected row stays selected and on screen. A group whose members disagree on a projected value shows the collision form `⟨N: v1, v2, +M⟩`, which is itself a signal (a field that's constant within a group but varies across groups is likely that group's identity/stat).
 
 ## Hidden classes (Pivot only)
 
