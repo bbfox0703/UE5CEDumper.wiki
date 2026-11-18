@@ -2,7 +2,7 @@
 
 # Related
 
-**Related 分頁**會列出和某個起點物件直接相關的物件，範圍限定在幾種固定的「由它往外指」的關係（從起點物件指出去的連結，不含指向它的連結）：它的 Class、Outer、Controller 與 Pawn 的對應，以及它擁有的元件、GAS 的 AbilitySystemComponent 和 AttributeSet。這是一個**輔助功能**，不是完整的參照關係圖：它只走訪這個面板明確收集的那幾種關係，**不會**找出所有反向參照。
+**Related 分頁**會列出和某個起點物件直接相關的物件，範圍限定在幾種固定的「由它往外指」的關係（從起點物件指出去的連結，不含指向它的連結）：它的 Class、Outer、Controller 與 Pawn 的對應，以及屬於它的元件、GAS 的 AbilitySystemComponent 和 AttributeSet。這是一個**輔助功能**，不是完整的參照關係圖：它只走訪這個面板明確收集的那幾種關係，**不會**找出所有反向參照。
 
 ## 什麼時候用
 
@@ -27,14 +27,14 @@
 - 掃描時的進度列
 - 狀態文字（例如「5 related object(s).」）
 
-如果走訪不得不提早停止，狀態列會說明原因，例如「⚠ Not the whole graph: it ran out of its 8 s time budget, so owned objects past that point were not examined.」（8 秒的時間用完了，之後的子物件沒有檢查到）。其他可能的原因包括：清單達到 128 列的上限、擁有的子物件達到 128 個、遇到非常大的容器（已追蹤 20 萬個指標），或是被取消。
+如果走訪不得不提早停止，狀態列會說明原因，例如「⚠ Not the whole graph: it ran out of its 8 s time budget, so owned objects past that point were not examined.」（8 秒的時間用完了，之後的子物件沒有檢查到）。其他可能的原因包括：清單達到 128 列的上限、所屬的子物件達到 128 個、遇到非常大的容器（已追蹤 20 萬個指標），或是被取消。
 
 ### 3.（選用）自動偵測目前的目標
 
 按 **🎯 Detect target**，讓 DLL 推測玩家目前鎖定的是哪個 Actor。判斷方式如下：
 
 - 沿著玩家的鏈結往下找（GWorld → PlayerController → Pawn）
-- 檢查 PlayerController、Pawn 以及它們的元件所持有的物件指標（玩家自己的 Controller 和 Pawn 不算）；指向的東西如果不是 Actor，會被大幅扣分
+- 檢查 PlayerController、Pawn 以及它們的元件裡的物件指標（玩家自己的 Controller 和 Pawn 不算）；指向的東西如果不是 Actor，會被大幅扣分
 - 依**指向它的欄位名稱**替每個候選對象打分數：加分的關鍵字例如「Target」、「Focus」、「LockOn」、「Enemy」、「Hostile」、「CurrentTarget」；扣分的例如「ViewTarget」、「Owner」、「Camera」、「Controller」。另外依結構判斷是不是 Pawn / Actor 來加分
 - 只有第一名明顯勝出（比第二名高 20 分以上，或只有一個候選）時，才會自動選它並載入到表格
 - 否則只列出幾個最可能的猜測（「No clear current target (multiple / weak candidates). Showing best guesses — click one to inspect; verify before trusting.」），不會自動載入
@@ -53,25 +53,25 @@
 | **Object** | 顯示名稱（「Name : ClassName」，只有其中一個時就顯示那一個） |
 | **Field** | 上層物件中指向它的欄位或路徑（Self / Class / Outer 為空白；知道位移時會一併顯示，例如 `AbilitySystem @ 0x2A8`；容器元素則顯示索引，例如 `SpawnedAttributes[0]`） |
 | **Address** | 這個物件的十六進位位址 |
-| **按鈕**（最右側） | 每一列有五個快捷按鈕（見下方〈[每一列的按鈕](#每一列的按鈕)〉） |
+| **按鈕**（最右側） | 每一列有六個快速操作按鈕（見下方〈[每一列的按鈕](#每一列的按鈕)〉） |
 
 ### 關係類型
 
 - **Self**：起點物件本身
 - **Class**：物件的 UClass 定義
-- **Outer**：物件的 Outer（在 UE 階層中的外層容器或擁有者）
+- **Outer**：物件的 Outer（在 UE 階層中的外層容器或所屬的物件）
 - **Controller**：起點是 Pawn 時，控制它的 PlayerController / AIController（讀取反射資訊中的 `Controller` 欄位）
 - **Pawn**：起點是 Controller 時，它控制的 Pawn（`AcknowledgedPawn` 欄位，沒有的話用 `Pawn`）
-- **AbilitySystem (ASC)**：擁有的 AbilitySystemComponent（只有使用 GAS 的遊戲才有）
+- **AbilitySystem (ASC)**：屬於它的 AbilitySystemComponent（只有使用 GAS 的遊戲才有）
 - **AttributeSet**：掛在 ASC 上的屬性集，在第 2～3 層找到（有些遊戲的 ASC 藏在一個屬性元件後面）
 - **Owned Component**：類別名稱含有「Component」的子物件
-- **Owned Object**：其他擁有的子物件
+- **Owned Object**：其他屬於它的子物件
 
-擁有的子物件是用一個有上限的走訪找出來的，最多往下 3 層。它會跟著物件指標走，包括直接的欄位，以及物件陣列、集合、映射；只保留通過 **Outer 鏈擁有權檢查**的子物件，也就是 Outer 一路往上追得回起點物件的那些。上面的分類名稱是依類別名稱判斷的，但走訪本身只看結構。
+屬於它的子物件是用一個有上限的走訪找出來的，最多往下 3 層。它會跟著物件指標走，包括直接的欄位，以及物件陣列、集合、映射；只保留通過 **Outer 鏈歸屬檢查**的子物件，也就是 Outer 一路往上追得回起點物件的那些。上面的分類名稱是依類別名稱判斷的，但走訪本身只看結構。
 
 ## 每一列的按鈕
 
-每一列有五個按鈕（由左到右）：
+每一列有六個按鈕（由左到右）：
 
 | 按鈕 | 工具提示 / 作用 |
 |--------|---|
@@ -80,6 +80,7 @@
 | **Live**（Open in Live Walker） | 直接在 [Live-Walker](Live-Walker-zh-TW) 分頁開啟這個物件，逐一查看欄位並往下展開。 |
 | **finder**（Find Instances） | 開啟 [Instances](Instances-zh-TW) 分頁，搜尋這個物件所屬類別的所有實例。 |
 | **Addr**（Copy Address） | 把這個物件的位址複製到剪貼簿，並顯示狀態訊息。 |
+| **HEX** | 在 Cheat Engine 的十六進位檢視中顯示這個物件；狀態列會說明 Cheat Engine 跳到了哪裡，或為什麼沒有跳過去。需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛；沒有外掛時，這個按鈕會停用。 |
 
 ## 欄位與排序
 
@@ -90,7 +91,7 @@
 ### 從其他分頁送到 Related
 
 - **[Instances](Instances-zh-TW)**：選取一列，再按欄位表上方的 **🔗 Related** 按鈕，物件位址就會送到 Related 分頁並自動載入。
-- **[Value-Search](Value-Search-zh-TW)**：在搜尋結果的列上按 **🔗** 按鈕，載入的是擁有這個值的物件（不是那個欄位本身）。
+- **[Value-Search](Value-Search-zh-TW)**：在搜尋結果的列上按 **🔗** 按鈕，載入的是這個值所屬的物件（不是那個欄位本身）。
 - **[Live-Walker](Live-Walker-zh-TW)**：按工具列上的 **🔗 Related**，會載入目前顯示的物件。
 - **[Object-Tree](Object-Tree-zh-TW)**：在某一列按右鍵 → **Show Related Objects**。
 
@@ -100,13 +101,14 @@
 - **Open in Live Walker**：切換到 [Live-Walker](Live-Walker-zh-TW) 分頁並顯示這個物件。
 - **Find Instances**：切換到 [Instances](Instances-zh-TW) 分頁，自動填入類別名稱並執行搜尋。
 - **Copy Address**：把位址複製到剪貼簿，狀態文字會確認已複製。
+- **HEX**：Cheat Engine 的十六進位檢視會移到這個物件（請參閱 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。
 
 ## 找不到的東西
 
 這個面板**刻意只處理**由起點物件往外指的關係：
 
 - **沒有反向參照**：它**不會**找出所有指向起點物件的物件。要查這個，請用 [Live-Walker](Live-Walker-zh-TW) 的 **Find Refs**。
-- **不屬於它的一律不算**：Weak / Soft / Lazy 指標只有在指向已載入的物件時才會跟著走，而且和其他指標一樣，必須通過擁有權檢查。
+- **不屬於它的一律不算**：Weak / Soft / Lazy 指標只有在指向已載入的物件時才會跟著走，而且和其他指標一樣，必須通過歸屬檢查。
 - **不會任意走訪**：它**不會**走進不屬於起點物件的欄位（例如 Pawn 的 Target 欄位指向另一個 Actor）。這種情況請在 [Live-Walker](Live-Walker-zh-TW) 手動往下點。
 - **需要起點**：這個面板必須有一個物件位址才能開始，沒辦法列出遊戲中的所有物件。請先用 [Instances](Instances-zh-TW) 或 [Value-Search](Value-Search-zh-TW) 找到起點。
 - **目標偵測是推測**：🎯 **Detect target** 是依欄位名稱的關鍵字和結構規則打分數，可能選錯 Actor（例如某個 NPC 和真正的目標有相同的關鍵字）。偵測失敗時，請改用 [Instances](Instances-zh-TW)（搜尋類別名稱）或在 [Live-Walker](Live-Walker-zh-TW) 手動瀏覽。
@@ -133,7 +135,7 @@
 - **Outer 鏈損壞**：某個物件的 Outer 指標無效或指向已釋放的記憶體時，走訪可能會提早停止。
 - **沒有使用 GAS**：不使用 GAS 的遊戲不會出現 AbilitySystem / AttributeSet 列（走訪時會略過）。
 - **層數太深（最多 3 層）**：遊戲把元件放在超過 3 層深的地方時，就找不到。
-- **走訪上限**：最多 128 列、128 個擁有的子物件、8 秒的時間，以及追蹤 20 萬個指標；碰到任何一個上限，狀態列都會說明。
+- **走訪上限**：最多 128 列、128 個所屬的子物件、8 秒的時間，以及追蹤 20 萬個指標；碰到任何一個上限，狀態列都會說明。
 
 ## 另請參閱
 

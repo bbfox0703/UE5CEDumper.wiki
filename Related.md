@@ -53,7 +53,7 @@ The table shows one row per related object:
 | **Object** | Display label (Name : ClassName, or whichever is non-empty) |
 | **Field** | Field/path on the parent object that points here (empty for Self/Class/Outer; shows offset hint when known, e.g. `AbilitySystem @ 0x2A8`; a container element shows its index instead, e.g. `SpawnedAttributes[0]`) |
 | **Address** | Hex address of this object |
-| **Action buttons** (far right) | Five quick-access buttons per row (see [Row Actions](#row-actions) below) |
+| **Action buttons** (far right) | Six quick-access buttons per row (see [Row Actions](#row-actions) below) |
 
 ### Relationship types
 
@@ -71,7 +71,7 @@ The owned rows come from a bounded walk up to depth 3 that follows object pointe
 
 ## Row actions
 
-Each row has five buttons (left to right):
+Each row has six buttons (left to right):
 
 | Button | Tooltip / Action |
 |--------|---|
@@ -80,6 +80,7 @@ Each row has five buttons (left to right):
 | **Live** (Open in Live Walker) | Jump directly to this object in the [Live-Walker](Live-Walker) tab for field-by-field inspection and drill-down. |
 | **finder** (Find Instances) | Open the [Instances](Instances) tab and search for all live instances of this object's class. |
 | **Addr** (Copy Address) | Copy this object's address to the clipboard and show a status message. |
+| **HEX** | Show this object in Cheat Engine's hex view; the status line says where Cheat Engine went, or why it did not. Needs the [AOBMaker](AOBMaker-Integration) Cheat Engine plugin; without it the button is disabled. |
 
 ## Columns and sorting
 
@@ -100,6 +101,7 @@ Click a column header (**Relation**, **Object**, **Address**) to sort by that co
 - **Open in Live Walker:** Switches to the [Live-Walker](Live-Walker) tab and shows the object.
 - **Find Instances:** Switches to the [Instances](Instances) tab with the class name pre-filled and runs the search.
 - **Copy Address:** The address is copied to the clipboard; status text confirms the action.
+- **HEX:** Cheat Engine's hex view moves to the object (see [AOBMaker Integration](AOBMaker-Integration)).
 
 ## What it does NOT find
 
