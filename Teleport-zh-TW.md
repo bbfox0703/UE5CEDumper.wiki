@@ -223,7 +223,7 @@ See-through 不會指出持有者的名稱：它會顯示 `Held by another progr
 
 ### Stealth Meter *（實驗性）*
 
-在玩家 Pawn（和它擁有的元件）上自動找出一個代表「被看見程度 / 噪音 / 偵測 / 警覺」的數值，並固定在 **0**，讓依賴這個數值的偵測永遠不會累積。Unreal **沒有通用的偵測旗標**，只有遊戲本身公開了這類有反射資訊的欄位時才有用。先按 **Detect meter**（只讀取，會顯示它鎖定的欄位，例如 `BP_Player_C::Visibility`，方便您確認），再按 **Hold @0**；**Reset** 解除固定，由其他程式固定同一個數值時也一樣。如果這個數值所屬的類別目前還沒有存在中的實例，標籤會顯示 `Armed @0`，等實例出現後就會套用。固定生效期間再按 **Detect meter**，原本的固定會繼續維持；要改固定別的數值，請先按 Reset。搜尋範圍是 Pawn 和屬於它的物件，也就是 [Related](Related-zh-TW) 分頁列出的那些；如果搜尋在查完這些物件之前就停止，狀態列最後會顯示 `⚠ Not every object the player owns was searched, so a meter may have been missed: …`，後面接著停止的原因，和 Related 分頁的寫法相同。如果找不到，請在 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`），在那裡把某個數值欄位 Force 成 0。固定會套用到這個欄位所屬類別的每一個存在中實例（標籤會顯示數量）。僅限單人遊戲。
+在玩家 Pawn（和屬於它的元件）上自動找出一個代表「被看見程度 / 噪音 / 偵測 / 警覺」的數值，並固定在 **0**，讓依賴這個數值的偵測永遠不會累積。Unreal **沒有通用的偵測旗標**，只有遊戲本身公開了這類有反射資訊的欄位時才有用。先按 **Detect meter**（只讀取，會顯示它鎖定的欄位，例如 `BP_Player_C::Visibility`，方便您確認），再按 **Hold @0**；**Reset** 解除固定，由其他程式固定同一個數值時也一樣。如果這個數值所屬的類別目前還沒有存在中的實例，標籤會顯示 `Armed @0`，等實例出現後就會套用。固定生效期間再按 **Detect meter**，原本的固定會繼續維持；要改固定別的數值，請先按 Reset。搜尋範圍是 Pawn 和屬於它的物件，也就是 [Related](Related-zh-TW) 分頁列出的那些；如果搜尋在查完這些物件之前就停止，狀態列最後會顯示 `⚠ Not every object the player owns was searched, so a meter may have been missed: …`，後面接著停止的原因，和 Related 分頁的寫法相同。如果找不到，請在 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`），在那裡把某個數值欄位 Force 成 0。固定會套用到這個欄位所屬類別的每一個存在中實例（標籤會顯示數量）。僅限單人遊戲。
 
 ### Experimental Hotkeys *（實驗性）*
 
