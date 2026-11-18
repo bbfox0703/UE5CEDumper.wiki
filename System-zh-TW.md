@@ -58,7 +58,7 @@
 - GObjects 和 GNames 的 **SYM** 按鈕有粉紅色外框和一個小小的 **UI** 標記：它們還需要 AOBMaker 應用程式，而且要和 UE5DumpUI 用相同的權限等級執行。工具列上 AOBMaker 的 **UI** 圓點是綠色時，這個標記是粉紅色；圓點是灰色時，標記也是灰色。只有在符號會落在 DLL 找到的位址上時，才會送出；否則分頁會顯示 *Not pushed* 和原因。
 - 用 AOB 註冊的符號在啟用時會重新掃描，所以遊戲重啟後仍可正常使用。
 - 在會匯出全域變數的遊戲（*Satisfactory* 和其他模組化建置的遊戲）上，GWorld、&GEngine 和 GObjects 的 **SYM** 會改用遊戲匯出的符號來註冊。Cheat Engine 會依名稱解析它，所以遊戲重啟或更新後仍可正常使用；這時 GObjects 的 **SYM** 也不需要 AOBMaker 應用程式（沒有粉紅色標記）。這項功能需要和 UI 相同建置的 DLL（見下方的 **DLL build**）。
-- 接著，**SYM** 會說明 Cheat Engine 有沒有真的啟用這個符號；沒有啟用時，會以紅字顯示 Cheat Engine 給的原因。v20260930 以前的 AOBMaker 外掛程式無法回報這件事，這時 **SYM** 會請您確認記錄有沒有勾選。如果外掛程式沒有及時回應，請先看看 Cheat Engine 的位址清單，再決定要不要重按 **SYM**。
+- 接著，**SYM** 會說明 Cheat Engine 有沒有真的啟用這個符號；沒有啟用時，會以紅字顯示 Cheat Engine 給的原因。比 v20260930 舊的 AOBMaker 外掛程式無法回報這件事，這時 **SYM** 會請您確認記錄有沒有勾選。如果外掛程式沒有及時回應，請先看看 Cheat Engine 的位址清單，再決定要不要重按 **SYM**。
 
 可能看到的狀態訊息有：**⚠ AOB failed — found via …**（AOB 失敗，但備用方法成功找到）、**🔴 All AOB patterns failed**（所有 AOB 特徵碼都失敗），或 **GWorld not found (non-critical)**。GWorld 不是必要的，找不到時很多功能照樣能用。
 
@@ -127,7 +127,7 @@ Dumper 在 GObjects 陣列中看到的 `UObject` 數量。可以快速確認陣�
 分頁的最後一行、AOBMaker 連結的左邊，有一個顏色很淡、沒有文字標籤的核取方塊。它的工具提示是 **Enable advanced experimental features**。程式會記住這個選擇，重新啟動後也一樣。
 
 - **勾選時**：會出現實驗性的分頁，包括 [Call Trace](Call-Trace-zh-TW)、[Detect Stats](Detect-Stats-zh-TW)、[Snapshot](Snapshot-zh-TW)、[SPC Query](SPC-Query-zh-TW) 和 [Class Pivot](Class-Pivot-zh-TW)；其他分頁裡的實驗性部分也會出現，例如 [Teleport](Teleport-zh-TW) 的 Fly、See-through、Stealth、Keep Foreground、Coordinate Library 和 Standalone Trainer 卡片，[Properties](Properties-zh-TW) 的 **Force field (hold across instances)**，以及上方的 **Remove All Snapshot Data**。
-- **取消勾選時**：這些部分會隱藏起來，它們在遊戲裡正在執行的東西也會關閉，包括 Fly、See-through、Stealth 的鎖定、Keep Foreground，以及 Live Funcs 為 Call Trace 保留的追蹤記錄。如果取消勾選時 UI 沒有連線，會在下次連線時關閉。
+- **取消勾選時**：這些部分會隱藏起來，它們在遊戲裡正在執行的東西也會關閉，包括 Fly、See-through、Stealth 的固定、Keep Foreground，以及 Live Funcs 為 Call Trace 保留的追蹤資料。如果取消勾選時 UI 沒有連線，會在下次連線時關閉。
 - **在這次執行期間鎖定**：只要開過 Snapshot、SPC Query、Class Pivot 或 Call Trace 分頁，這個核取方塊就會一直維持勾選，直到 UI 重新啟動。這時核取方塊會變成無法選取，工具提示會顯示「*Advanced experimental features stay on until the UI restarts, because Snapshot, SPC Query, Class Pivot or Call Trace was opened this session.*」。
 
 ---
