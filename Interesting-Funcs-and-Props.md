@@ -15,8 +15,8 @@ The **Interesting Funcs** panel scans all UFunctions across loaded UClasses, sco
 1. Click **Load** to scan all UFunctions (takes 2–10 seconds on large games with 1M+ objects). Scoring is done in the UI; the status row reads `N functions from M of T classes (K above threshold 5, scanned N objects)`. The list is capped at 100,000 functions — if it is reached, the status line says so.
 2. Filter results using:
    - **Game Only** – skip /Script/Engine and other engine packages (~5x smaller result set for typical games). Takes effect on the next **Load**.
-   - **Filter** box – matches function name OR class name (case-insensitive; e.g. "Money" finds both AddMoney and PlayerInventory::AddMoney). Separate words with spaces to require all of them (AND). The box remembers keywords that found something.
-   - **Category** dropdown – All / Stats / Inventory / Movement / Combat / Utility / Gameplay / Other (the category comes from the strongest-scoring keyword group per function).
+   - **Filter** box – matches function name OR class name (case-insensitive; e.g. "Money" finds both AddMoney and PlayerInventory::AddMoney). Separate words with spaces to require all of them (AND). The box remembers keywords that found something. Editing the keyword keeps your place: the rows you selected stay selected and on screen.
+   - **Category** dropdown – All / Stats / Inventory / Movement / Combat / Utility / Gameplay / Other (the category comes from the strongest-scoring keyword group per function). A function is filed under **Gameplay** only while **Gameplay Actions** is on; **Other** means no group scored enough.
    - **Show All (incl. low-score)** – include all functions, even below-threshold ones (useful when you know a function exists but the scoring didn't rank it high).
    - **Gameplay Actions** – opt-in extra keyword pack for character-control, world-interaction and shop verbs (Dash / Dodge / Roll / Climb / Interact / Use / Open / Buy / Sell / Shop / Vendor / Trade …), so a plain `OpenShop()` or `Dash()` clears the threshold. It re-scores the loaded list in place, no reload needed. Noisier by design.
    - **BP/Exec only** – show only functions flagged BlueprintCallable or Exec (gameplay entry points are almost always one of these); hides native getters and engine plumbing. Display filter only.
@@ -53,12 +53,34 @@ The **Interesting Funcs** panel scans all UFunctions across loaded UClasses, sco
 | Button | Action |
 |--------|--------|
 | **inst** | Open this function's class in the [Instances](Instances) tab (fills in the class name and runs the search). |
-| **Props** | List the properties this function reads/writes (dialog). Blueprint functions are analysed from their bytecode; native C++ functions are analysed heuristically from their machine code (a **Conf** column shows confidence — verify such hits in CE). **Class fields only** (on by default) hides the function's locals. |
-| **Live** | Open in Live Walker. If no live (non-CDO) instance exists, falls back to Class Struct; auto-expands the Functions section and selects the row. |
-| **🌍** | Locate in GWorld — find a live instance of this function's class, show the pointer path from GWorld to it (stops at the parent that points to it). |
-| **⚙** | Locate in GameEngine — find a live instance of this function's class, show the pointer path from the live UGameEngine to it. Reaches engine-layer objects GWorld can't; for most world actors use 🌍. |
-| **AA(B)** | Copy AA Script (Baked) — open the Baked Invoke dialog for this function. The script needs `ue5_invoke_helper.lua` in your CE table (**Tools → Inject Helper into Current CE Table**, or **Tools → Export CE Helper Lua File...** and add it by hand). |
+| **Props** | List the properties this function reads/writes, and for a native function the instructions that write each field (dialog; see [The Props Dialog](#the-props-dialog) below). |
+| **Live** | Try to open this function in Live Walker, on a live object of its class or a subclass (never a template). If none is live, falls back to Class Struct. Auto-expands the Functions section and selects the row; when the object opened is of a subclass, an inherited function is not in its list, and the status line says so. |
+| **🌍** | Locate in GWorld — find a live instance of this function's class or a subclass, show the pointer path from GWorld to it (stops at the parent that points to it). |
+| **⚙** | Locate in GameEngine — find a live instance of this function's class or a subclass, show the pointer path from the live UGameEngine to it. Reaches engine-layer objects GWorld can't; for most world actors use 🌍. |
+| **AA(B)** | Copy AA Script (Baked) — open the Baked Invoke dialog for this function. The dialog asks only for the function's arguments; a Blueprint function's local variables are not offered. The script needs `ue5_invoke_helper.lua` in your CE table (**Tools → Inject Helper into Current CE Table**, or **Tools → Export CE Helper Lua File...** and add it by hand). |
 | **Name** | Copy bare function name to clipboard (no class prefix, so it pastes directly into CE scripts). |
+| **ASM** | Open this function's native code in Cheat Engine's disassembler, and add it to the CE table as a record you can right-click (from there, CE's Ctrl+Shift+A sends the selection to AOBMaker). Needs the AOBMaker CE plugin and is disabled without it. A Blueprint function has no native code of its own, so the status line says there is no native code address. See [AOBMaker-Integration](AOBMaker-Integration). |
+
+### The Props Dialog
+
+**Props** opens the **Properties used by:** dialog for the function: the fields it reads and writes.
+
+- **How it is analysed.** A Blueprint function is read exactly from its bytecode (a write through another object, a struct member or an array element may show as a read). A native (C++) function is analysed heuristically from its machine code; the status line then says `[native disasm — heuristic]`, and a **Conf** column appears. Verify such hits in Cheat Engine. When nothing could be analysed, the status line says so, so an empty list is not mistaken for "no properties".
+- **Class fields only** (on by default) hides the function's locals and temporaries; the status line counts the hidden ones. **Refresh** analyses the function again.
+- **Columns**: **Access** (`read`, `write`, or e.g. `3W / 4R`), **Refs**, **Scope** (`instance` is a class field), **Conf** (native functions only: `low` means the field's offset matched, but the code was not proven to work on this object), **Write sites**, **Property**, **Type**. Click a header to sort.
+- **Write sites** (native functions only) — the instructions that write the field, found in the function's machine code with no debugger: a place to start an AOB or a code injection. The cell shows the first address and `+N` for how many more; it ends with `…` when the field is written in more places than the DLL keeps, and with ` ?` when not even the first site is proven to write through this object. Hover the cell for every site, each marked `through this object` or `through another pointer -- not proven to write this object's field`; a byte that several packed bools share is noted too. The column is empty for a field that is only read, and for a Blueprint function.
+
+Buttons at the bottom:
+
+| Button | Action |
+|--------|--------|
+| **⚙ Disassemble in CE** | The same as the row's **ASM**: open this function's native code in Cheat Engine's disassembler and add a record. Needs no selected row. |
+| **Copy property name** | Copy the selected row's property name (double-clicking a row does the same). |
+| **⚙ Write site in CE** | Open the selected field's first write site in Cheat Engine's disassembler. Needs a selected row with a write site. |
+| **Copy write sites** | Copy the selected field's write-site addresses, one per line. |
+| **Close** | Close the dialog. |
+
+The two **⚙** buttons go through the AOBMaker CE plugin and are disabled without it; [AOBMaker-Integration](AOBMaker-Integration) describes what they add to Cheat Engine.
 
 ### Batch Actions
 
@@ -70,7 +92,7 @@ The **Interesting Funcs** panel scans all UFunctions across loaded UClasses, sco
 - **Progress bar** – visible during Load; status shows "Loading all UFunctions (this can take 2-10s on large games)...".
 - **Status text** – final count, contributing / scanned classes, rows above the threshold, and scanned-object count. Recomputed when **Gameplay Actions** re-scores.
 - **Class filter note** – `N hidden by class filter` (helps distinguish empty grids caused by stale filters from genuine misses).
-- **AOBMaker note** – shown when the Cheat Engine AOBMaker plugin is unreachable: the reason (e.g. "AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded") followed by "— AA Script export will fall back to clipboard". AA(B) still works via the clipboard.
+- **AOBMaker note** – shown when the Cheat Engine AOBMaker plugin is unreachable: the reason (e.g. "AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded") followed by "— AA Script export will fall back to clipboard". AA(B) still works via the clipboard; **ASM** is disabled while the note shows.
 
 ---
 
@@ -85,7 +107,7 @@ The **Interesting Props** panel searches for high-value properties using a keywo
 1. Click **Load** to run the seed-keyword search and score the results. The status text shows the search phase, then the scoring phase ("Scoring + dedup (N raw hits across M classes)..."), and finally e.g. "523 unique properties (threshold 4+: 108, ⚠ unusual: 12)". Each keyword returns at most 200 rows; if some keywords hit that cap, the status line lists them.
 2. Filter results using:
    - **Game Only** – skip engine packages (recommended on — game-specific properties are cheat-table targets). Takes effect on the next **Load**.
-   - **Filter** box – property name OR class name, case-insensitive; space = AND; remembers keywords that found something.
+   - **Filter** box – property name OR class name, case-insensitive; space = AND; remembers keywords that found something. Editing the keyword keeps your place, as on the Funcs tab.
    - **Category** dropdown – All / Stats / Combat / Resources / Movement / Utility / Timing / Other.
    - **⚠ Unusual Only** – show only properties whose owning class is in the Unusual Location list (LocalPlayer / GameViewportClient / HUD / CheatManager). This is the key differentiator from regular Property Search: it surfaces the hidden gems.
    - **Show All (incl. low-score)** – include all properties, even below-threshold ones (threshold is 4).
@@ -123,10 +145,10 @@ The **Interesting Props** panel searches for high-value properties using a keywo
 |--------|--------|
 | **inst** | Open this property's class in the [Instances](Instances) tab (fills in the class name and runs the search). |
 | **Find Funcs** | List the Blueprint/script UFunctions that read/write this property (static bytecode cross-reference scan; native C++ code is not covered). Opens the same dialog as the [Properties](Properties) tab. Time-intensive (full game-wide bytecode sweep per row). |
-| **Live** | Open this property's class in Live Walker (live instance lookup), or fall back to Class Struct if no live instance. |
+| **Live** | Open a live object of this property's class or a subclass (never a template) in Live Walker, with the property name typed into Live Walker's field search; falls back to Class Struct if nothing is live. |
 | **Name** | Copy bare property name to clipboard. |
-| **🌍** | Locate in GWorld — find a live instance of this property's class, show the pointer path from GWorld to it (stops at the parent that points to it). |
-| **⚙** | Locate in GameEngine — find a live instance of this property's class, show the pointer path from the live UGameEngine to it. Reaches engine-layer objects; for most world actors use 🌍. |
+| **🌍** | Locate in GWorld — find a live instance of this property's class or a subclass, show the pointer path from GWorld to it (stops at the parent that points to it). |
+| **⚙** | Locate in GameEngine — find a live instance of this property's class or a subclass, show the pointer path from the live UGameEngine to it. Reaches engine-layer objects; for most world actors use 🌍. |
 
 ### Context Menu (Right-Click on Grid)
 
@@ -136,7 +158,7 @@ The **Interesting Props** panel searches for high-value properties using a keywo
 ### Batch Actions
 
 - **⤋ Funcs** – find functions that reference selected rows (or all shown rows if none selected). Each call runs a full game-wide bytecode sweep (hundreds of ms each), so a confirmation appears above 25 rows. Fills the Funcs column inline; cancellable with **✕ Cancel**. Cached across filter changes.
-- **📦 Generate CT** – generate a .CT file with freeze entries for every selected row (Ctrl/Shift+click to multi-select first), grouped by category, and save it. Only freeze-supported types are included (numeric, enum, bool); struct / array / string / other non-scalar rows are skipped, and so are packed bools whose bit could not be resolved — the status line says how many were skipped. Each entry uses `ue5_freeze_helper.lua` — embed it in the table via **Tools → Inject Freeze Helper into Current CE Table**, and edit `CFG.value` in CE before enabling.
+- **📦 Generate CT** – generate a .CT file with freeze entries for every selected row (Ctrl/Shift+click to multi-select first), grouped by category, and save it. Only freeze-supported types are included (numeric, enum, bool); struct / array / string / other non-scalar rows are skipped, and so are packed bools whose bit could not be resolved — the status line says how many were skipped. Each entry uses `ue5_freeze_helper.lua` — embed it in the table via **Tools → Inject Freeze Helper into Current CE Table**, and edit `CFG.value` in CE before enabling. An enabled entry holds the value on every live instance of the class and its subclasses, never on a template (class default object). A packed bool is written as its own bit; any other bool, a Blueprint bool included, as its whole byte.
 
 ### Status and Indicators
 
@@ -166,10 +188,11 @@ Thresholds: Funcs 5, Props 4. Use the **Show All** toggle to see everything.
 | Action | Destination | Pre-fills |
 |--------|-------------|-----------|
 | **inst** button | [Instances](Instances) tab | Class name; runs search |
-| **Live** button | Live Walker or Class Struct | Class instance or metadata; Funcs: expands the Functions section and selects the row |
+| **Live** button | Live Walker or Class Struct | Class instance or metadata; Funcs: expands the Functions section and selects the row; Props: the property name in the field search |
 | **🌍** button | Live Walker | Pointer path from GWorld to a live instance (parent mode) |
 | **⚙** button | Live Walker | Pointer path from GameEngine to a live instance |
 | **Props** (Funcs) / **Find Funcs** (Props) | Dialog | Field cross-reference results (no tab change) |
+| **ASM** (Funcs), **⚙ Disassemble in CE**, **⚙ Write site in CE** | Cheat Engine (AOBMaker CE plugin) | The disassembler at the function's code or at a write site |
 | **📦 Generate CT** | Save dialog | Generated .CT file (baked-invoke or freeze format) |
 | **Pivot this property…** (Props, right-click) *(experimental)* | [Class Pivot](Class-Pivot) tab | The field, projected as a value across its class's instances (shown only when Class Pivot is available) |
 
@@ -179,6 +202,7 @@ Thresholds: Funcs 5, Props 4. Use the **Show All** toggle to see everything.
 
 - **Keyword misses**: The keyword lists are finite (HP, Damage, Gold, Speed, etc.). A property or function outside them won't score high even if it's game-relevant. Workaround: use the Filter box, check **Show All**, turn on **Gameplay Actions** for action verbs, or use the [Properties](Properties) tab to search a name directly.
 - **Native functions in Props**: Blueprint functions are analysed exactly from bytecode; native (C++) ones only heuristically from machine code, and some cannot be analysed at all (`n/a`). The **Find Funcs** direction (Props tab) sees Blueprint/script callers only.
+- **From a field to the code that writes it**: on a native function, the Props dialog's **Write sites** column gives the write instructions without a debugger. **⚙ Write site in CE** opens the first one, where an AOB or a code injection can start. A cell ending in ` ?` is not proven to write this object's field, so check it in CE first.
 - **Unusual-location filtering is powerful**: When chasing a cheat, toggle **⚠ Unusual Only** to highlight properties developers tucked into LocalPlayer, GameViewportClient, or HUD — the places a raw class hierarchy search would miss.
 - **Batch "⤋ Funcs" is slow**: Each property triggers a full game-wide bytecode scan (~hundreds of ms). Pre-select 5–10 high-confidence rows, or cancel if it's taking too long.
 - **Freeze-script generation skips complex types**: Struct, array, string and other non-scalar properties are left out of the Cheat Table (the status line gives the count). Use the [Properties](Properties) tab or Class Struct for deep manual inspection.
