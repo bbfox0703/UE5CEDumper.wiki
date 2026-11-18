@@ -4,7 +4,7 @@
 
 **UE5CEDumper** is a C++ DLL + Cheat Engine Lua bridge **Unreal Engine dumper** for **UE4 (4.11+)** and **UE5 (5.0 – 5.8)**. It locates the global engine pointers (GObjects / GNames / GWorld), walks the live `UObject` / `UStruct` hierarchy, and streams everything to an Avalonia GUI for browsing, instance search, and Cheat Engine export — with offsets discovered **dynamically** (never hardcoded), so new games and engine minor-versions usually work with no changes.
 
-> 📌 **This wiki documents build 3572.** Later builds may add or change features that this documentation does not necessarily track.
+> 📌 **This wiki documents build 3743.** Later builds may add or change features that this documentation does not necessarily track.
 
 ---
 
