@@ -25,7 +25,7 @@
 | `Held by an AI session (pid N)` | 透過 MCP 伺服器操作的 AI 工作階段。 |
 | `Held by Cheat Engine` | Cheat Engine 記錄。 |
 | `Held by another program (pid N)` | 其他連到遊戲的程式。 |
-| `Held by a program that has exited (pid N)` | 通常是這個視窗在 UI 重新啟動前留下的持有。 |
+| `Held by a program that has exited (pid N)` | 通常就是 UI 重新啟動前的這個視窗自己。 |
 | `Held by a program that recorded no owner` | DLL 無法指出名稱的持有者。 |
 | `Turning off: the AI session that held it has ended` | 只出現在 Debug Camera：已結束的 AI 工作階段留下的攝影機，正在等遊戲把它關閉。 |
 
