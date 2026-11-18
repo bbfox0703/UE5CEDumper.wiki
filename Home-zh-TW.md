@@ -57,7 +57,7 @@
 
 | 頁面 | 涵蓋內容 |
 |------|----------------|
-| **[MCP Server (AI clients)](MCP-Server-zh-TW)** | 讓 Claude Code 等 AI 用戶端透過 `UE5DumpUI.exe --mcp` 讀取執行中的遊戲，和 UI 同時使用也不會互相干擾；AI 要修改遊戲，必須先經過您核准。說明如何註冊、Claude Code 會在哪些修改之前詢問您，以及如何用 **Block AI writes** 擋下 AI。 |
+| **[MCP Server (AI clients)](MCP-Server-zh-TW)** | 讓 Claude Code 等 AI 用戶端透過 `UE5DumpUI.exe --mcp` 讀取執行中的遊戲，可以和 UI 同時使用，也不會妨礙 UI；AI 要修改遊戲，必須先經過您核准。說明如何註冊、Claude Code 會在哪些修改之前詢問您，以及如何用 **Block AI writes** 擋下 AI。 |
 
 **進階（實驗性）**
 
