@@ -28,7 +28,7 @@
 | **[Live Walker](Live-Walker)** | The core browser — **Start from GWorld** (or **GameEngine**), drill into fields/pointers, edit values, the Options that change its behavior, and how it generates Cheat Engine data (**Copy CE XML** vs **Copy CE Field**). |
 | **[Options & CE Export Options](Options-and-CE-Export-Options)** | A per-item reference for the toolbar **⚙ Options** flyout (array/preview caps, drill depth, CE string length, locate depth) and Live Walker's **Options** menu (the *CE Export Options* — description format, chain folding, struct flattening, dedup): what each one does. |
 | **[Related](Related)** | A *helper* that, from one seed object, surfaces its directly-owned relations (class/outer, Controller↔Pawn, components, GAS ASC/AttributeSet) + 🎯 target detect — with its auxiliary-only limits spelled out. |
-| **[Dump Explorer](Dump-Explorer)** | An **offline** browser over a "Dump All" `.jsonl` — one keyword search across every class/property/function, split into what's **live in the current game** (🡒 Jump / 🔍 Instances) vs not. Works with no game connected. |
+| **[Dump Explorer](Dump-Explorer)** | An **offline** browser over a "Dump All" `.jsonl` — one keyword search across every class/property/function/struct/enum, split into what's **live in the current game** (🡒 Jump / 🔍 Instances) vs not; **Compare…** writes an HTML report of what changed between two dumps of a game. Works with no game connected. |
 
 **Searching & analysis**
 
@@ -36,29 +36,36 @@
 |------|----------------|
 | **[Value Search](Value-Search)** | Single- and multi-value (group) scans, conditions, **Locate in GWorld** — plus what **Native-C** data is, why games have it, and why a normal scan can't find it. |
 | **[Properties](Properties)** | Search UPROPERTY fields **by name** across all classes (with optional deep struct/container descent) — for when you know the field is called "Health" but not which class owns it. |
-| **[Interesting Functions & Properties](Interesting-Funcs-and-Props)** | Why the scored candidate lists exist — jump straight to teleport/damage/money functions and HP/gold/stat properties instead of hand-scanning thousands. |
+| **[Interesting Functions & Properties](Interesting-Funcs-and-Props)** | Why the scored candidate lists exist — jump straight to teleport/damage/money functions and HP/gold/stat properties instead of hand-scanning thousands. The **Props** dialog lists the fields a function touches and, for a native function, where it writes each one. |
 | **[Console](Console)** | Discover and one-click invoke **UFUNCTION(exec)** commands (the dev-curated cheat surface) — and why most engine `UCheatManager` cheats do nothing in shipping builds (the game never creates a live CheatManager for them to run on), while game-specific ones often still work. |
-| **[Live Funcs](Live-Funcs)** | **Behaviour-based** function discovery — record which UFunctions the game actually calls when you perform an action (open a shop, dash), then rank the causal entry point to the top — or flag **periodic timer** callbacks with an idle-window recording. The counterpart to Interesting Functions when the name is unguessable. |
+| **[Live Funcs](Live-Funcs)** | **Behaviour-based** function discovery — record which UFunctions the game actually calls when you perform an action (open a shop, dash), then rank the causal entry point to the top — or flag **periodic timer** callbacks with an idle-window recording. The counterpart to Interesting Functions when the name is unguessable. With the experimental features on, the same recording can keep a call trace for the **Call Trace** tab. |
 
 **Live tools**
 
 | Page | What it covers |
 |------|----------------|
-| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction, or a saved **Coordinate Library**), and force common cheats (God Mode, Move Speed, Gravity, Super Jump, Gravity Direction, Time Dilation, Debug Camera), plus Global Pointers → CE symbols and CE export. Some cards (Coordinate Library, Fly, See-through, …) are experimental. |
+| **[Teleport](Teleport)** | A live player toolkit — read your pawn/camera pose, jump around (markers, cursor, coordinates, facing direction, or a saved **Coordinate Library**), and force common cheats (God Mode, Move Speed, Gravity, Super Jump, Gravity Direction, Time Dilation, Debug Camera), plus Global Pointers → CE symbols and CE export. Some cards (Coordinate Library, Fly, See-through, …) are experimental. **Block AI writes** at the top of the tab stops every AI client, and each card shows who else holds its feature. |
 
 **Cheat Engine integration**
 
 | Page | What it covers |
 |------|----------------|
-| **[System](System)** | The status dashboard — the located **GObjects / GNames / GWorld** pointers (with HEX/ASM/SYM push), UE-version badge + override, object count, build-match, AOBMaker status, a ProcessEvent self-test, a live pipe-traffic log, and log-folder maintenance. |
-| **[AOBMaker Integration](AOBMaker-Integration)** | The optional AOBMaker CE plugin — which features push straight into Cheat Engine vs **fall back to the clipboard**, and which are **AOBMaker-only** (HEX/+CE/ASM/SYM, Freeze, helper-Lua inject, Teleport→CE). |
+| **[System](System)** | The status dashboard — the located **GObjects / GNames / GWorld** pointers (with HEX/ASM/SYM push), UE-version badge + override, object count, build-match, AOBMaker status, a ProcessEvent self-test, a live pipe-traffic log, log-folder maintenance, and the switch for the experimental features. |
+| **[AOBMaker Integration](AOBMaker-Integration)** | The optional AOBMaker CE plugin — which features push straight into Cheat Engine vs **fall back to the clipboard**, and which are **AOBMaker-only** (HEX/+CE/ASM/SYM, Freeze, helper-Lua inject, Auto Structure Dissect, Push to CE Structure Dissect, write sites, Teleport→CE). |
 
-**Advanced (experimental)**
-
-> These tabs are experimental and hidden by default.
+**AI clients**
 
 | Page | What it covers |
 |------|----------------|
+| **[MCP Server (AI clients)](MCP-Server)** | Let an AI client such as Claude Code read a running game through `UE5DumpUI.exe --mcp`, beside the UI and without getting in its way — and change it only with your approval. How to register it, what Claude Code asks before, and how **Block AI writes** stops it. |
+
+**Advanced (experimental)**
+
+> These tabs are experimental and hidden by default. To show them, tick the faint check box at the bottom of the **System** tab (its tooltip reads **Enable advanced experimental features**).
+
+| Page | What it covers |
+|------|----------------|
+| **[Call Trace](Call-Trace)** | Read the call trace a Live Funcs recording kept: every UFunction call in order, as a call tree of what called what on which object, with the parameters and native call stacks of the functions you choose. |
 | **[Detect Stats](Detect-Stats)** | Auto-detect the player's HP / MP / Gold properties by scoring dumped metadata (optionally boosted by a snapshot "value went down" signal), then confirm each against the live game. A low-accuracy shortlist. |
 | **[Snapshot](Snapshot)** | Capture every numeric property of every object to disk, then **diff** two snapshots or **group-match** several values (with a temporal *Compare-with* for "HP↓, MaxHP unchanged"). Capacity controls (Scope / Type / quota / max-size / estimate / free-disk guard) keep big games bounded, and **Auto snapshot** can capture on a timer. |
 | **[SPC Query](SPC-Query)** | Cheat Engine's "Unknown Initial Value + Increased/Decreased" over *N* snapshots: find a field (or a group of fields) whose value followed a **direction chain** — Increased / Decreased / Unchanged / Changed — across a snapshot sequence, even across game restarts. |
