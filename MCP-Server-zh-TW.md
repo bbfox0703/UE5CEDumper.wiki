@@ -96,7 +96,7 @@ Claude Code 每次呼叫工具前都會詢問。所有只負責讀取的工具�
 
 ### 不讓子代理程式修改遊戲（建議）
 
-AI 啟動的子代理程式（subagent）或工作流程代理程式（workflow agent）會呼叫同一個伺服器，也會持有您給主對話的授權。它們的授權確認提示，看起來和主對話的一模一樣。把下面這個掛鉤（hook）加到使用者層級的 `~/.claude/settings.json`，就能拒絕它們的寫入和授權，同時不影響它們的讀取。掛鉤就是這個執行檔本身（`--mcp-agent-guard`），不需要另外安裝任何東西。請改成您自己的路徑：
+AI 啟動的子代理程式（subagent）或工作流程代理程式（workflow agent）會呼叫同一個伺服器，也能使用您給主對話的授權。它們的授權確認提示，看起來和主對話的一模一樣。把下面這個掛鉤（hook）加到使用者層級的 `~/.claude/settings.json`，就能拒絕它們的寫入和授權，同時不影響它們的讀取。掛鉤就是這個執行檔本身（`--mcp-agent-guard`），不需要另外安裝任何東西。請改成您自己的路徑：
 
 ```json
 {
@@ -119,7 +119,7 @@ Claude Code 在工作階段開始時讀取掛鉤。如果執行檔不在那個�
 
 ## 使用方式
 
-1. 帶著 DLL 啟動遊戲，並進入遊戲世界。
+1. 啟動遊戲並載入 DLL，然後進入遊戲世界。
 2. 向 AI 詢問遊戲的事。AI 會先呼叫 `read_status`。透過 Proxy DLL 載入的遊戲要先完成物件掃描，其他工具才會有回應；AI 可以用 `scan_start` 開始掃描。
 3. 有好幾個遊戲在執行 DLL 時，AI 會列出這些遊戲（`read_games`），並在每次呼叫時指定遊戲的 pid。您也可以告訴 AI 要用哪一個遊戲。
 
@@ -140,7 +140,9 @@ Claude Code 在工作階段開始時讀取掛鉤。如果執行檔不在那個�
 
 > While ticked, every AI session using UE5DumpUI's MCP server (UE5DumpUI.exe --mcp) is refused every change to the game, and each tick ends every grant an AI was given. An AI can still turn off or reset what it holds. To take back what an AI holds, tick this first, then use the card's OFF or Reset.
 
-也就是：勾選期間，每個使用 MCP 伺服器的 AI 工作階段對遊戲的所有修改都會被拒絕，而且每勾選一次，就會結束所有已經給 AI 的授權。AI 仍然可以關閉或重設它自己持有的功能。勾選期間，核取方塊下方會出現 `AI writes are blocked: AI sessions can read and clean up, but change nothing until you untick this.` 這一行。AI 嘗試修改時，會被告知是您開啟了這個開關，而且它應該停下來告訴您。
+中文大意：勾選期間，每個使用 UE5DumpUI 的 MCP 伺服器（UE5DumpUI.exe --mcp）的 AI 工作階段，對遊戲的所有修改都會被拒絕，而且每勾選一次，就會結束所有已經給 AI 的授權。AI 仍然可以關閉或重設它自己持有的功能。要收回 AI 持有的功能，請先勾選這個核取方塊，再使用卡片的 OFF 或 Reset。
+
+勾選期間，核取方塊下方會出現 `AI writes are blocked: AI sessions can read and clean up, but change nothing until you untick this.` 這一行。AI 嘗試修改時，會被告知是您開啟了這個開關，而且它應該停下來告訴您。
 
 Teleport 分頁上的每張遊戲玩法卡片，都會顯示還有誰持有（hold）該功能，例如 `Held by an AI session (pid 1234)`。卡片的 **OFF** 或 **Reset** 會接手該功能並結束它。請先勾選 **Block AI writes**，AI 才不會再把功能開啟。
 
@@ -156,7 +158,7 @@ Teleport 分頁上的每張遊戲玩法卡片，都會顯示還有誰持有（ho
 
 本節說明的是 Claude Code 2.1.246 或更新版本。您用 `--writes=any-host` 註冊的其他用戶端也會拿到相同的授權，但要不要詢問您，由那個用戶端自己的設定決定。
 
-### 兩種群組授權，每次遊戲執行一次
+### 兩種群組授權，每次遊戲執行只需核准一次
 
 **授權**（grant）讓 AI 不必每次詢問，就能做某一類修改。授權在一次**遊戲執行**（game run）內有效：從遊戲啟動，到遊戲結束或重新啟動為止。
 
@@ -173,8 +175,8 @@ AI 被要求只能在您提出這類修改之後才要求授權，並且要先�
 
 ### 單一函式或單一欄位，只問一次
 
-- **單一函式。** `grant_invoke_one_function_any_object_and_args` 以函式名稱和類別的完整路徑指定一個 UFunction，寫法和 `read_functions` 顯示的一樣（例如 `//Script/Engine/Actor` 和 `SetActorHiddenInGame`）。您核准之後，`write_invoke_granted_function` 就能在任何物件上、用任何引數呼叫這個函式，不再詢問。Blueprint 的覆寫版本，或其他類別裡同名的函式，都需要各自的授權。下列函式無法取得這種授權：AI 完全不能呼叫的函式（見下文）、引數會依名稱連到其他函式或屬性的函式（依名稱指定的計時器、delegate、latent 呼叫）、接受 FText 的函式、網路 RPC，以及 Blueprint 的事件圖表（event graph）。
-- **單一欄位。** `grant_write_field_one_property_every_instance` 指定一個欄位和它所屬類別的完整路徑，寫法和 `read_class` 顯示的一樣（例如 `Health` 和 `//Script/MyGame/MyCharacter`）。您核准之後，`write_field` 就能在這個類別或子類別的任何存活實例上寫入這個欄位，包括其他角色和 NPC，而且可以寫入該型別允許的任何值，不再詢問。只有數字、bool 或列舉欄位可以取得這種授權；結構、字串、物件參考、容器和靜態陣列都會被拒絕。每次寫入前都會先讀取位元組並一起送出，所以如果遊戲或您在這之間改過數值，就不會被覆寫。伺服器絕不會寫入範本（類別預設物件 `Default__…`、它的子物件，或 Blueprint 元件範本），因為範本裡的內容會帶到之後產生的每一個實例。
+- **單一函式。** `grant_invoke_one_function_any_object_and_args` 以函式名稱和類別的完整路徑指定一個 UFunction，寫法和 `read_functions` 顯示的一樣（例如 `//Script/Engine/Actor` 和 `SetActorHiddenInGame`）。您核准之後，`write_invoke_granted_function` 就能在任何物件上、用任何引數呼叫這個函式，不再詢問。Blueprint 的覆寫版本，或其他類別裡同名的函式，都需要各自的授權。下列函式無法取得這種授權：AI 完全不能呼叫的函式（見下文）、引數會以名稱指向其他函式或屬性的函式（依名稱指定的計時器、delegate、latent 呼叫）、接受 FText 的函式、網路 RPC，以及 Blueprint 的事件圖表（event graph）。
+- **單一欄位。** `grant_write_field_one_property_every_instance` 指定一個欄位和它所屬類別的完整路徑，寫法和 `read_class` 顯示的一樣（例如 `Health` 和 `//Script/MyGame/MyCharacter`）。您核准之後，`write_field` 就能在這個類別或子類別的任何存在中的實例上寫入這個欄位，包括其他角色和 NPC，而且可以寫入該型別允許的任何值，不再詢問。只有數字、bool 或列舉欄位可以取得這種授權；結構、字串、物件參考、容器和靜態陣列都會被拒絕。每次寫入前都會先讀取位元組並一起送出，所以如果遊戲或您在這之間改過數值，就不會被覆寫。伺服器絕不會寫入範本（類別預設物件 `Default__…`、它的子物件，或 Blueprint 元件範本），因為範本裡的內容會帶到之後產生的每一個實例。
 
 確認提示會顯示固定的句子，以及函式或欄位和它所屬的類別。這兩種授權都持續到這次遊戲執行或 AI 工作階段結束為止。
 
@@ -189,7 +191,7 @@ AI 被要求只能在您提出這類修改之後才要求授權，並且要先�
 - 執行 `revoke_grants`：結束一種授權、一個函式或一個欄位的授權，或全部授權。
 - 勾選 **Block AI writes**。
 
-連到同一個遊戲的管道連線中斷時，授權仍然保留：這時 AI 持有的功能會被釋放，而 AI 可以不經詢問再次取得這些功能。`read_grants` 會列出所有授權，以及每個授權已經放行了幾次寫入。結束授權並不會釋放任何持有的功能。
+連到同一個遊戲的具名管道連線中斷時，授權仍然保留：這時 AI 持有的功能會被釋放，而 AI 可以不經詢問再次取得這些功能。`read_grants` 會列出所有授權，以及每個授權已經放行了幾次寫入。結束授權並不會釋放任何持有的功能。
 
 ### AI 的修改會留下什麼
 
@@ -228,7 +230,7 @@ AI 被要求只能在您提出這類修改之後才要求授權，並且要先�
 | Cheat Engine | `read_ce_pointer`（指向物件或欄位的「模組 + 位移」指標） |
 | 數值掃描 | `read_value_scan_begin` · `read_value_scan_refine` · `read_value_scan_results` · `read_value_scan_end`（Cheat Engine 風格的 UPROPERTY 欄位掃描） |
 | 遊戲玩法狀態 | `read_holds`（每個持有中的功能：是否生效、由誰持有）· `read_pose` · `read_movement` · `read_time_dilation` · `read_forced_fields` |
-| 診斷 | `read_pipe_clients`（連到遊戲管道的程式）· `read_offsets` |
+| 診斷 | `read_pipe_clients`（連到遊戲具名管道的程式）· `read_offsets` |
 | 授權 | `read_grants` |
 
 ### 修改工具
@@ -244,13 +246,13 @@ AI 被要求只能在您提出這類修改之後才要求授權，並且要先�
 | `write_fly` | 實驗性。開啟或關閉 Fly，以及設定速度、按鍵預設和 noclip。 |
 | `write_foreground_lock` | 實驗性。開啟或關閉 Keep Foreground。 |
 | `write_see_through` | 實驗性。開啟或關閉 See-through。 |
-| `write_force_field` | 實驗性。在某個類別的所有存活實例上，維持一個 bool 或數值欄位。每次呼叫都詢問。 |
+| `write_force_field` | 實驗性。在某個類別的所有存在中的實例上，維持一個 bool 或數值欄位。每次呼叫都詢問。 |
 | `write_force_field_reset` | 實驗性。釋放一個 AI 持有的 force field 工作。 |
 | `write_teleport` | 把玩家移到指定座標，並傳回離開時的姿態。 |
 | `write_memory` | 在某個位址寫入最多 4 KB 的資料，前提是那裡仍然是 AI 讀到的位元組。每次呼叫都詢問。 |
-| `write_invoke` | 在遊戲執行緒上，對存活的物件呼叫 UFunction，參數依名稱指定。每次呼叫都詢問。 |
+| `write_invoke` | 在遊戲執行緒上，對存在中的物件呼叫 UFunction，參數依名稱指定。每次呼叫都詢問。 |
 | `write_invoke_granted_function` | 呼叫函式授權指定的那個 UFunction，不再詢問。 |
-| `write_field` | 在存活的實例上寫入欄位授權指定的那個欄位，不再詢問。 |
+| `write_field` | 在存在中的實例上寫入欄位授權指定的那個欄位，不再詢問。 |
 | `grant_…`（四個工具） | 向您要求授權；見 [AI 能修改什麼](#ai-能修改什麼)。 |
 | `revoke_grants` | 結束授權。不會釋放任何持有的功能。 |
 
@@ -258,7 +260,7 @@ AI 被要求只能在您提出這類修改之後才要求授權，並且要先�
 
 ## 透過 SSH 從另一台電腦使用
 
-MCP 用戶端可以透過 SSH，在遊戲所在的電腦上啟動伺服器。伺服器在那台電腦上執行，並連到本機的管道，所以管道永遠不會暴露在網路上。請把下面的指令註冊成用戶端的指令（以 Claude Code 為例）：
+MCP 用戶端可以透過 SSH，在遊戲所在的電腦上啟動伺服器。伺服器在那台電腦上執行，並連到本機的具名管道，所以具名管道永遠不會暴露在網路上。請把下面的指令註冊成用戶端的指令（以 Claude Code 為例）：
 
 ```bash
 claude mcp add --scope user ue5cedumper -- ssh -T user@game-pc "C:\Tools\UE5CEDumper\UE5DumpUI.exe" --mcp
@@ -297,7 +299,7 @@ Set-Service -Name sshd -StartupType 'Automatic'
 | "Only an old UE5Dumper DLL's pipe (...) is up" | 關閉遊戲，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁執行 **Update All**，再重新啟動遊戲。 |
 | "Every connection to game N's pipe is taken" | 關閉佔用連線的其中一個程式。如果 DLL 的記錄檔有記下這些程式，訊息會列出它們。 |
 | "Windows refused the connection to game N: the game runs as administrator" | 把 AI 用戶端也以系統管理員身分啟動，或照一般方式啟動遊戲。系統管理員帳戶透過 SSH 啟動的伺服器，是以提高的權限執行。 |
-| "Windows refused the connection to game N although this server runs elevated" | 可能有其他處理程序先建立了這個遊戲的管道名稱。請關閉那個處理程序，或重新啟動遊戲。 |
+| "Windows refused the connection to game N although this server runs elevated" | 可能有其他處理程序先建立了這個遊戲的具名管道名稱。請關閉那個處理程序，或重新啟動遊戲。 |
 | "... did not answer within N s" | 遊戲可能暫停中、正在載入，或規模非常龐大；下一次呼叫會重新連線。 |
 | "Not changed: no grant covers this for this game. Call grant_..." | AI 會先向您要求那個授權；Claude Code 會顯示授權涵蓋的範圍。 |
 | "... the user turned on "Block AI writes" in the UE5DumpUI window ..." | 您封鎖了 AI 寫入。想讓 AI 再次修改遊戲時，請取消勾選 Teleport 分頁的 **Block AI writes**。 |
