@@ -16,7 +16,7 @@
 4. 啟動遊戲並用 Cheat Engine 附加上去。UE5CEDumper 會自動偵測這條連線。
 5. 只有 GObjects / GNames 的 **SYM** 需要這一步：另外啟動 AOBMaker 應用程式，而且要和 UE5DumpUI 用相同的權限等級執行。以系統管理員身分執行的 AOBMaker 應用程式，會拒絕不是以系統管理員身分執行的 UE5DumpUI。
 
-**+CE** 產生的位元欄位記錄，以及 **SYM** 的結果（Cheat Engine 有沒有真的啟用這個符號），需要 AOBMaker v20260930 以後的版本。外掛程式比較舊時，位元欄位的布林值會以整個位元組加入，SYM 也會說它無法判斷；兩種情況下，狀態列都會說明原因。
+**+CE** 產生的位元欄位記錄，以及 **SYM** 的結果（Cheat Engine 有沒有真的啟用這個符號），需要 AOBMaker v20260930 或更新的版本。外掛程式比較舊時，位元欄位的 bool 會以整個位元組加入，SYM 也會說它無法判斷；兩種情況下，狀態列都會說明原因。
 
 ### 工具列上的狀態
 
@@ -40,7 +40,7 @@
 | AOBMaker 的 **Cheat Engine 外掛程式** | 其他所有 AOBMaker 功能：**HEX**、**ASM**、**+CE**、**INV**、**Freeze**、GWorld / &GEngine 的 **SYM**、**⚙ Write site in CE**、**Push to CE Structure Dissect**，以及下方的 Tools 選單項目和 Teleport 的推送功能 |
 | 外掛程式**和 AOBMaker 應用程式** | GObjects 和 GNames 的 **SYM**（遊戲有匯出 GObjects 時，GObjects 除外） |
 
-需要 AOBMaker 應用程式的按鈕，外觀和其他按鈕不同：有粉紅色的外框，旁邊還有一個小小的 **UI** 標記。工具列的 **UI** 圓點是綠色時，這個標記是粉紅色；圓點是灰色時，標記也會變成灰色。其他的 AOBMaker 按鈕都只需要外掛程式。
+需要 AOBMaker 應用程式的按鈕，外觀和其他按鈕不同：有粉紅色的外框，還有一個小小的 **UI** 標記。工具列的 **UI** 圓點是綠色時，這個標記是粉紅色；圓點是灰色時，標記也會變成灰色。其他的 AOBMaker 按鈕都只需要外掛程式。
 
 ---
 
@@ -76,11 +76,11 @@
 | 每一列的 **HEX** | 在 Cheat Engine 的十六進位檢視中顯示這一列的位址 | 按鈕禁用。請改用這一列的複製按鈕 |
 | 每一列的 **+CE** | 把這個位址以已設定型別的記錄加進 CE 的**位址清單**，之後就能用 CE 的「Find out what accesses this address」 | 按鈕禁用 |
 
-- [Value Search](Value-Search-zh-TW)：結果的每一列，以及群組搜尋明細中每個數值的那一行。群組明細中沒有自己位址的那一行，兩個按鈕都不會出現。
-- [Instances](Instances-zh-TW)：每個實例列和每個容器符合列（查詢的位址落在某個容器裡時，那個容器的擁有者）都有 **HEX**；欄位列有 **HEX** 和 **+CE**。
-- [Snapshot](Snapshot-zh-TW) 與 [SPC Query](SPC-Query-zh-TW)：和它們的複製按鈕一樣，只能用在這次遊戲執行期間擷取的資料。Snapshot 中陣列元素的那一列會被拒絕，因為快照只記下了它的擁有者的位址。
+- [Value Search](Value-Search-zh-TW)：結果的每一列，以及群組搜尋明細中每個數值的那一列。沒有自己位址的群組列，兩個按鈕都不會出現。
+- [Instances](Instances-zh-TW)：每個實例列和每個容器符合列（查詢的位址落在某個容器裡時，那個容器所屬的物件）都有 **HEX**；欄位列有 **HEX** 和 **+CE**。
+- [Snapshot](Snapshot-zh-TW) 與 [SPC Query](SPC-Query-zh-TW)：和它們的複製按鈕一樣，只能用在這次遊戲執行期間擷取的資料。Snapshot 中陣列元素的那一列會被拒絕，因為快照只記下了它所屬物件的位址。
 
-**+CE**（這裡和 Live Walker 都一樣）會把位元欄位的布林值加成一筆 Binary 記錄，指向它自己的那個位元；字串則會加成一筆 String 記錄，這筆記錄會追著字串的指標讀取，長度用 **⚙ Options** 裡的 **String Len:**。列舉和 FName 則以數值加入。
+**+CE**（這裡和 Live Walker 都一樣）會把位元欄位的 bool 加成一筆 Binary 記錄，指向它自己的那個位元；字串則會加成一筆 String 記錄，這筆記錄會沿著字串的指標讀取，長度用 **⚙ Options** 裡的 **String Len:**。列舉和 FName 則以數值加入。
 
 ### 其他地方的 HEX：Object Tree、Class Pivot、Related
 
@@ -94,7 +94,7 @@
 | 功能 | 需要 AOBMaker 來… | 沒有 AOBMaker 時 |
 |---------|--------------------|-----------|
 | 函式上的 **ASM**（[Live Walker](Live-Walker-zh-TW) 的 Functions 清單、[Interesting Funcs](Interesting-Funcs-and-Props-zh-TW)、[Live Funcs](Live-Funcs-zh-TW)）；**Props** 對話方塊，以及列出「哪些函式用到某個欄位或類別」的對話方塊（例如 **Find Func**）裡的 **⚙ Disassemble in CE** | 在 CE 的反組譯器開啟這個函式的原生程式碼，並把它以名為 `<function> (code)` 的記錄加進 table，讓您可以在記錄上按右鍵操作。函式沒有原生程式碼位址時，狀態列會說明 | 按鈕禁用 |
-| [Call Trace](Call-Trace-zh-TW) 的 **Call stack** 分頁中，堆疊框架上的 **ASM** | 在 CE 的反組譯器開啟這個返回位址。只能在讀取這份追蹤記錄的那個遊戲仍然連著時使用 | 按鈕禁用。**Copy** 可以把位址複製到剪貼簿 |
+| [Call Trace](Call-Trace-zh-TW) 的 **Call stack** 分頁中，堆疊框架上的 **ASM** | 在 CE 的反組譯器開啟這個傳回位址。只能在讀取這份追蹤資料的那個遊戲仍然連線時使用 | 按鈕禁用。**Copy** 可以把位址複製到剪貼簿 |
 | **Props** 對話方塊的 **⚙ Write site in CE** | 在 CE 的反組譯器開啟選取欄位的第一個寫入位置，也就是原生函式中寫入這個欄位的那一行指令。AOB 或程式碼注入就是從這裡開始 | 按鈕禁用。**Copy write sites** 不需要 AOBMaker，可以把這些位址一行一個複製下來 |
 
 [Interesting Funcs](Interesting-Funcs-and-Props-zh-TW) 分頁的 **Props** 對話方塊，會在 **Write sites** 欄列出原生函式中寫入每個欄位的指令：第一個位址，以及另外還有幾個。這一格的工具提示會列出全部的位址，並標出哪些是*透過這個物件本身*寫入；標成*透過另一個指標*寫入的位置，並不保證寫的是這個物件的欄位。
@@ -106,7 +106,7 @@
 | **HEX**（在欄位、指標目標、目前物件或 **Outer** 上） | 讓 Cheat Engine **Memory Viewer** 的十六進位窗格跳到該位址；狀態列會說明 Cheat Engine 跳到哪裡，或是為什麼沒有跳過去 | 按鈕禁用 |
 | **+CE**（在欄位或指標目標上），以及 **+CE Field (flat)**（多選後一次加入） | 一鍵把位址以已設定型別的記錄，加進 CE 的**位址清單** | 按鈕禁用（請改用 **Copy CE XML** / **Copy CE Field**，把同樣的資料複製到剪貼簿） |
 | 函式上的 **INV** | 把獨立可用的呼叫指令碼加進 CE（有參數時，CE 會跳出輸入表單） | 按鈕禁用。請改用 **AA(Baked)**，它有剪貼簿的替代做法 |
-| **Export CSX → Push to CE Structure Dissect** | 把目前物件的結構，連同多層的子結構、位元欄位和字串，直接建立在 Cheat Engine 的 Structure Dissect 裡。它會在 **UE5CEDumper (DLL)** 底下加入一筆 **UE5CEDumper: Structure `<name>`** 記錄；勾選這筆記錄，就會重新建立結構。同一個結構再推送一次，會取代原本的結構。Cheat Engine 7.7 以前的版本，位元欄位的布林值會顯示成整個位元組 | 選單項目禁用。請用 **CSX — CE 7.7+ (Binary bitfields)** 或 **CSX — Pre-CE 7.7 (Byte)** 存成 `.CSX` 檔，再匯入 CE |
+| **Export CSX → Push to CE Structure Dissect** | 把目前物件的結構，連同多層的子結構、位元欄位和字串，直接建立在 Cheat Engine 的 Structure Dissect 裡。它會在 **UE5CEDumper (DLL)** 底下加入一筆 **UE5CEDumper: Structure `<name>`** 記錄；勾選這筆記錄，就會重新建立結構。同一個結構再推送一次，會取代原本的結構。比 7.7 舊的 Cheat Engine，位元欄位的 bool 會顯示成整個位元組 | 選單項目禁用。請用 **CSX — CE 7.7+ (Binary bitfields)** 或 **CSX — Pre-CE 7.7 (Byte)** 存成 `.CSX` 檔，再匯入 CE |
 
 ### System 分頁
 
@@ -139,7 +139,7 @@
 | **Inject Freeze Helper into Current CE Table** | 把 `ue5_freeze_helper.lua` 嵌入目前開啟的 `.CT`，讓 Freeze 記錄可以運作 | 改用 **Export Freeze Helper Lua File...** 存檔後手動加入 |
 | **Add Auto Structure Dissect to Current CE Table** | 把 `ue5_dissect.lua` 嵌入目前開啟的 `.CT`，並加入一筆未勾選的記錄 **UE5CEDumper: Auto Structure Dissect (UObjects)**。這筆記錄勾選時，Cheat Engine 的 Structure Dissect 會依 UE 的反射資訊，自動為任何 UObject 位址填好結構。遊戲裡必須有 `UE5Dumper.dll` | 自行把 `ue5_dissect.lua`（和 `UE5CEDumper.CT` 放在一起提供）載入 CE，再呼叫它的 `enableAutoCallback()` |
 
-> ⚠ **Cheat Engine 7.7** 有自己的 Unreal Engine 結構解析功能。Auto Structure Dissect 勾選期間，Cheat Engine 的 *Unreal Engine → Use when dissecting structures* 會被關掉；取消勾選我們的記錄後，會再恢復原狀。在這段期間請不要再把它勾回來：兩者同時開啟時，結果無法預期。Cheat Engine 7.6 以前的版本沒有這個選單，不受影響。
+> ⚠ **Cheat Engine 7.7** 有自己的 Unreal Engine 結構解析功能。Auto Structure Dissect 勾選期間，Cheat Engine 的 *Unreal Engine → Use when dissecting structures* 會被關掉；取消勾選我們的記錄後，會再恢復原狀。在這段期間請不要再把它勾回來：兩者同時開啟時，結果無法預期。Cheat Engine 7.6 或更舊的版本沒有這個選單，不受影響。
 
 如果 Cheat Engine 替您取消勾選這筆記錄（例如遊戲重啟時，您讓 Cheat Engine 停用它的項目），或是您刪除了這筆記錄，Auto Structure Dissect 就會關閉，Cheat Engine 自己的結構解析功能也會恢復。等遊戲再次載入 DLL 執行時，請再勾選一次這筆記錄。
 
