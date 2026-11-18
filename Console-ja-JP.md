@@ -21,7 +21,7 @@ Console タブは、UFUNCTION(exec) のコンソールコマンドをスキャ�
 
 ### 一度に 1 つのコマンドだけ
 
-Console は、一度に 1 つのコマンドしか送りません。呼び出しが結果を待っている間は、**Run** と **Run Selected** が無効になります。引数のないほかの呼び出し（行の **Run**、**↻** による再実行）や、Debug Camera の **Force On** / **Force Off** は何も送らず、`⏳ … was not sent — a Console command is still running. Wait for its result first.` と表示します。行の **Run** が拒否された場合、選択は実行中の行に残ります。Debug Camera の Force の実行中も、同じように呼び出しを拒否します。
+Console は、一度に 1 つのコマンドしか送りません。呼び出しが結果を待っている間は、コマンド入力欄の横の **Run** と **Run Selected** が無効になります。各行の **Run**、**↻** による再実行、Debug Camera の **Force On** / **Force Off** は何も送らず、`⏳ … was not sent — a Console command is still running. Wait for its result first.` と表示します。行の **Run** が拒否された場合、選択は実行中の行に残ります。Debug Camera の Force の実行中も、同じように呼び出しを拒否します。
 
 ゲームスレッドが忙しい場合（止まっている場合や、ゲームにフォーカスがない場合）、コマンドが実行される前に待機が終わることがあります。この場合、コマンドはキューに残り、ゲームスレッドが空いたときに実行されます。結果の末尾は `— still queued: it will run when the game thread is free (not re-sent)` になり、Console がコマンドを送り直すことはありません。
 

@@ -21,7 +21,7 @@ Console 分頁會掃描 UFUNCTION(exec) 主控台指令，並透過 ProcessEvent
 
 ### 一次只執行一個指令
 
-Console 一次只會送出一個指令。指令還在等待結果時，**Run** 和 **Run Selected** 會禁用。這時其他沒有參數的執行（某一列的 **Run**、按 **↻** 重新執行），或 Debug Camera 的 **Force On** / **Force Off**，都不會送出任何東西，並顯示 `⏳ … was not sent — a Console command is still running. Wait for its result first.`。某一列的 **Run** 被拒絕時，選取會留在仍在執行的那一列。Debug Camera 的 Force 正在執行時，也會用同樣的方式拒絕執行指令。
+Console 一次只會送出一個指令。指令還在等待結果時，指令輸入框旁的 **Run** 和 **Run Selected** 會禁用。這時按某一列自己的 **Run**、按 **↻** 重新執行，或按 Debug Camera 的 **Force On** / **Force Off**，都不會送出任何東西，並顯示 `⏳ … was not sent — a Console command is still running. Wait for its result first.`。某一列的 **Run** 被拒絕時，選取會留在仍在執行的那一列。Debug Camera 的 Force 正在執行時，也會用同樣的方式拒絕執行指令。
 
 遊戲執行緒忙碌時（停住或遊戲不在前景），指令可能還沒執行，等待就先結束了。這時指令會留在佇列中，等遊戲執行緒有空時執行；結果的結尾會是 `— still queued: it will run when the game thread is free (not re-sent)`，Console 不會再送一次。
 

@@ -21,7 +21,7 @@ The Console tab scans for UFUNCTION(exec) console commands and invokes them via 
 
 ### One Command at a Time
 
-The Console sends one command at a time. While a run is waiting for its result, **Run** and **Run Selected** are disabled. Another no-arg run (a row's **Run**, a **↻** replay) or a Debug Camera **Force On** / **Force Off** sends nothing and says `⏳ … was not sent — a Console command is still running. Wait for its result first.` A refused row **Run** leaves the selection on the row that is still running. A Debug Camera Force in flight refuses a run the same way.
+The Console sends one command at a time. While a run is waiting for its result, the **Run** button beside the command box and **Run Selected** are disabled. A row's own **Run**, a **↻** replay, or a Debug Camera **Force On** / **Force Off** sends nothing and says `⏳ … was not sent — a Console command is still running. Wait for its result first.` A refused row **Run** leaves the selection on the row that is still running. A Debug Camera Force in flight refuses a run the same way.
 
 If the game thread is busy (stalled, or the game is unfocused), a run can stop waiting before the command has run. The command then stays queued and runs when the game thread is free; its result ends with `— still queued: it will run when the game thread is free (not re-sent)`, and the Console does not send it again.
 
