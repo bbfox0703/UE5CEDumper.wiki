@@ -10,7 +10,7 @@
 
 1. 在 **Property name** 欄位**輸入屬性名稱**（例如「Health」、「Mana」、「Gold」）。比對方式是部分符合，不分大小寫。
 
-2. （選用）在 **Type filter** 欄位**限定型別**。輸入型別名稱的開頭幾個字就會縮小清單，例如 opt → OptionalProperty、weak → WeakObjectProperty、del → DelegateProperty。要同時接受多種型別，請用逗號分開（任一種符合即可）。下拉式選單提供的是一份固定的常用 FProperty 型別清單，其中也包括 UE 5.5 新增的窄字元字串型別（`Utf8StrProperty`、`AnsiStrProperty`），以及 UE 4.11～4.17 的軟指標型別（`AssetObjectProperty`、`AssetClassProperty`）。只填型別、不填名稱也可以搜尋，但兩者至少要填一個。
+2. （選用）在 **Type filter** 欄位**限定型別**。輸入型別名稱的開頭幾個字就會縮小清單，例如 opt → OptionalProperty、weak → WeakObjectProperty、del → DelegateProperty。要同時接受多種型別，請用逗號分開（任一種符合即可）。下拉式選單提供的是一份固定的常用 FProperty 型別清單，其中也包括 UE 5.5 新增的窄字串型別（`Utf8StrProperty`、`AnsiStrProperty`），以及 UE 4.11～4.17 的軟指標型別（`AssetObjectProperty`、`AssetClassProperty`）。只填型別、不填名稱也可以搜尋，但兩者至少要填一個。
 
 3. （選用）勾選 **Game classes only**，排除引擎類別（`/Script/Engine`、`/Script/CoreUObject`、`/Script/UMG`、`/Script/GameplayAbilities` 等內建引擎模組），只留下遊戲自己的類別。預設開啟。
 
@@ -58,7 +58,7 @@
 - **Copy Offset**（深層搜尋的列不會顯示）：把屬性的位移以十六進位格式（例如 `0x123`）複製到剪貼簿。
 
 - **Freeze**（深層搜尋的列不會顯示；AOBMaker CE 外掛無法使用時會禁用）：先詢問要鎖定的值，再把一段 CE Auto Assembler 指令碼加進 CE 目前開啟的表格。這段指令碼會把這個類別**以及所有子類別**的**每一個存在中實例**上的這個屬性鎖在該值（每秒寫入 20 次，每 5 秒重新列出一次實例，所以新產生或消失的物件都會跟上）。加進去的記錄預設不勾選，請在 CE 勾選後才開始作用。它只會鎖定存在中的物件，絕不會寫入類別預設物件、它的子物件或 Blueprint 元件範本，因為之後產生的每一個實例都會複製範本裡的值。需要 **AOBMaker CE 外掛**（按鈕禁用時，工具提示會說明怎麼安裝），而且表格裡必須有 `ue5_freeze_helper.lua`：每個表格只要用 **Tools → Inject Freeze Helper into Current CE Table** 加入一次。
-  - **型別**：支援數值型別、列舉和 bool。其他型別會被拒絕，狀態列顯示 `Freeze v1 does not support <type> (numeric + bool only)`。和其他 bool 擠在同一個位元組的 bool，只會寫入它自己的位元；其他 bool（包括 Blueprint 的 bool）則會寫入整個位元組。如果是擠在同一個位元組、又無法確定是哪一個位元的 bool，會直接拒絕（`Not frozen: … its byte may hold up to 8 packed bools, and freezing it whole would stamp its neighbours.`），避免覆寫到旁邊的值。
+  - **型別**：支援數值型別、列舉和 bool。其他型別會被拒絕，狀態列顯示 `Freeze v1 does not support <type> (numeric + bool only)`。位元欄位的 bool（和其他 bool 共用同一個位元組）只會寫入它自己的位元；其他 bool（包括 Blueprint 的 bool）則會寫入整個位元組。如果無法確定位元欄位的 bool 是哪一個位元，會直接拒絕（`Not frozen: … its byte may hold up to 8 packed bools, and freezing it whole would stamp its neighbours.`），避免覆寫到旁邊的值。
   - **何時可以按**：這個按鈕會跟著程式目前得知的外掛狀態改變，所以只要發現外掛已經連上，按鈕就會立刻可以使用。發現的時機包括按下工具列的 **⟳**、重新按 **Search**，或其他分頁做的檢查。按下 Freeze 時，會先再檢查一次外掛，才開啟輸入數值的對話框。
   - **結果**：成功時狀態列顯示 `Freeze script created in CE: …`。如果 Cheat Engine 沒有回應，狀態列會警告這段指令碼可能已經加進去了；再送一次之前，請先檢查 CE 的位址清單。外掛拒絕時會顯示外掛提供的原因；外掛連不上時也會說明原因。
 
@@ -67,7 +67,7 @@
 - **Find functions using this field**：和每一列的 Find Funcs 按鈕相同。
 - **Pivot this property…**（實驗性）：把這個欄位送到 [Class Pivot](Class-Pivot-zh-TW) 分頁，當作**投影值**，在擁有它的類別的所有實例之間比較（Class Pivot 是依物件本身或另外選的鍵欄位分組，不是依這個欄位）。只有實驗性的 Class Pivot 分頁可以使用時才會出現。
 - **Force field (hold across instances)**（實驗性）：把這個欄位在這一列的類別及所有子類別的**每一個存在中實例**上固定在某個值，由 DLL 持續寫回，遊戲改不回去。Force 絕不會寫入範本（類別預設物件或它的子物件），因為之後產生的每一個實例都會複製範本。請先用滑鼠左鍵點選那一列；子選單只會出現適合該欄位型別的項目：
-  - **Force ON / Force OFF**：`BoolProperty`（例如 `bIsInvisible`）。和其他 bool 擠在同一個位元組的 bool，只會設定它自己的位元；Blueprint 的 bool 獨佔整個位元組，會寫入 1 / 0。
+  - **Force ON / Force OFF**：`BoolProperty`（例如 `bIsInvisible`）。位元欄位的 bool 只會設定它自己的位元；Blueprint 的 bool 獨佔整個位元組，會寫入 1 / 0。
   - **Force → null**：`ObjectProperty` 或 `WeakObjectProperty`（例如敵人的 `TargetActor`）。執行前會跳出確認，提醒如果遊戲之後使用這個指標，可能會當掉；而且解除之後，原本的指標不會恢復。
   - **Force value…**：float、double、int、int64、int8 或 byte 欄位，固定在您輸入的值。如果輸入的不是有限的數字，或是固定時無法精確表示的 64 位元整數，會被拒絕。
 
