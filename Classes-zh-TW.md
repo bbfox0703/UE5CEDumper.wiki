@@ -10,6 +10,8 @@
 
 按上方的 **Load**，向遊戲查詢並填入類別清單。狀態列會顯示類似「4,210 classes shown of 4,210 total (scanned 512,000 objects)」的訊息。
 
+清單只列出類別物件，包括原生類別和由藍圖產生的類別。類別型別本身的預設物件（`Default__Class`、`Default__BlueprintGeneratedClass` 等）不是類別，不會列出，所以數量就是真正的類別數。
+
 - **Game classes only**：**Load** 旁邊的核取方塊，預設勾選。勾選時會排除引擎的類別（`/Script/Engine`、`/Script/CoreUObject`、`/Script/UMG`、`/Script/GameplayAbilities` 這類 package）；取消勾選就能看到引擎完整的 API。這個條件是遊戲端建立清單時套用的，所以改完要再按一次 **Load**。
 - **Max**：最多傳回幾列類別（100～50,000，預設 5,000）。遊戲仍會把所有類別數完，所以「of N total」一定是真正的總數。清單如果因為上限而中斷，狀態列結尾會出現「⚠ STOPPED at the 5,000-row cap — filter to narrow, or raise Max above 5,000」。這時請調高 **Max**，再按一次 **Load**，就能看到其餘的類別。
 
@@ -24,6 +26,8 @@
 **Super:** 和 **Package:** 的建議清單，是從已載入的列整理出來的。如果這次載入因為 **Max** 上限而中斷，篩選列下方會出現一行橘黃色的說明：只出現在上限之後的值不會列入建議，但仍然可以自己輸入。
 
 按 **Clear** 可以一次清除所有篩選條件。
+
+篩選時，表格會保持目前的位置：您選取的列會維持選取，並留在畫面上；清除名稱篩選時，會把選取的第一列移到最上面。
 
 ## 3. 瀏覽結果並操作
 
@@ -47,9 +51,9 @@
 
 | 按鈕 | 作用 | 結果出現在 |
 |--------|--------|-------------|
-| **inst** | 找出這個類別在遊戲世界中所有存在的實例。 | [Instances](Instances-zh-TW) 分頁，並自動執行搜尋。 |
-| **Walk Class** | 開啟這個類別的完整結構：屬性、位移、型別和旗標。 | [Class-Struct](Class-Struct-zh-TW) 分頁。 |
-| **Find Func** | 掃描整個遊戲，找出所有以這個類別作為參數或回傳值的 UFunction。它用的是整個遊戲的反射資訊，所以原生（C++）函式也找得到；逐一欄位的 bytecode 交叉參照則找不到原生函式。 | 開啟 **Functions taking class: …** 對話框，列出找到的函式。（這個按鈕不會填入 **Funcs** 欄；批次按鈕才會。） |
+| **inst** | 搜尋這個類別的物件。那個分頁是把類別名稱當成文字比對，所以除非在那裡勾選 **Exact match**，名稱中含有這個類別名稱的其他類別也會列出。結果會刻意包含這個類別的範本：它的預設物件（`Default__…`）以及這個物件的子物件。 | [Instances](Instances-zh-TW) 分頁，並自動執行搜尋。 |
+| **Walk Class** | 開啟這個類別的完整結構：它的屬性，以及每個屬性的位移、型別和大小。這裡顯示的是類別本身，不是它的某個物件。 | [Class-Struct](Class-Struct-zh-TW) 分頁。 |
+| **Find Func** | 掃描整個遊戲，找出所有以這個類別作為參數或回傳值的 UFunction。它用的是整個遊戲的反射資訊，所以原生（C++）函式也找得到；逐一欄位的 bytecode 交叉參照則找不到原生函式。只會比對函式真正的參數和回傳值；藍圖函式的區域變數不算在內。 | 開啟 **Functions taking class: …** 對話框，列出找到的函式。（這個按鈕不會填入 **Funcs** 欄；批次按鈕才會。） |
 
 ## 5. 批次 Find Func
 
@@ -66,7 +70,7 @@
 - **Score 是 DLL 的經驗規則分數，和篩選無關**。先篩選出一部分再依 Score 排序，只會在這部分結果中重新排序。
 - **Package 篩選比對的是開頭**。輸入 `/Game` 可以符合 `/Game`、`/Game/Maps/Level1` 等，但不會符合 `/MyGame`（開頭不是 `/Game`）。
 - **Find Func 很慢**。每次「Find Func」都要依指定的類別，把整個遊戲的 UObject 和 UFunction 掃過一遍。請先縮小篩選範圍或少選幾列，再用 **⤋ Find Func**。
-- **inst 按鈕會跳到 [Instances](Instances-zh-TW) 分頁**。結果不會直接顯示在這裡，要到 Instances 分頁查看實際存在的物件。
+- **inst 按鈕會跳到 [Instances](Instances-zh-TW) 分頁**。結果不會直接顯示在這裡，要到 Instances 分頁查看這些物件。那裡也會列出範本；其他分頁中用來開啟某個類別的物件的按鈕，則會挑選存在中的物件（見 [Instances](Instances-zh-TW)）。
 - **Super 和 Package 篩選分別是完全相同與開頭相同**，不是部分符合。名稱篩選則是在三個欄位（類別、父類別、路徑）中做部分符合。
 - **達到上限的清單只是一部分樣本**。**Max** 用完時，列出的是遊戲依序走訪到的前幾個類別，不是分數最高的幾個。在斷定某個類別不存在之前，請先調高 **Max**。
 
