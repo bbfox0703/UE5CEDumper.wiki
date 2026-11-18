@@ -30,7 +30,7 @@ The top toolbar shows **AOBMaker** followed by two dots and a **⟳** button:
 
 The navigation/record buttons also re-probe the plugin whenever you use them, so you don't have to refresh manually. When it is offline, the status messages (and the **System** tab) say *why*: for example *AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*, or *AOBMaker pipe busy* when another program holds the plugin's only connection (starting another Cheat Engine will not help then; close that program and press **⟳**).
 
-An amber **⚠ CE is not on this game** appears after the chip when Cheat Engine has another process open, or none; its tooltip names both processes. Records pushed then point into the wrong process. It is checked when you connect, when you press **⟳**, when the plugin comes back, and when Cheat Engine refuses a **+CE** record. After you open the right game in Cheat Engine, press **⟳** to clear it.
+An amber **⚠ CE is not on this game** appears after the toolbar's AOBMaker status when Cheat Engine has another process open, or none; its tooltip names both processes. Records pushed then point into the wrong process. It is checked when you connect, when you press **⟳**, when the plugin comes back, and when Cheat Engine refuses a **+CE** record. After you open the right game in Cheat Engine, press **⟳** to clear it.
 
 ### What each feature needs
 

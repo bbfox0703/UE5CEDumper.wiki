@@ -127,7 +127,7 @@ Dumper 在 GObjects 陣列中看到的 `UObject` 數量。可以快速確認陣�
 分頁的最後一行、AOBMaker 連結的左邊，有一個顏色很淡、沒有文字標籤的核取方塊。它的工具提示是 **Enable advanced experimental features**。程式會記住這個選擇，重新啟動後也一樣。
 
 - **勾選時**：會出現實驗性的分頁，包括 [Call Trace](Call-Trace-zh-TW)、[Detect Stats](Detect-Stats-zh-TW)、[Snapshot](Snapshot-zh-TW)、[SPC Query](SPC-Query-zh-TW) 和 [Class Pivot](Class-Pivot-zh-TW)；其他分頁裡的實驗性部分也會出現，例如 [Teleport](Teleport-zh-TW) 的 Fly、See-through、Stealth、Keep Foreground、Coordinate Library 和 Standalone Trainer 卡片，[Properties](Properties-zh-TW) 的 **Force field (hold across instances)**，以及上方的 **Remove All Snapshot Data**。
-- **取消勾選時**：這些部分會隱藏起來，它們在遊戲裡正在執行的東西也會關閉，包括 Fly、See-through、Stealth 的固定、Keep Foreground，以及 Live Funcs 為 Call Trace 保留的追蹤資料。如果取消勾選時 UI 沒有連線，會在下次連線時關閉。
+- **取消勾選時**：這些部分會隱藏起來，它們在遊戲裡正在執行的東西也會關閉，包括 Fly、See-through、Stealth 的固定和 Keep Foreground。Live Funcs 為 Call Trace 保留的追蹤資料會被捨棄。如果取消勾選時 UI 沒有連線，會在下次連線時關閉。
 - **在這次執行期間鎖定**：只要開過 Snapshot、SPC Query、Class Pivot 或 Call Trace 分頁，這個核取方塊就會一直維持勾選，直到 UI 重新啟動。這時核取方塊會變成無法選取，工具提示會顯示「*Advanced experimental features stay on until the UI restarts, because Snapshot, SPC Query, Class Pivot or Call Trace was opened this session.*」。
 
 ---

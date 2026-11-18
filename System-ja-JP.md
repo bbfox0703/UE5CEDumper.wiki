@@ -127,7 +127,7 @@
 タブの最後の行、AOBMaker のリンクの左に、ラベルのない薄い表示のチェックボックスがあります。ツールヒントは **Enable advanced experimental features** です。この選択は、アプリを再起動しても保持されます。
 
 - **チェックを入れた場合**：試験的なタブ（[Call Trace](Call-Trace-ja-JP)、[Detect Stats](Detect-Stats-ja-JP)、[Snapshot](Snapshot-ja-JP)、[SPC Query](SPC-Query-ja-JP)、[Class Pivot](Class-Pivot-ja-JP)）が表示されます。ほかのタブの試験的な部分も表示されます。たとえば [Teleport](Teleport-ja-JP) の Fly、See-through、Stealth、Keep Foreground、Coordinate Library、Standalone Trainer の各カード、[Properties](Properties-ja-JP) の **Force field (hold across instances)**、上の **Remove All Snapshot Data** です。
-- **チェックを外した場合**：これらは非表示になり、ゲーム内で動いていたものもオフになります。対象は Fly、See-through、Stealth の保持、Keep Foreground、Live Funcs が Call Trace 用に残したトレースです。チェックを外したときに UI が接続していない場合は、次に接続したときにオフにします。
+- **チェックを外した場合**：これらは非表示になり、ゲーム内で動いていたものもオフになります。対象は Fly、See-through、Stealth の保持、Keep Foreground です。Live Funcs が Call Trace 用に残したトレースは破棄されます。チェックを外したときに UI が接続していない場合は、次に接続したときにオフにします。
 - **セッション中はロック**：Snapshot、SPC Query、Class Pivot、Call Trace のいずれかのタブを一度開くと、UI を再起動するまでチェックは入ったままになります。チェックボックスは無効になり、ツールヒントに *「Advanced experimental features stay on until the UI restarts, because Snapshot, SPC Query, Class Pivot or Call Trace was opened this session.」* と表示されます。
 
 ---

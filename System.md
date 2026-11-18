@@ -127,7 +127,7 @@ A live tail of this UI's own pipe traffic with the game's DLL (newest first) —
 The last line of the tab holds a faint check box with no label, left of the AOBMaker link. Its tooltip reads **Enable advanced experimental features**. The choice is remembered across restarts.
 
 - **Ticked**: the experimental tabs appear — [Call Trace](Call-Trace), [Detect Stats](Detect-Stats), [Snapshot](Snapshot), [SPC Query](SPC-Query) and [Class Pivot](Class-Pivot) — together with the experimental parts of other tabs, for example the Fly, See-through, Stealth, Keep Foreground, Coordinate Library and Standalone Trainer cards on [Teleport](Teleport), **Force field (hold across instances)** on [Properties](Properties), and **Remove All Snapshot Data** above.
-- **Unticked**: those parts hide, and what they were running in the game is turned off — Fly, See-through, a Stealth hold, Keep Foreground and a trace Live Funcs kept for Call Trace. If the UI is not connected when you untick, this happens at the next connect.
+- **Unticked**: those parts hide, and what they were running in the game is turned off — Fly, See-through, a Stealth hold and Keep Foreground. A trace that Live Funcs kept for Call Trace is discarded. If the UI is not connected when you untick, this happens at the next connect.
 - **Locked for the session**: once Snapshot, SPC Query, Class Pivot or Call Trace has been opened, the box stays ticked until the UI restarts. It is greyed out, and its tooltip reads *"Advanced experimental features stay on until the UI restarts, because Snapshot, SPC Query, Class Pivot or Call Trace was opened this session."*
 
 ---

@@ -30,7 +30,7 @@
 
 各個跳轉與新增記錄的按鈕在按下時也會重新偵測外掛程式，所以不需要手動更新。離線時，狀態訊息（以及 **System** 分頁）會說明*原因*，例如 *AOBMaker not connected — open Cheat Engine with the AOBMaker plugin loaded*；或是 *AOBMaker pipe busy*，表示另一個程式佔用了外掛程式唯一的連線。這種情況下再開一個 Cheat Engine 也沒有用，請關掉那個程式，再按 **⟳**。
 
-如果 Cheat Engine 開著的是別的處理程序，或是什麼都沒開，狀態標籤後面會出現琥珀色的 **⚠ CE is not on this game**；它的工具提示會列出兩邊的處理程序。這時送出去的記錄，會指向錯誤的處理程序。UE5CEDumper 會在連上遊戲時、按 **⟳** 時、外掛程式重新連上時，以及 Cheat Engine 拒絕 **+CE** 記錄時檢查這件事。在 Cheat Engine 開好正確的遊戲之後，請按 **⟳** 清除這個警告。
+如果 Cheat Engine 開著的是別的處理程序，或是什麼都沒開，工具列的 AOBMaker 狀態後面會出現琥珀色的 **⚠ CE is not on this game**；它的工具提示會列出兩邊的處理程序。這時送出去的記錄，會指向錯誤的處理程序。UE5CEDumper 會在連上遊戲時、按 **⟳** 時、外掛程式重新連上時，以及 Cheat Engine 拒絕 **+CE** 記錄時檢查這件事。在 Cheat Engine 開好正確的遊戲之後，請按 **⟳** 清除這個警告。
 
 ### 各功能需要什麼
 
