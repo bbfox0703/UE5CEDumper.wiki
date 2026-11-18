@@ -39,7 +39,7 @@
 
 可以用 **Class / Field / Object / Filter all** 篩選（空格代表 AND；**Filter all** 會記住曾經找到結果的關鍵字），也可以用 **First / Last** 數值範圍篩選（**Apply range** / **Reset**）。編輯這些欄位時，結果清單會保持在原本的位置：編輯後列出的列如果沒有變，清單就不會移動；選取的列也會保持選取，並留在畫面上。欄位有 **Class · Object · Field · Type · Value sequence**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製欄位的位址）、**HEX**、**+CE**、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。
 
-**HEX** 會在 Cheat Engine 的十六進位檢視中顯示這個欄位；**+CE** 會把它以已設定型別的記錄加進 Cheat Engine 的位址清單。這兩個按鈕都需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛，沒有外掛時會停用。陣列元素的那一列（**Field** 裡有 `[N]`）會被拒絕，因為快照只記下了它所屬物件的位址，狀態列會說明這一點。也因為這樣，在這種列上按 **Addr**，複製的是所屬物件的位址，不是元素的位址。
+**HEX** 會在 Cheat Engine 的十六進位檢視中顯示這個欄位；**+CE** 會把它以已設定型別的記錄加進 Cheat Engine 的位址清單。這兩個按鈕都需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛，沒有外掛時會禁用。陣列元素的那一列（**Field** 裡有 `[N]`）會被拒絕，因為快照只記下了它所屬物件的位址，狀態列會說明這一點。也因為這樣，在這種列上按 **Addr**，複製的是所屬物件的位址，不是元素的位址。
 
 ### Noise picker
 
