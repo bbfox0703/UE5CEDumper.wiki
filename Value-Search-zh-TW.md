@@ -2,7 +2,7 @@
 
 # Value Search
 
-**Value Search** 分頁會在所有 UObject 實例的反射（UPROPERTY）欄位中，找出符合條件的數值。可以把它想成 Cheat Engine 的 **First Scan** / **Next Scan**，只是改成沿著 UE 的物件結構來找。先用它找出某個遊戲數值存放在哪裡，再到 [Live-Walker](Live-Walker-zh-TW) 查看擁有這個欄位的物件，並取出指標鏈。
+**Value Search** 分頁會在所有 UObject 實例的反射（UPROPERTY）欄位中，找出符合條件的數值。可以把它想成 Cheat Engine 的 **First Scan** / **Next Scan**，只是改成沿著 UE 的物件結構來找。先用它找出某個遊戲數值存放在哪裡，再到 [Live-Walker](Live-Walker-zh-TW) 查看這個欄位所屬的物件，並取出指標鏈。
 
 分頁最上方有一條提示，提醒您預設找不到原生 C++ 欄位（沒有 UPROPERTY 的成員），詳見〈[Native-C 欄位：找出非 UPROPERTY 的數值](#native-c-欄位找出非-uproperty-的數值)〉。
 
@@ -12,13 +12,13 @@
 
 ### 基本操作
 
-1. 從 **Type:** 下拉式選單**選擇資料型別**：`NumericNoByte`、`NumericAll`、各種寬度的有號 / 無號整數、`Float`、`Double`、`Bool`、`FString`、`FName`、`FText`、`FVector`、`FRotator`。不確定時，請從 **NumericNoByte** 開始：它會一次掃描所有 2、4、8 位元組的整數和 float / double 欄位，並依每個欄位本身的寬度比較；1 位元組和 bool 欄位不包含在內，避免小數值造成大量結果。**NumericAll** 則連 1 位元組的欄位也一起掃，選取時會出現結果可能很多的警告。
+1. 從 **Type:** 下拉式選單**選擇資料型別**：`NumericNoByte`、`NumericAll`、各種寬度的有號 / 無號整數、`Float`、`Double`、`Bool`、`FString`、`FName`、`FText`、`FVector`、`FRotator`。不確定時，請從 **NumericNoByte** 開始：它會一次掃描所有 2、4、8 位元組的整數和 float / double 欄位，並依每個欄位本身的寬度比較；1 位元組和 bool 欄位不包含在內，避免小數值造成大量結果。**NumericAll** 則連 1 位元組的欄位也一起掃，選取時會出現結果可能很多的警告。**FString** 也會找到 UE 5.5 或更新的版本中的窄字串欄位，也就是 `FUtf8String` 和 `FAnsiString`。
 2. 從 **Scan:** **選擇比較方式**，清單只會列出適用於目前型別的項目：
    - **Exact**：等於輸入的值（例如 HP = 100）。
    - **Bigger** / **Smaller**：大於 / 小於（例如等級 > 50）。
    - **Between**：介於某個範圍（例如魔力 25..75）。兩個邊界都填好後，會即時預覽實際會比對的範圍。
    - **Contains** / **StartsWith** / **EndsWith**：字串的部分符合。
-3. **輸入數值**（例如 `100`、`PlayerName`，FVector 則輸入 `1.5,2.5,3.5`）。
+3. **輸入數值**（例如 `100`、`PlayerName`，FVector 則輸入 `1.5,2.5,3.5`）。數值型別的目標值必須是有限數。`inf`、`NaN`，或大到超出 double 範圍的數，都會在掃描前被拒絕，並顯示像 `⚠ "inf" is not a finite number: a scan target must be one.` 這樣的訊息。
 4. 按 **First Scan**。DLL 會走訪所有 GObject 實例及它們的容器元素（TArray / TSet / TMap），把所選型別的反射 UPROPERTY 欄位拿來比對，並傳回符合的結果。掃描期間會出現 **Cancel** 按鈕。
 5. 用 **Next Scan** 縮小範圍：改變比較方式或數值（例如 HP 變成 95），再按 **Next Scan**。DLL 會重新讀取目前的候選項目，只留下仍然符合的。
 6. 縮小範圍時，也可以選 **Changed** / **Unchanged** / **Increased** / **Decreased**，和*上一次*掃描的結果比較（不必輸入數值，數值欄位會隱藏）。這幾種只能用在 Next Scan；字串型別只有 Changed / Unchanged。
@@ -39,6 +39,8 @@
 
 如果 First Scan 因為時間到或達到 **Max** 而停止，狀態列會顯示 `⚠ truncated (…s deadline / result cap)`，之後每次縮小範圍時也會提醒這批結果並不完整。
 
+First Scan 會和同一款遊戲裡同時在執行的其他大量工作共用 CPU，例如快照擷取，或 AI 用戶端透過 [MCP 伺服器](MCP-Server-zh-TW) 執行的掃描。這類工作執行期間，First Scan 可能會花比較久的時間。
+
 這些選項（以及型別、比較方式、捨入方式和 **Case sensitive**）在重新開啟程式後仍會保留。
 
 ### 捨入方式（數值掃描）
@@ -48,7 +50,7 @@
 - **Trunc**（無條件捨去）：10.9 → 10；Between 10.9～11.1 → 10～11。
 - **Ceil**（無條件進位）：10.1 → 11；Between 10.1～11.1 → 11～12。
 
-Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小數的目標值或邊界要和整數欄位比較時，捨入方式才有影響。輸入列下方會有一行提示說明目前的方式。（這個設計取代了舊版的 ± 容許誤差。）
+Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小數的目標值或邊界要和整數欄位比較時，捨入方式才有影響。輸入列下方會有一行提示說明目前的方式。
 
 ### 結果表格
 
@@ -56,15 +58,19 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 **每一列的按鈕：**
 - **Live**：跳到 Live-Walker，並定位到這個實例中的這個欄位。
-- **inst**：開啟 [Instances](Instances-zh-TW) 分頁，自動填入擁有這個欄位的類別並執行搜尋。
+- **inst**：開啟 [Instances](Instances-zh-TW) 分頁，自動填入這個欄位所屬物件的類別並執行搜尋。
 - **Addr**：複製欄位的絕對記憶體位址。
+- **HEX**：在 Cheat Engine 的十六進位檢視中顯示這個欄位的位址。
+- **+CE**：把這個欄位依它的型別加成一筆記錄，放進 Cheat Engine 的位址清單，之後就能用 CE 的「Find out what accesses this address」。
 - **🔗**：在 [Related](Related-zh-TW) 分頁顯示這個實例的相關物件（元件、GAS 的 AttributeSet、Controller 與 Pawn 的對應）。
 - **📊 Pivot**（實驗性）：把這個欄位送到 [Class Pivot](Class-Pivot-zh-TW) 分頁，當作**投影值**，在同一類別的所有實例之間比較（Class Pivot 是依物件本身或另外選的鍵欄位分組，不是依這個欄位）。只有實驗性的 Class Pivot 分頁可以使用時才會出現。
 - **🌍**：Locate in GWorld，找出從 GWorld 到這個實例最短的指標路徑，並在 Live-Walker 開啟。
 - **⚙**：Locate in GameEngine，和 GWorld 一樣，但從 UGameEngine 開始找（可以找到 GWorld 找不到的引擎層物件）。
 
+**HEX** 和 **+CE** 需要 Cheat Engine 載入 AOBMaker 外掛程式，沒有外掛程式時按鈕會禁用；詳見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)。
+
 **篩選與排序**（表格上方那一列，由遊戲內的 DLL 對全部結果執行）：
-- **Filter:**：一段不分大小寫的文字，只要任何一欄（類別、欄位、型別、數值、Origin、位移、位址、實例）含有它就算符合。這裡整段文字當作一個詞，空格不會拆成多個關鍵字。欄位會記住曾經找到結果的關鍵字，之後當作建議選項。
+- **Filter:**：一段不分大小寫的文字，只要任何一欄（類別、欄位、型別、數值、Origin、位移、位址、實例）含有它就算符合。這裡整段文字當作一個詞，空格不會拆成多個關鍵字。欄位會記住曾經找到結果的關鍵字，之後當作建議選項。輸入時，表格會保持目前的位置：您選取的列會維持選取，並留在畫面上；清除關鍵字時，會把選取的第一列移到最上面。
 - **Sort:** 選單：Scan order、Value、Class、Field、Type、Offset、Address、Instance；**Desc** 切換遞減排序。
 - **Class filter**：勾選類別就能隱藏它的列（選擇面板會顯示每個類別的符合數量；**Auto-detect** 會自動勾選明顯的引擎 / 系統雜訊）。
 - 分頁載入：表格一開始只顯示前 1,000 列；表格下方會顯示已載入多少，按 **Load More** 載入下一批。
@@ -90,8 +96,8 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 | 控制項 | 作用 |
 |---|---|
-| **Deep (nested containers)** | 預設關閉。每個數值 TArray / 結構陣列的元素各自當成一個比對單位，也就是在*同一個*陣列元素裡找齊這組數值。 |
-| **Cross-object (owned components)** | 預設關閉。把每個 Actor 擁有的子物件（元件、GAS 的 AttributeSet）併入這個 Actor 的比對範圍，所以數值分散在「Actor、它的元件、AttributeSet」的情況也找得到（例如 Health 在 Pawn 上、Gold 在 InventoryComponent 上）。這時欄位名稱會顯示路徑（例如 `HealthComp.CurrentHealth`）。 |
+| **Deep (nested containers)** | 預設關閉。每個數值 TArray / 結構陣列的元素各自當成一個比對單位，也就是在*同一個*陣列元素裡找齊這組數值。在元素裡找到的欄位，名稱只會帶一次那個元素的索引，例如 `Items[3].Count`；**Filter:** 欄位比對的也是畫面上顯示的這個名稱。 |
+| **Cross-object (owned components)** | 預設關閉。把屬於每個 Actor 的子物件（元件、GAS 的 AttributeSet）併入這個 Actor 的比對範圍，所以數值分散在「Actor、它的元件、AttributeSet」的情況也找得到（例如 Health 在 Pawn 上、Gold 在 InventoryComponent 上）。這時欄位名稱會顯示路徑（例如 `HealthComp.CurrentHealth`）。 |
 | **Native-C (raw)** | 預設關閉。把每個物件裡沒有反射資訊的空隙也納入比對（只限物件本體，每個物件最多 64 個原始數值）。數值越特別，效果越好。 |
 | **Newest first** | 預設關閉。從最新的物件開始走訪（開啟 Native-C 時自動勾選）。目標是遊戲早期就產生、索引很小的物件時，請取消勾選。 |
 | **Skip Engine/System noise** | 預設關閉。和單一數值模式相同的預先過濾。 |
@@ -99,7 +105,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 | **Timeout:** | 和單一數值模式共用。 |
 | **Leaves/slot:** | 8～4096，預設 256。每個物件上，每個數值最多*保留*幾個符合的欄位。之後的 Changed / Decreased / Unchanged 掃描只會重新讀取保留下來的欄位，而且欄位是從父類別開始收集的，所以設太小時，物件自己的欄位可能被繼承來的欄位擠掉。只有物件的數值欄位特別多時才需要調高。 |
 
-群組模式不使用 **Max:**。
+群組模式沒有自己的 **Game classes only** 和 **Max:**：群組搜尋使用的是單一數值模式中設定的值。要查看或修改它們，請把切換開關切回 **Single value**。
 
 ### 群組結果（主表與明細）
 
@@ -107,7 +113,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 **選取一列**，下方就會展開**明細**：
 - **位移已鎖定的摘要**（每個數值都收斂到單一位移時），例如「🔒 Class — Str@0x20, Def@0x24, Dex@0x28, Int@0x2C」。
-- 每個數值一行：已鎖定時顯示 🔒（否則顯示 `×N`，代表有 N 個符合的欄位）｜欄位和數值｜按鈕：**All fields**（只有符合的欄位不只一個時才會出現，依名稱列出所有符合的欄位，每一個都有 **Live** / **Addr** / **📊 Pivot** / **🌍**；再按一次收合）、**Live**、**Addr**、**📊 Pivot**（實驗性，只有 [Class Pivot](Class-Pivot-zh-TW) 可以使用時才會出現）、**🌍**、**⚙**。
+- 每個數值一行：已鎖定時顯示 🔒（否則顯示 `×N`，代表有 N 個符合的欄位）｜欄位和數值｜按鈕：**All fields**（只有符合的欄位不只一個時才會出現，依名稱列出所有符合的欄位，每一個都有 **Live** / **Addr** / **HEX** / **+CE** / **📊 Pivot** / **🌍**；再按一次收合）、**Live**、**Addr**、**HEX**、**+CE**、**📊 Pivot**（實驗性，只有 [Class Pivot](Class-Pivot-zh-TW) 可以使用時才會出現）、**🌍**、**⚙**。**HEX** 和 **+CE** 的作用和單一數值模式的列相同；沒有自己位址的數值列，兩個按鈕都不會出現。
 
 這些按鈕（**Live**、**Locate**、**Addr**）的作用和單一數值模式相同；Cross-object 找到的數值，會開啟實際持有它的子物件（元件或 AttributeSet）。
 
@@ -138,7 +144,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 符合的列會在 **Origin** 欄顯示：
 - **Reflected**：一般的 UPROPERTY 欄位。
-- **Native-C (Int32)**：以 Int32 解讀的原始空隙；後面加上「?」（Int32?）表示可信度不確定。
+- **Native-C (Int32)**：以 Int32（掃描時符合的寬度）解讀的原始空隙。原始空隙沒有欄位名稱，所以 **Class.Field** 會改成顯示它的位移，格式是 `<raw@0x…>`。
 
 ### Deep 搭配 Native-C
 
@@ -161,7 +167,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 - **容器（TArray、TSet、TMap）**：每個元素都會掃描，結果顯示成 `FieldName[index]`。元素超過 10,000,000 個的陣列會被略過，以防資料損壞。
 - **分頁載入**：掃描後按 **Load More** 載入更多結果。篩選和排序是由 DLL 對整個搜尋結果執行，表格只顯示目前已載入的部分。
-- **搜尋的保存期間**：搜尋結果會一直保留，直到您按 **New Scan**、重新執行 **First Scan**，或 UI 和遊戲斷線為止；切換分頁不會清掉。**Next Scan** 會重新讀取目前的候選項目；**New Scan** 則會捨棄它們，重新開始。
+- **搜尋的保存期間**：搜尋結果會一直保留，直到您按 **New Scan**、重新執行 **First Scan**，或 UI 和遊戲斷線為止；切換分頁不會清掉。**Next Scan** 會重新讀取目前的候選項目；**New Scan** 則會捨棄它們，重新開始。搜尋（單一或群組）屬於開始它的那個程式：連到同一款遊戲的其他程式，例如透過 [MCP 伺服器](MCP-Server-zh-TW) 連線的 AI 用戶端，會執行自己的掃描，無法結束您的搜尋，也無法替您的搜尋縮小範圍。
 - **Value2（Between）**：比較方式是 **Between** 時，上限一定要填。即時預覽會依目前的捨入方式，顯示換算後的整數範圍和原本的小數範圍。
 - **Case sensitive**：只在字串型別（FString、FName、FText）時出現；預設不分大小寫（和 Cheat Engine 相同）。
 - **向量**：FVector / FRotator 請輸入 `X,Y,Z`（例如 `10.5,20.3,30.1`）。
@@ -175,6 +181,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 - [Instances](Instances-zh-TW)：依類別名稱或物件名稱找出某個類別的實例。
 - [Live-Walker](Live-Walker-zh-TW)：查看 UObject、追蹤指標鏈，並匯出 Cheat Engine 指令碼。
 - [Related](Related-zh-TW)：物件的元件、AttributeSet，以及 Controller 與 Pawn 的關係。
+- [AOBMaker Integration](AOBMaker-Integration-zh-TW)：**HEX** 和 **+CE** 需要什麼，以及它們會把什麼送到 Cheat Engine。
 - [Home](Home-zh-TW)：總覽與功能索引。
 
 建置與使用說明請見專案的 [README](https://github.com/bbfox0703/UE5CEDumper#readme)。

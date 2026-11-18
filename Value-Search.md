@@ -12,13 +12,13 @@ The default mode: find all instances of one value across all objects.
 
 ### Basic workflow
 
-1. **Pick a data type** from the **Type:** dropdown: `NumericNoByte`, `NumericAll`, the signed/unsigned integer widths, `Float`, `Double`, `Bool`, `FString`, `FName`, `FText`, `FVector`, `FRotator`. Start with **NumericNoByte** if you're unsure (it scans word/dword/qword/float/double fields in one pass, comparing each at its own width; it excludes 1-byte and bool fields so small values don't flood results). **NumericAll** also includes 1-byte fields and shows a warning about result volume.
+1. **Pick a data type** from the **Type:** dropdown: `NumericNoByte`, `NumericAll`, the signed/unsigned integer widths, `Float`, `Double`, `Bool`, `FString`, `FName`, `FText`, `FVector`, `FRotator`. Start with **NumericNoByte** if you're unsure (it scans word/dword/qword/float/double fields in one pass, comparing each at its own width; it excludes 1-byte and bool fields so small values don't flood results). **NumericAll** also includes 1-byte fields and shows a warning about result volume. **FString** also finds the UE 5.5+ narrow string fields, `FUtf8String` and `FAnsiString`.
 2. **Choose a predicate** from **Scan:** — the list only shows the ones valid for the chosen type:
    - **Exact** — value equals your input (e.g. HP = 100).
    - **Bigger** / **Smaller** — numerical ordering (e.g. level > 50).
    - **Between** — range (e.g. mana 25..75) — shows a live preview of what will match after you enter both bounds.
    - **Contains** / **StartsWith** / **EndsWith** — substring match for strings.
-3. **Enter the value** (e.g. `100`, `PlayerName`, `1.5,2.5,3.5` for FVector).
+3. **Enter the value** (e.g. `100`, `PlayerName`, `1.5,2.5,3.5` for FVector). A numeric target must be a finite number: `inf`, `NaN` or a number too large for a double is refused before the scan, with a message such as `⚠ "inf" is not a finite number: a scan target must be one.`
 4. Click **First Scan**. The DLL walks all GObject instances plus their container elements (TArray / TSet / TMap), tests reflected UPROPERTY fields of the chosen type against your predicate, and returns matches. **Cancel** appears while a scan runs.
 5. Refine with **Next Scan**: change the predicate or value (e.g. HP changed to 95), click **Next Scan**. The DLL re-reads existing candidates and keeps only those still matching.
 6. Use **Changed** / **Unchanged** / **Increased** / **Decreased** on refine to compare against the *previous* scan (no explicit value needed — the value box hides). These are Next Scan only; strings offer Changed / Unchanged.
@@ -39,6 +39,8 @@ The default mode: find all instances of one value across all objects.
 
 If a First Scan stops at its deadline or at **Max**, the status line says `⚠ truncated (…s deadline / result cap)` and later refines keep reminding you that the set was partial.
 
+A First Scan shares the CPU with other heavy work running in the same game at the same time, such as a snapshot capture or an AI client's scans through the [MCP server](MCP-Server), so it can take longer while that work runs.
+
 These options (and the type, scan type, rounding mode and **Case sensitive**) are remembered between sessions.
 
 ### Rounding mode (for numeric scans)
@@ -48,7 +50,7 @@ These options (and the type, scan type, rounding mode and **Case sensitive**) ar
 - **Trunc**: 10.9 → 10; Between 10.9–11.1 → 10–11.
 - **Ceil**: 10.1 → 11; Between 10.1–11.1 → 11–12.
 
-Float/Double field values are used as-is; the mode only matters when a fractional target or bound is compared with an integer field. A hint line under the inputs explains the current mode. (Replaced the old ± tolerance band.)
+Float/Double field values are used as-is; the mode only matters when a fractional target or bound is compared with an integer field. A hint line under the inputs explains the current mode.
 
 ### Results grid
 
@@ -58,13 +60,17 @@ Columns: **Class.Field** | **Type** | **Origin** (Reflected vs Native-C) | **Val
 - **Live** — jump to Live-Walker, focused on this field within the instance.
 - **inst** — open the [Instances](Instances) tab with this field's owning class filled in, and run the search.
 - **Addr** — copy the field's absolute memory address.
+- **HEX** — show the field's address in Cheat Engine's hex view.
+- **+CE** — add the field to Cheat Engine's address list as a record of its type, ready for CE's "Find out what accesses this address".
 - **🔗** — show related objects (components, GAS AttributeSets, Controller↔Pawn) for this instance in the [Related](Related) tab.
 - **📊 Pivot** *(experimental)* — send this field to the [Class Pivot](Class-Pivot) tab as a **projected value** across its class's instances (Class Pivot groups by identity or a separately-chosen key field, not by this field). Shown only when the experimental Class Pivot tab is available.
 - **🌍** — Locate in GWorld: find the shortest pointer path from GWorld down to this instance, open in Live-Walker.
 - **⚙** — Locate in GameEngine: same as GWorld but rooted at UGameEngine (reaches engine-owned objects GWorld can't).
 
+**HEX** and **+CE** need the AOBMaker plugin in Cheat Engine and are disabled without it; see [AOBMaker Integration](AOBMaker-Integration).
+
 **Filter & Sort** (row above the grid; runs in the DLL over the full result set):
-- **Filter:** — one case-insensitive substring matched against any column (class, field, type, value, origin, offset, address, instance). It is a single phrase — spaces are not split into separate keywords here. The box remembers keywords that found something and offers them again.
+- **Filter:** — one case-insensitive substring matched against any column (class, field, type, value, origin, offset, address, instance). It is a single phrase — spaces are not split into separate keywords here. The box remembers keywords that found something and offers them again. The grid keeps your place while you type: rows you selected stay selected and on screen, and clearing the keyword brings the first selected row to the top.
 - **Sort:** picker — Scan order, Value, Class, Field, Type, Offset, Address, Instance; **Desc** toggle.
 - **Class filter** — tick classes to hide their rows (the picker shows each class's hit count; **Auto-detect** pre-ticks obvious engine/system noise).
 - Paging: the grid shows the first 1,000 rows; the line under the grid shows how many are loaded, and **Load More** fetches the next page.
@@ -90,7 +96,7 @@ Find objects holding **all of 2–4 values simultaneously at distinct offsets** 
 
 | Control | Behavior |
 |---|---|
-| **Deep (nested containers)** | Default OFF. Each numeric TArray / struct-array element becomes its own match block, so the group is matched *within* one array element. |
+| **Deep (nested containers)** | Default OFF. Each numeric TArray / struct-array element becomes its own match block, so the group is matched *within* one array element. A field found inside an element is named with that element's index once, e.g. `Items[3].Count`, and the **Filter:** box matches the name as shown. |
 | **Cross-object (owned components)** | Default OFF. Fold each actor's owned sub-objects (components, GAS AttributeSets) into the actor's match block, so a group distributed across {actor, its components, attribute sets} is found (e.g. Health on the pawn + Gold on an InventoryComponent). The slot's field name then shows the path (e.g. `HealthComp.CurrentHealth`). |
 | **Native-C (raw)** | Default OFF. Include unmanaged holes in each object's block (object body only, up to 64 raw values per object). Works best with distinctive values. |
 | **Newest first** | Default OFF. Walk newest-first (auto-checked with Native-C). Uncheck if the target is an early-spawned, low-index object. |
@@ -99,7 +105,7 @@ Find objects holding **all of 2–4 values simultaneously at distinct offsets** 
 | **Timeout:** | Shared with single-value. |
 | **Leaves/slot:** | 8–4096, default 256. How many matching fields to *keep* per value on each object. The kept list is what a later Changed / Decreased / Unchanged scan re-reads, and fields are collected base-class first — so a small setting can hide an object's own fields behind inherited ones. Raise it only for objects with unusually many numeric fields. |
 
-**Max:** does not apply in group mode.
+Group mode has no **Game classes only** or **Max:** of its own: a group scan uses the values set in single-value mode. Switch the toggle to **Single value** to see or change them.
 
 ### Group results (master-detail)
 
@@ -107,7 +113,7 @@ Top grid: rows = matched objects. Columns: **Class** | **Instance** | **Matched 
 
 **Select a row** to expand the **detail panel** below it:
 - **Locked offset table** (when every slot has converged to a single offset) — e.g. "🔒 Class — Str@0x20, Def@0x24, Dex@0x28, Int@0x2C".
-- One line per slot: 🔒 when locked (or `×N` = N matching fields) | field and value | buttons **All fields** (only when the slot matched more than one field — lists every matching field by name, each with **Live** / **Addr** / **📊 Pivot** / **🌍**; press again to collapse), **Live**, **Addr**, **📊 Pivot** *(experimental — shown only when [Class Pivot](Class-Pivot) is available)*, **🌍**, **⚙**.
+- One line per slot: 🔒 when locked (or `×N` = N matching fields) | field and value | buttons **All fields** (only when the slot matched more than one field — lists every matching field by name, each with **Live** / **Addr** / **HEX** / **+CE** / **📊 Pivot** / **🌍**; press again to collapse), **Live**, **Addr**, **HEX**, **+CE**, **📊 Pivot** *(experimental — shown only when [Class Pivot](Class-Pivot) is available)*, **🌍**, **⚙**. **HEX** and **+CE** work as on a single-value row; a slot with no address of its own shows neither.
 
 All handoffs (**Live**, **Locate**, **Addr**) behave as in single-value mode; cross-object slots open the owning sub-object (component/AttributeSet).
 
@@ -138,7 +144,7 @@ By default, Value Search **only sees UPROPERTY-reflected fields**. Many games st
 
 Matched rows show the **Origin** column:
 - **Reflected** — a normal UPROPERTY field.
-- **Native-C (Int32)** — a raw hole interpreted as Int32; "?" suffix (Int32?) means uncertain confidence.
+- **Native-C (Int32)** — a raw hole read as Int32 (the width the scan matched). A raw hole has no field name: **Class.Field** shows its offset instead, as `<raw@0x…>`.
 
 ### Deep + Native-C
 
@@ -161,7 +167,7 @@ If no path is found (for example the instance has been freed since the scan, or 
 
 - **Containers (TArray, TSet, TMap)** — Every element is scanned and appears as `FieldName[index]`. Arrays over 10,000,000 elements are skipped as a corruption guard.
 - **Paging** — After a scan, click **Load More** to fetch additional pages. Filter/Sort run on the full session in the DLL; the grid always shows the loaded window.
-- **Session lifetime** — A session persists until you click **New Scan**, start another **First Scan**, or the UI disconnects from the game; switching tabs keeps it. **Next Scan** re-reads the current candidate set; **New Scan** discards it and resets for a fresh query.
+- **Session lifetime** — A session persists until you click **New Scan**, start another **First Scan**, or the UI disconnects from the game; switching tabs keeps it. **Next Scan** re-reads the current candidate set; **New Scan** discards it and resets for a fresh query. A session (single or group) belongs to the program that started it: another program connected to the same game, such as an AI client through the [MCP server](MCP-Server), runs scans of its own and cannot end or refine yours.
 - **Value2 (Between)** — When Scan type is **Between**, the upper bound is required; the live preview shows the coerced integer + literal float ranges under your chosen rounding mode.
 - **Case sensitive** — Only shown for string types (FString, FName, FText); default is case-insensitive (Cheat Engine style).
 - **Vectors** — Enter FVector / FRotator as `X,Y,Z` (e.g. `10.5,20.3,30.1`).
@@ -175,6 +181,7 @@ If no path is found (for example the instance has been freed since the scan, or 
 - [Instances](Instances) — Find instances of a class by class name or object name.
 - [Live-Walker](Live-Walker) — Inspect a UObject and walk its pointer chains; export Cheat Engine scripts.
 - [Related](Related) — An object's components, AttributeSets and Controller↔Pawn.
+- [AOBMaker Integration](AOBMaker-Integration) — what **HEX** and **+CE** need, and what they send to Cheat Engine.
 - [Home](Home) — Overview and feature index.
 
 See the repo [README](https://github.com/bbfox0703/UE5CEDumper#readme) for build & usage instructions.
