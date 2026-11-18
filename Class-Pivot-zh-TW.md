@@ -43,7 +43,7 @@ Discover 結果的欄位：**Class · Property · Changed · Δ · Category · S
 
 DataTable 的數值是即時讀取的，所以列舉欄位（包括 `TEnumAsByte`）會顯示列舉值的名稱。
 
-使用 Snapshot 類的來源時，選擇 **Snapshot**，再篩選 **Class** 清單（輸入文字篩選後再選；空格代表 AND，欄位會記住曾經找到類別的關鍵字）。然後按 **Run Pivot**。想查看實際的物件時，選一組後按 **Open in Live Walker**；按 **Copy Address** 把該組的代表實例交給 Cheat Engine；按 **HEX** 在 Cheat Engine 的十六進位檢視中顯示它；或用 **🌍** / **⚙** 在 GWorld / GameEngine 中定位它。來源是 DataTable 時，這些按鈕用的位址是選取的那一列的資料。只有分析結果來自目前這次遊戲執行，這些按鈕才能用；之前執行時的位址已經失效。**HEX** 另外需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛，沒有外掛時這個按鈕會停用。
+使用 Snapshot 類的來源時，選擇 **Snapshot**，再篩選 **Class** 清單（輸入文字篩選後再選；空格代表 AND，欄位會記住曾經找到類別的關鍵字）。然後按 **Run Pivot**。想查看實際的物件時，選一組後按 **Open in Live Walker**；按 **Copy Address** 把該組的代表實例交給 Cheat Engine；按 **HEX** 在 Cheat Engine 的十六進位檢視中顯示它；或用 **🌍** / **⚙** 在 GWorld / GameEngine 中定位它。來源是 DataTable 時，這些按鈕用的是選取那一列資料的位址。只有分析結果來自目前這次遊戲執行，這些按鈕才能用；之前執行時的位址已經失效。**HEX** 另外需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛，沒有外掛時這個按鈕會禁用。
 
 ### Group by（分組方式）
 
