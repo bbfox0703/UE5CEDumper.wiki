@@ -20,7 +20,7 @@
 
 ## dump 檔裡有什麼（這些列代表什麼）
 
-「Dump All」匯出的是遊戲的**型別描述資料**（metadata），也就是每個類別（`UClass`）、結構和列舉的靜態結構：屬性（含位移與型別）、函式和它的參數、列舉值。所以這裡的每一列都是**型別定義，不是遊戲中實際存在的實例**：
+「Dump All」匯出的是遊戲的**型別描述資料**（metadata），也就是每個類別（`UClass`）、結構和列舉的靜態定義：屬性（含位移與型別）、函式和它的參數、列舉值。所以這裡的每一列都是**型別定義，不是遊戲中實際存在的實例**：
 
 > ⓘ Rows are type definitions (classes, structs, enums: metadata), not live instances — a type isn't part of the GWorld/GameEngine object graph, so there's no Locate here. 🡒 Jump opens the owning class, struct or enum; 🔍 Instances (classes only) finds a live instance you can then Locate via [Related](Related-zh-TW).
 >
@@ -45,7 +45,7 @@ dump 檔只包含匯出當下已載入的型別。藍圖型別要等它的資源
 ## 搜尋
 
 - **關鍵字欄位**：一次搜尋**類別、結構、列舉、屬性、函式、參數的名稱**。多個關鍵字之間是 **AND**（空格 = AND）：輸入 `player health`，只會留下同時符合這兩個字的列。欄位會記住曾經找到結果的關鍵字，下次輸入時提示。修改關鍵字時，清單會保持原本的位置：選取的列如果仍然符合，就會維持選取，並留在畫面上。
-- **類別選單**：只顯示某一種（**Classes** / **Properties** / **Functions** / **Structs** / **Enums** / **Enumerators**），或選 **All** 全部顯示。
+- **分類選單**：只顯示某一種（**Classes** / **Properties** / **Functions** / **Structs** / **Enums** / **Enumerators**），或選 **All** 全部顯示。
 
 每一組最多列出 2,000 列；符合的更多時，標題會顯示「showing 2,000 of N」，請再加一個關鍵字縮小範圍。
 
@@ -55,7 +55,7 @@ dump 檔只包含匯出當下已載入的型別。藍圖型別要等它的資源
 
 ### ✅ In current game（在目前遊戲中）
 
-擁有這個項目的型別（類別、結構或列舉），在連線中的遊戲裡對應到一個**實際存在的物件**。比對用的是型別的種類和**短名稱**（即時物件清單提供的 FName，不是原始位址），所以**遊戲重啟後仍然有效**：重啟後重新連線，同樣的列還是會歸在「在遊戲中」。因為只比對短名稱，不同 package 裡同名、同種類的型別可能會撞在一起，這時以最後掃描到的為準。
+這個項目所屬的型別（類別、結構或列舉），在連線中的遊戲裡對應到一個**實際存在的物件**。比對用的是型別的種類和**短名稱**（即時物件清單提供的 FName，不是原始位址），所以**遊戲重啟後仍然有效**：重啟後重新連線，同樣的列還是會歸在「在遊戲中」。因為只比對短名稱，不同 package 裡同名、同種類的型別可能會撞在一起，這時以最後掃描到的為準。
 
 | 欄位 | |
 |--------|--|
