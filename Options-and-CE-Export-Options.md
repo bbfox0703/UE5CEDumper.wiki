@@ -17,21 +17,23 @@ Both menus **persist across restarts** (stored in `%LOCALAPPDATA%\UE5CEDumper\ui
 
 Click **⚙ Options** on the top toolbar to open the flyout. These are usually set once and then left alone, not flipped frequently, which is why they are collapsed behind one button. Each slider's live value is shown next to its label.
 
+Besides Live Walker, the [Instances](Instances) tab follows **Array Limit**, **Preview**, **DropDown Limit**, **String Len** and **Collapse Pointer Nodes** in its field view and its **Copy CE XML**.
+
 ### Address: (adjacent selector, not inside the flyout)
 
-Immediately left of the **⚙ Options** button is the **Address:** dropdown — it isn't part of the flyout but governs how every address is displayed and copied. It offers three formats:
+Left of the **⚙ Options** button is the **Address:** dropdown (when the AOBMaker bridge is set up, its status sits between the two). It isn't part of the flyout but governs how every address is displayed and copied. It offers three formats:
 
 - **Hex (no prefix)** — the raw runtime address, e.g. `7FF71B7A1820`.
 - **Hex (0x prefix)** — the same address with a leading `0x`, e.g. `0x7FF71B7A1820`.
-- **Module+Offset** — `"module.exe"+RVA` (the offset from the module base, no `0x` prefix), which stays valid across game restarts (the module base moves, the offset doesn't).
+- **Module+Offset** — `"module.exe"+RVA` (the offset from the module base, no `0x` prefix), which stays valid across game restarts (the module base moves, the offset doesn't). An address that cannot be expressed relative to the module is shown as plain hex.
 
 ### Collapse Pointer Nodes
 
-Checkbox. When on, pointer-chain group nodes in **CE XML** export are marked so Cheat Engine collapses (hides) their children by default, keeping the pasted address tree tidy. It only affects the exported XML — it does **not** change how you drill inside Live Walker itself.
+Checkbox. When on, pointer-chain group nodes in **Copy CE XML** / **Copy CE Field** exports are marked so Cheat Engine collapses (hides) their children by default, keeping the pasted address tree tidy. It only affects the exported XML — it does **not** change how you drill inside Live Walker itself.
 
 ### Array Limit
 
-Slider, `2^N` (range **2 – 16384**, default **128** = 2^7). The maximum number of elements read **inline** when previewing a `TArray` / container. Larger arrays are still listed, but only this many elements are pulled into memory at once. A **⚠ High memory usage — may cause crash** warning appears at 256 and above — raise it only when you truly need to see deep into a huge array.
+Slider, `2^N` (range **2 – 16384**, default **128** = 2^7). The maximum number of elements read **inline** when previewing a `TArray` / container. Larger arrays are still listed, but only this many elements are pulled into memory at once. A **⚠ High memory usage — may cause crash** warning appears at 256 and above — raise it only when you truly need to see deep into a huge array. The CE exports (**Copy CE XML**, **Copy CE Field**, **Export CSX**) read a container's elements up to the same limit.
 
 ### DropDown Limit
 
@@ -39,16 +41,16 @@ Slider, `2^N` (range **64 – 8192**, default **512** = 2^9). The maximum number
 
 ### String Len
 
-Slider, `2^N` (range **16 – 4096**, default **256** = 2^8). The display length, in characters, of a CE **String** field produced by **Copy CE XML** / **Copy CE Field**. A generous value is harmless: the exported record is zero-terminated, so Cheat Engine stops at the null and a shorter live string is shown as-is. The extra length only leaves room for strings that grow longer between saves.
+Slider, `2^N` (range **16 – 4096**, default **256** = 2^8). The display length, in characters, of a CE **String** field produced by **Copy CE XML** / **Copy CE Field**. A generous value is harmless: the exported record is zero-terminated, so Cheat Engine stops at the null and a shorter live string is shown as-is. The extra length only leaves room for strings that grow longer between saves. The same length is used for string elements in **Export CSX** and for the string records that **+CE** and **+CE Field (flat)** add to CE.
 
 ### Fabricate
 
-Slider, `2^N` (**0 = Off**, otherwise **2 – 4096**; default **4**). **Copy CE Field only.** When set, the **selected top-level `TArray`** is padded to this many element rows — null pointers and indices beyond the array's live `Num` are fabricated from a resolved element's field layout, so the CE table already has slots for items a later save or game version will hold. Notes:
+Slider, `2^N` (**0 = Off**, otherwise **2 – 4096**; default **4**). The value next to the label reads **Off** at 0. **Copy CE Field only.** When set, the **selected top-level `TArray`** is padded to this many element rows — null pointers and indices beyond the array's live `Num` are fabricated from a resolved element's field layout, so the CE table already has slots for items a later save or game version will hold. Notes:
 
 - Only the *selected* array is padded, never nested arrays inside its elements.
 - **`TArray` only** — `TMap` / `TSet` are sparse and are never fabricated.
 - Rows past the current `Num` read past-the-end memory (harmless) until the game grows the array.
-- Values **above 256 are "use at your own risk"** (the value turns amber with a *large — CE may lag / truncate* warning) — they can produce very large tables that slow Cheat Engine or hit the export entry cap.
+- Values **above 256 are "use at your own risk"** (the value turns amber and reads e.g. *512 ⚠ large — CE may lag*) — they can produce very large tables that slow Cheat Engine's paste down.
 
 ### Preview
 
@@ -79,7 +81,7 @@ Slider, `2^N` (range **16 – 4096**, default **256**). The per-container elemen
 
 ## Part 2 — Live Walker: the Options / CE Export Options menu
 
-Inside the **Live Walker** tab, once a walk has loaded data, an **Options** dropdown appears in the panel toolbar (its tooltip calls it the *Copy CE XML / Copy CE Field options*). Everything here changes how the fields you export become **Cheat Engine memory records** — it does **not** change what you see while browsing.
+Inside the **Live Walker** tab, once a walk has loaded data, an **Options** dropdown appears in the panel toolbar (its tooltip calls it the *Copy CE XML / Copy CE Field options*). Everything here changes how the fields you export become **Cheat Engine memory records** — it does **not** change what you see while browsing, except **Guess?**, which also adds guessed rows to the grid.
 
 Unless noted, each item applies to **Copy CE XML** and **Copy CE Field**.
 
@@ -96,6 +98,8 @@ Appends each node's class / struct / element type to its CE **Description** — 
 ### AOB
 
 Use the **AOB**-scanned GWorld symbol to anchor the export's root address instead of a hardcoded absolute value, so the export **survives game restarts**. Only selectable when the walk root is GWorld **and** an AOB symbol is available — otherwise the item is grayed out and unticked. Your choice is remembered across restarts and comes back as soon as the item is selectable again.
+
+On a game that exports GWorld (modular builds such as *Satisfactory*), the item is selectable too, and the export uses GWorld's exported name instead: Cheat Engine resolves it by name, so the export survives restarts and game patches. The **AA** script in Live Walker's object header follows the same choice.
 
 ### Collapse chain
 
@@ -117,6 +121,8 @@ A **superset of Flatten primitive-leaf structs.** In addition to primitive scala
 
 Opens the **Record Colors** editor. When a `TMap` / `TArray` of records is flattened (by the options above), each element's rows are tinted by **index parity** so the records stay visually separable in CE once the per-element folder is gone. Even-indexed (`struct[0]`, `[2]`, …) and odd-indexed (`struct[1]`, `[3]`, …) rows get different text colors — pick from a neutral preset palette or a hex value, or **Reset** to use CE's theme. Default: Even = azure, Odd = unset. Persisted.
 
+The editor (titled **Flatten Record Colors**) has an **Enable alternating row colors for flattened records** checkbox (on by default), a **Custom…** button for Even and for Odd for a free color choice, and a preview. **OK** applies the colors; **Cancel** leaves them as they were.
+
 ### Collapse single-leaf pointers
 
 Collapse a drilled pointer one level when its target holds a **single** watchable value. If an Object/Weak/etc. pointer resolves to an object whose only field is a scalar, an `FName`, or an `FString`, it is emitted as one `Pointer ▸ Field` record at the pointer offset with a dereference chain — instead of a folder containing a lone child (the "pointer to a string" case). A pointer whose target has two or more fields keeps its group (its object identity is worth a boundary).
@@ -131,7 +137,7 @@ Collapse a drilled pointer one level when its target holds a **single** watchabl
 
 ### Guess?
 
-Fill the gaps between known `UPROPERTY` fields with **guessed** data types (pointer, float, int, etc.) — useful for surfacing native (non-reflected) C++ members that have no reflection metadata, but noisy. Off by default; the panel may auto-tick it in some contexts. *(Session-only — not persisted across restarts.)*
+Fill the gaps between known `UPROPERTY` fields with **guessed** data types (pointer, float, int, etc.) — useful for surfacing native (non-reflected) C++ members that have no reflection metadata, but noisy. Guessed rows are shown dimmed in the field grid and cannot be edited. Off by default; it ticks itself when an object has a memory layout but no reflected fields. *(Session-only — not persisted across restarts.)*
 
 ---
 
@@ -139,9 +145,11 @@ Fill the gaps between known `UPROPERTY` fields with **guessed** data types (poin
 
 | Setting | Copy CE XML | Copy CE Field | CSX export | CE AA script |
 |---------|:-----------:|:-------------:|:----------:|:------------:|
-| Collapse Pointer Nodes | ✅ | — | — | — |
-| Array Limit / Preview | display + inline reads | display + inline reads | — | — |
-| String Len | ✅ | ✅ | — | — |
+| Collapse Pointer Nodes | ✅ | ✅ | — | — |
+| Array Limit | ✅ | ✅ | ✅ | — |
+| Preview (display only) | — | — | — | — |
+| DropDown Limit | ✅ | ✅ | — | — |
+| String Len | ✅ | ✅ | ✅ | — |
 | Fabricate | — | ✅ | — | — |
 | Drill Depth | ✅ | ✅ | ✅ | — |
 | Append +Offset / +Type | ✅ | ✅ | — | — |
