@@ -20,7 +20,7 @@
 
 **小技巧：** 勾選 **Newest first** 可以避免剛產生的實例被上限截掉。不想讓系統雜項（UI 元件、音效元件）塞滿清單，請用 **Class filter**。想換個順序的話，按 **Index** 欄標題就能依索引重新排序。
 
-清單會刻意列出**範本**：類別的預設物件（`Default__…`）和它的子物件，藍圖的預設值就存在這些物件裡。其他分頁則會略過範本。那些分頁中用來開啟「某個類別的物件」的按鈕（例如 [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-zh-TW) 的 **Live**），會挑選這個類別或其子類別中一個存在中的物件；[Properties](Properties-zh-TW) 的 Freeze 和 Force 也絕不會寫入範本。如果還是要修改範本的值，請在這裡找到它，再依它的位址修改，例如在 [Live-Walker](Live-Walker-zh-TW) 中修改。
+清單會刻意列出**範本**：類別的預設物件（`Default__…`）和它的子物件，藍圖的預設值就存在這些物件裡。其他分頁則會略過範本。那些分頁中用來開啟「某個類別的物件」的按鈕（例如 [Interesting-Funcs-and-Props](Interesting-Funcs-and-Props-zh-TW) 的 **Live**），會挑選這個類別或其子類別的一個存在中物件；[Properties](Properties-zh-TW) 的 Freeze 和 Force 也絕不會寫入範本。如果還是要修改範本的值，請在這裡找到它，再依它的位址修改，例如在 [Live-Walker](Live-Walker-zh-TW) 中修改。
 
 ## Class filter（類別篩選）
 
@@ -45,7 +45,7 @@
 
 ### 容器中的符合項目
 
-如果位址落在某個 **TArray** 的緩衝區（陣列屬性）裡，查詢狀態下方會出現 **Container matches** 區塊，列出這些陣列所屬的物件。每一列顯示：
+如果位址落在某個 **TArray** 的緩衝區（陣列屬性）裡，查詢狀態下方會出現 **Container matches** 區塊，列出這些容器所屬的所有物件。每一列顯示：
 
 | 欄位 | 意義 |
 |--------|---------|
