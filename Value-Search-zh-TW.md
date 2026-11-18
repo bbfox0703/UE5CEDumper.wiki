@@ -12,7 +12,7 @@
 
 ### 基本操作
 
-1. 從 **Type:** 下拉式選單**選擇資料型別**：`NumericNoByte`、`NumericAll`、各種寬度的有號 / 無號整數、`Float`、`Double`、`Bool`、`FString`、`FName`、`FText`、`FVector`、`FRotator`。不確定時，請從 **NumericNoByte** 開始：它會一次掃描所有 2、4、8 位元組的整數和 float / double 欄位，並依每個欄位本身的寬度比較；1 位元組和 bool 欄位不包含在內，避免小數值造成大量結果。**NumericAll** 則連 1 位元組的欄位也一起掃，選取時會出現結果可能很多的警告。**FString** 也會找到 UE 5.5 或更新的版本中的窄字串欄位，也就是 `FUtf8String` 和 `FAnsiString`。
+1. 從 **Type:** 下拉式選單**選擇資料型別**：`NumericNoByte`、`NumericAll`、各種寬度的有號 / 無號整數、`Float`、`Double`、`Bool`、`FString`、`FName`、`FText`、`FVector`、`FRotator`。不確定時，請從 **NumericNoByte** 開始：它會一次掃描所有 2、4、8 位元組的整數和 float / double 欄位，並依每個欄位本身的寬度比較；1 位元組和 bool 欄位不包含在內，避免小數值造成大量結果。**NumericAll** 則連 1 位元組的欄位也一起掃，選取時會出現結果可能很多的警告。**FString** 也會找到 UE 5.5 以上的窄字串欄位，也就是 `FUtf8String` 和 `FAnsiString`。
 2. 從 **Scan:** **選擇比較方式**，清單只會列出適用於目前型別的項目：
    - **Exact**：等於輸入的值（例如 HP = 100）。
    - **Bigger** / **Smaller**：大於 / 小於（例如等級 > 50）。
@@ -58,7 +58,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 **每一列的按鈕：**
 - **Live**：跳到 Live-Walker，並定位到這個實例中的這個欄位。
-- **inst**：開啟 [Instances](Instances-zh-TW) 分頁，自動填入這個欄位所屬物件的類別並執行搜尋。
+- **inst**：開啟 [Instances](Instances-zh-TW) 分頁，自動填入這個欄位所屬的類別並執行搜尋。
 - **Addr**：複製欄位的絕對記憶體位址。
 - **HEX**：在 Cheat Engine 的十六進位檢視中顯示這個欄位的位址。
 - **+CE**：把這個欄位依它的型別加成一筆記錄，放進 Cheat Engine 的位址清單，之後就能用 CE 的「Find out what accesses this address」。
@@ -113,7 +113,7 @@ Float / Double 欄位的值會直接拿來比較，不做換算；只有帶小�
 
 **選取一列**，下方就會展開**明細**：
 - **位移已鎖定的摘要**（每個數值都收斂到單一位移時），例如「🔒 Class — Str@0x20, Def@0x24, Dex@0x28, Int@0x2C」。
-- 每個數值一行：已鎖定時顯示 🔒（否則顯示 `×N`，代表有 N 個符合的欄位）｜欄位和數值｜按鈕：**All fields**（只有符合的欄位不只一個時才會出現，依名稱列出所有符合的欄位，每一個都有 **Live** / **Addr** / **HEX** / **+CE** / **📊 Pivot** / **🌍**；再按一次收合）、**Live**、**Addr**、**HEX**、**+CE**、**📊 Pivot**（實驗性，只有 [Class Pivot](Class-Pivot-zh-TW) 可以使用時才會出現）、**🌍**、**⚙**。**HEX** 和 **+CE** 的作用和單一數值模式的列相同；沒有自己位址的數值列，兩個按鈕都不會出現。
+- 每個數值一行：已鎖定時顯示 🔒（否則顯示 `×N`，代表有 N 個符合的欄位）｜欄位和數值｜按鈕：**All fields**（只有符合的欄位不只一個時才會出現，依名稱列出所有符合的欄位，每一個都有 **Live** / **Addr** / **HEX** / **+CE** / **📊 Pivot** / **🌍**；再按一次收合）、**Live**、**Addr**、**HEX**、**+CE**、**📊 Pivot**（實驗性，只有 [Class Pivot](Class-Pivot-zh-TW) 可以使用時才會出現）、**🌍**、**⚙**。**HEX** 和 **+CE** 的作用和單一數值模式的列相同；沒有自己位址的數值，那一行不會出現這兩個按鈕。
 
 這些按鈕（**Live**、**Locate**、**Addr**）的作用和單一數值模式相同；Cross-object 找到的數值，會開啟實際持有它的子物件（元件或 AttributeSet）。
 
