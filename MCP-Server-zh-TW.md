@@ -174,7 +174,7 @@ AI 被要求只能在您提出這類修改之後才要求授權，並且要先�
 ### 單一函式或單一欄位，只問一次
 
 - **單一函式。** `grant_invoke_one_function_any_object_and_args` 以函式名稱和類別的完整路徑指定一個 UFunction，寫法和 `read_functions` 顯示的一樣（例如 `//Script/Engine/Actor` 和 `SetActorHiddenInGame`）。您核准之後，`write_invoke_granted_function` 就能在任何物件上、用任何引數呼叫這個函式，不再詢問。Blueprint 的覆寫版本，或其他類別裡同名的函式，都需要各自的授權。下列函式無法取得這種授權：AI 完全不能呼叫的函式（見下文）、引數會依名稱連到其他函式或屬性的函式（依名稱指定的計時器、delegate、latent 呼叫）、接受 FText 的函式、網路 RPC，以及 Blueprint 的事件圖表（event graph）。
-- **單一欄位。** `grant_write_field_one_property_every_instance` 指定一個欄位和它所屬類別的完整路徑，寫法和 `read_class` 顯示的一樣（例如 `Health` 和 `//Script/Engine/Character`）。您核准之後，`write_field` 就能在這個類別或子類別的任何存活實例上寫入這個欄位，包括其他角色和 NPC，而且可以寫入該型別允許的任何值，不再詢問。只有數字、bool 或列舉欄位可以取得這種授權；結構、字串、物件參考、容器和靜態陣列都會被拒絕。每次寫入前都會先讀取位元組並一起送出，所以如果遊戲或您在這之間改過數值，就不會被覆寫。伺服器絕不會寫入範本（類別預設物件 `Default__…`、它的子物件，或 Blueprint 元件範本），因為範本裡的內容會帶到之後產生的每一個實例。
+- **單一欄位。** `grant_write_field_one_property_every_instance` 指定一個欄位和它所屬類別的完整路徑，寫法和 `read_class` 顯示的一樣（例如 `Health` 和 `//Script/MyGame/MyCharacter`）。您核准之後，`write_field` 就能在這個類別或子類別的任何存活實例上寫入這個欄位，包括其他角色和 NPC，而且可以寫入該型別允許的任何值，不再詢問。只有數字、bool 或列舉欄位可以取得這種授權；結構、字串、物件參考、容器和靜態陣列都會被拒絕。每次寫入前都會先讀取位元組並一起送出，所以如果遊戲或您在這之間改過數值，就不會被覆寫。伺服器絕不會寫入範本（類別預設物件 `Default__…`、它的子物件，或 Blueprint 元件範本），因為範本裡的內容會帶到之後產生的每一個實例。
 
 確認提示會顯示固定的句子，以及函式或欄位和它所屬的類別。這兩種授權都持續到這次遊戲執行或 AI 工作階段結束為止。
 
