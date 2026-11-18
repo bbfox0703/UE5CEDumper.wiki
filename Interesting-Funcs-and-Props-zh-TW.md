@@ -54,7 +54,7 @@
 |--------|--------|
 | **inst** | 在 [Instances](Instances-zh-TW) 分頁開啟這個函式所屬的類別（自動填入類別名稱並執行搜尋）。 |
 | **Props** | 列出這個函式讀寫的屬性；如果是原生函式，還會列出寫入每個欄位的指令（對話框，見下方的 [Props 對話框](#props-對話框)）。 |
-| **Live** | 試著在 Live Walker 中，用這個類別或其子類別的一個存在中物件開啟這個函式（絕不會用範本）。沒有存在中的物件時，改開 Class Struct。會自動展開 Functions 區塊並選取這一列；如果開啟的物件屬於子類別，繼承來的函式不會出現在它的清單裡，狀態列會說明這一點。 |
+| **Live** | 試著在 Live Walker 中，用這個函式所屬類別或其子類別的一個存在中物件開啟這個函式（絕不會用範本）。沒有存在中的物件時，改開 Class Struct。會自動展開 Functions 區塊並選取這一列；如果開啟的物件屬於子類別，繼承來的函式不會出現在它的清單裡，狀態列會說明這一點。 |
 | **🌍** | Locate in GWorld：找出這個函式所屬類別或其子類別的一個存在中實例，顯示從 GWorld 到它的指標路徑（停在指向它的那個上層物件）。 |
 | **⚙** | Locate in GameEngine：找出這個函式所屬類別或其子類別的一個存在中實例，顯示從執行中的 UGameEngine 到它的指標路徑。可以找到 GWorld 找不到的引擎層物件；大部分世界中的 Actor 請用 🌍。 |
 | **AA(B)** | Copy AA Script (Baked)：開啟這個函式的 Baked Invoke 對話框。對話框只會詢問函式的引數；Blueprint 函式的區域變數不會列為輸入項目。產生的指令碼需要 CE 表格裡有 `ue5_invoke_helper.lua`（用 **Tools → Inject Helper into Current CE Table** 加入，或用 **Tools → Export CE Helper Lua File...** 存檔後自行加入）。 |
@@ -68,7 +68,7 @@
 - **分析方式**：Blueprint 函式是從位元組碼精確讀取的（透過其他物件、結構成員或陣列元素寫入的動作，可能會顯示成讀取）。原生（C++）函式則是從機器碼用經驗規則推測；這時狀態列會註明 `[native disasm — heuristic]`，表格也會多出 **Conf** 欄。這種結果請先在 Cheat Engine 確認。完全無法分析時，狀態列也會說明，所以空的清單不會被誤認為「沒有屬性」。
 - **Class fields only**（預設勾選）會隱藏函式的區域變數和暫存變數；狀態列會顯示隱藏了幾個。**Refresh** 會重新分析這個函式。
 - **各欄**：**Access**（`read`、`write`，或例如 `3W / 4R`）、**Refs**、**Scope**（`instance` 代表類別欄位）、**Conf**（只有原生函式才有：`low` 表示欄位的位移對得上，但無法證明這段程式碼操作的是這個物件）、**Write sites**、**Property**、**Type**。按欄標題可以排序。
-- **Write sites**（只有原生函式才有）：寫入這個欄位的指令。這些位置不必用除錯器，是直接從函式的機器碼找出來的，可以當作 AOB 或程式碼注入（code injection）的起點。儲存格會顯示第一個位址，後面的 `+N` 表示還有幾個。如果這個欄位被寫入的地方比 DLL 保留的數量還多，結尾會加上 `…`；如果連第一個位置都無法證明是透過這個物件寫入，結尾會加上 ` ?`。滑鼠移到儲存格上會列出所有位置，每一個都標示 `through this object` 或 `through another pointer -- not proven to write this object's field`；如果某個位元組由好幾個 bool 共用（擠在同一個位元組的 bool），也會註明。只被讀取的欄位和 Blueprint 函式，這一欄是空的。
+- **Write sites**（只有原生函式才有）：寫入這個欄位的指令。這些位置不必用除錯器，是直接從函式的機器碼找出來的，可以當作 AOB 或程式碼注入（code injection）的起點。儲存格會顯示第一個位址，後面的 `+N` 表示還有幾個。如果這個欄位被寫入的地方比 DLL 保留的數量還多，結尾會加上 `…`；如果連第一個位置都無法證明是透過這個物件寫入，結尾會加上 ` ?`。滑鼠移到儲存格上會列出所有位置，每一個都標示 `through this object` 或 `through another pointer -- not proven to write this object's field`；如果某個位元組由好幾個位元欄位的 bool 共用，也會註明。只被讀取的欄位和 Blueprint 函式，這一欄是空的。
 
 底部的按鈕：
 
@@ -76,7 +76,7 @@
 |--------|--------|
 | **⚙ Disassemble in CE** | 和每一列的 **ASM** 相同：在 Cheat Engine 的反組譯器中開啟這個函式的原生程式碼，並加入一筆記錄。不需要先選取列。 |
 | **Copy property name** | 複製選取列的屬性名稱（在列上按兩下也一樣）。 |
-| **⚙ Write site in CE** | 在 Cheat Engine 的反組譯器中開啟選取欄位的第一個寫入位置。必須先選取一列有寫入位置的列。 |
+| **⚙ Write site in CE** | 在 Cheat Engine 的反組譯器中開啟選取欄位的第一個寫入位置。必須先選取有寫入位置的一列。 |
 | **Copy write sites** | 複製選取欄位所有寫入位置的位址，一行一個。 |
 | **Close** | 關閉對話框。 |
 
@@ -158,7 +158,7 @@
 ### 批次操作
 
 - **⤋ Funcs**：找出參照選取列（沒有選取時是目前顯示的所有列）的函式。每一列都要把整個遊戲的位元組碼掃過一遍（每列幾百毫秒），所以超過 25 列時會先跳出確認。結果直接填進 Funcs 欄，可以用 **✕ Cancel** 取消；切換篩選後仍然保留。
-- **📦 Generate CT**：替每一列選取的屬性產生凍結數值的項目（請先用 Ctrl / Shift+點選多選），依分類整理成一個 .CT 檔並存檔。只包含可以凍結的型別（數值、列舉、bool）；結構、陣列、字串和其他非單純數值的列會被略過，和其他 bool 擠在同一個位元組、又無法確定位元的 bool 也會略過，狀態列會說明略過了幾列。每個項目都使用 `ue5_freeze_helper.lua`：請用 **Tools → Inject Freeze Helper into Current CE Table** 把它加進表格，並在啟用前於 CE 修改 `CFG.value`。啟用的項目會把數值鎖在這個類別和所有子類別的每一個存在中實例上，絕不會寫入範本（類別預設物件）。擠在同一個位元組的 bool 只會寫入它自己的位元；其他 bool（包括 Blueprint 的 bool）則會寫入整個位元組。
+- **📦 Generate CT**：替每一列選取的屬性產生凍結數值的項目（請先用 Ctrl / Shift+點選多選），依分類整理成一個 .CT 檔並存檔。只包含可以凍結的型別（數值、列舉、bool）；結構、陣列、字串和其他非單純數值的列會被略過，位元欄位的 bool（和其他 bool 共用同一個位元組）如果無法確定是哪一個位元，也會略過，狀態列會說明略過了幾列。每個項目都使用 `ue5_freeze_helper.lua`：請用 **Tools → Inject Freeze Helper into Current CE Table** 把它加進表格，並在啟用前於 CE 修改 `CFG.value`。啟用的項目會把數值鎖在這個類別和所有子類別的每一個存在中實例上，絕不會寫入範本（類別預設物件）。位元欄位的 bool 只會寫入它自己的位元；其他 bool（包括 Blueprint 的 bool）則會寫入整個位元組。
 
 ### 狀態與提示
 
