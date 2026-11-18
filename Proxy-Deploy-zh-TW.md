@@ -5,7 +5,7 @@
 
 **Proxy Deploy** 分頁可以找出 Steam 上安裝的 UE 遊戲（或裝在任何磁碟上的 UE 遊戲）、把 Proxy DLL 放進各遊戲的資料夾，並統一管理多款遊戲的 Proxy 更新。這是不透過 Cheat Engine 就能把 UE5CEDumper 載入遊戲的建議做法：放置 Proxy DLL 到正確資料夾位置、照平常方式啟動遊戲，再用 UI 連線即可。
 
-由於 Proxy 在遊戲啟動時就會載入，它也會從那一刻起，先保留 **Live Funcs**、Call Trace 和函式呼叫所用的掛鉤需要的記憶體；之後才注入的 DLL，可能會發現這塊記憶體已經被佔用。
+由於 Proxy 在遊戲啟動時就會載入，它也會從那一刻起，先保留掛鉤需要的記憶體（**Live Funcs**、Call Trace 和函式呼叫都要靠這個掛鉤）；之後才注入的 DLL，可能會發現這塊記憶體已經被佔用。
 
 分頁上方有一段說明，依優劣列出把 DLL 載入遊戲的幾種方式：① 部署 Proxy DLL（就是這個分頁）；② **Inject into running game…**（見下文）；③ **Tools** 選單裡的 Cheat Engine 做法；④ 獨立的 `UE5CEDumper.CT`。
 
@@ -82,7 +82,7 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 除了 **Game**、**Binaries Path**、**Status**、**Version**、**Details** 之外，清單還有兩欄可以幫忙判斷 Proxy 是否真的有作用：
 
 - **Loaded?**：UE5CEDumper 是否*確實*在該遊戲中載入過。判斷方式是檢查 `%LOCALAPPDATA%\UE5CEDumper\Logs\` 底下有沒有這款遊戲自己的記錄檔資料夾。如果顯示 **DeployedCurrent**，這欄卻是「not observed」，代表檔案放好了、但 Proxy 從來沒有執行過，請換一種 Proxy 或改用注入。開頭出現「shared · 」表示清單中另一款遊戲也寫入同一個記錄檔資料夾（執行檔名稱相同），所以顯示的載入紀錄可能是那款遊戲的；「stale · 」表示那裡最新的記錄檔已經超過記錄檔的保留期限，所以那是很久以前的載入。
-- **Suggested proxy**（勾選 **Suggest proxy** 時才會出現）：建議部署的 Proxy，優先順序依序是：這個執行檔確認可用的類型（「confirmed working」）、您上次為這款遊戲選的類型（「last used」）、如果只用注入方式載入過就顯示「injection」，都沒有時就是預設的 **version.dll**，並附上這個 EXE 還能載入的其他 Proxy 當作替代選項。開頭出現「shared · 」表示清單中另一款遊戲的執行檔名稱相同，所以不會採用這個執行檔的「確認可用」或「注入」記錄。這一欄本身不會更改您選的類型。
+- **Suggested proxy**（勾選 **Suggest proxy** 時才會出現）：建議部署的 Proxy，優先順序依序是：這個執行檔確認可用的類型（「confirmed working」）、您上次為這款遊戲選的類型（「last used」）、如果只用注入方式載入過就顯示「injection」，都沒有時就是預設的 **version.dll**，並附上這個 EXE 還能載入的其他 Proxy 當作替代選項。開頭出現「shared · 」表示清單中另一款遊戲的執行檔名稱相同，所以不會採用這個執行檔的「confirmed working」或「injection」記錄。這一欄本身不會更改您選的類型。
 
 ## 更新與重新部署
 
@@ -137,7 +137,7 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 
 ### Proxy 加上之後的注入
 
-如果遊戲裡還是出現了兩份 DLL（遊戲資料夾裡的 Proxy，加上之後注入的一份，例如用 `inject-ue.ps1` 注入），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉 Proxy 那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束（God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的標記、數值掃描）。已連線的 UI 會顯示「Disconnected」，請再按一次 **Connect**。如果 Proxy 是舊版本，用 **Update All**（或 **Undeploy**）處理會比較乾淨。
+如果遊戲裡還是出現了兩份 DLL（遊戲資料夾裡的 Proxy，加上之後注入的一份，例如用 `inject-ue.ps1` 注入），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉 Proxy 那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束（God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的 marker、數值掃描）。已連線的 UI 會顯示「Disconnected」，請再按一次 **Connect**。如果 Proxy 是舊版本，用 **Update All**（或 **Undeploy**）處理會比較乾淨。
 
 ## Proxy 沒有載入，或導致遊戲當掉時
 
