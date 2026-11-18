@@ -61,6 +61,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Cle
 
 有些遊戲真正的執行檔放在 `Engine\Binaries\Win64\`，而不是遊戲自己的資料夾。這時請把 Proxy **放在那個真正的 `.exe` 旁邊**（**Proxy Deploy** 分頁會自動偵測這種結構並放到正確位置）。*已在 Satisfactory v1.2.3.1 / UE 5.6 上以 `version.dll` 驗證過。*
 
+### 更新 UE5CEDumper 之後
+
+遊戲資料夾裡的 Proxy 會一直停在部署當時的版本。更新 UE5CEDumper 之後，請先關閉每一款會載入 Proxy 的遊戲，在 **Proxy Deploy** 分頁按 **Update All**，再重新啟動遊戲。舊版本的 Proxy 可能還在使用舊的共用具名管道，新版 UI 不會連線到這個管道（見〈[連線到遊戲](#連線到遊戲)〉）；舊 Proxy 的 DLL 也沒有新版本加入的功能。
+
 ---
 
 ## 方法 B — Cheat Engine DLL 注入
@@ -82,18 +86,38 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 不需要 Cheat Engine、不需要 Proxy 檔案，也不必重啟遊戲；缺點是每次啟動遊戲都要重做一次。
 
 1. **啟動遊戲**並讀取存檔。
-2. **注入。** 在 `UE5DumpUI.exe` 開啟 **Proxy Deploy** 分頁 → 按 **Inject into running game…** → 選擇遊戲的處理程序。UI 會自動連線。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓您以提高的權限注入。
+2. **注入。** 在 `UE5DumpUI.exe` 開啟 **Proxy Deploy** 分頁 → 按 **Inject into running game…** → 選擇遊戲的處理程序。DLL 完成掃描後，UI 會自動連線。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓 UI 以提高的權限注入；但 Windows 只允許同樣以系統管理員身分執行的 `UE5DumpUI.exe` 連線到這款遊戲，所以請先以系統管理員身分啟動 UI。
 3. **瀏覽與分析。** 操作方式和方法 A 相同。
 
-如果要寫成指令碼自動執行，同一個資料夾裡的 `inject-ue.ps1` 可以在命令列做到同樣的事：`.\inject-ue.ps1` 會注入目前唯一執行中的 UE 遊戲；`-List` 列出所有偵測到的 UE 遊戲；`-ProcessId <PID>` 指定要注入的處理程序。
+如果要寫成指令碼自動執行，同一個資料夾裡的 `inject-ue.ps1` 可以在命令列做到同樣的事：`.\inject-ue.ps1` 會注入目前唯一執行中的 UE 遊戲；`-List` 列出所有偵測到的 UE 遊戲；`-ProcessId <PID>` 指定要注入的處理程序。注入後，再到 UI 按 **Connect**。
 
 只支援 x64 遊戲。和所有注入方式一樣，防毒軟體可能會發出警告，核心層級的反作弊（EAC / BattlEye）也會擋下，因此只適合單機或離線遊玩。
 
 ---
 
+## 連線到遊戲
+
+每一款執行 DLL 的遊戲，都會提供自己的具名管道 `\\.\pipe\UE5DumpBfx_<PID>`。工具列上的 **Connect** 會尋找這些管道：
+
+- **只有一款遊戲**：UI 會直接連線到這款遊戲。
+- **有好幾款遊戲**：會開啟 **Connect to a game** 視窗，列出每一款遊戲的 EXE 名稱和 PID，下面一行是遊戲的視窗標題。選好一款後按 **Connect**（或直接按兩下該列）。之後要換到另一款遊戲，請先按 **Disconnect**，再按 **Connect**。
+- **沒有任何遊戲**：訊息開頭是「No game is running UE5Dumper」。請啟動已部署 Proxy 的遊戲，或注入執行中的遊戲。
+
+UI 連不上時，訊息會說明原因和處理方式：
+
+- **「PID N's pipe is up, but no connection to it came free in time.」** 這款遊戲的連線全部被佔用了，或是遊戲沒有回應（在偵錯工具裡停住，或處理程序被暫停）。DLL 同時最多服務 6 條連線：這個 UI 佔用兩條，每個 AI 用戶端的 [MCP 伺服器](MCP-Server-zh-TW) 各佔用一條。如果遊戲的記錄檔有記下來，訊息會列出當時佔用連線的程式。請關閉其中一個程式，再重新連線。舊版本的 DLL 可能最多只服務 3 條連線，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁按 **Update All** 就能提高這個上限。
+- **「PID N runs as administrator (elevated) or under another Windows account, so Windows refused this UI its pipe.」** 請關閉 `UE5DumpUI.exe`，改以系統管理員身分啟動它，或照一般方式啟動遊戲，然後再連線一次。
+- **Old UE5Dumper DLL**（訊息視窗）。有一款遊戲正在執行舊版本的 DLL，通常是留在遊戲資料夾裡的 Proxy。舊 DLL 使用的是舊的共用管道 `\\.\pipe\UE5DumpBfx`，這個 UI 不會連線到它。請關閉遊戲，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁按 **Update All**，再重新啟動遊戲。如果同時還有其他遊戲在執行，這款遊戲會在清單中顯示成一列 ⚠ 說明，無法選取。
+
+> 💡 Claude Code、Claude Desktop 這類 AI 用戶端也能讀取遊戲。AI 用戶端和 UI 可以同時使用，各自佔用自己的連線。詳見 [MCP Server](MCP-Server-zh-TW)。
+
+---
+
 ## 不要混用多種方法
 
-如果遊戲資料夾裡已經有 Proxy DLL，就**不要**再注入 `UE5Dumper.dll`（不論是透過 CE 還是方法 C）。DLL 偵測到重複載入時，會略過自動啟動，以免互相衝突。請只選**一種**方法。
+請只選**一種**方法。不小心把 DLL 載入兩次的情況很少見：遊戲裡已經有 DLL 時，**Inject into running game…** 會標示出來（「already active; Inject will just Connect」），而且只會連線、不會再注入；Cheat Engine 的 table 也會說明 DLL 已經載入並在服務中。
+
+如果遊戲裡真的出現第二份 DLL（例如遊戲資料夾裡的 Proxy，加上之後注入的一份），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉先載入的那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束：God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的標記、數值掃描。如果 UI 原本已經連線，會顯示「Disconnected」，請再按一次 **Connect**。
 
 ---
 
@@ -103,6 +127,8 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 |---------|-----|
 | **UI 連不上（Proxy）** | Proxy 選錯了 → 改用 **`dxgi.dll`**（如果 `dxgi.dll` 這個檔名已被佔用，就用 **`winmm.dll`**）。或是 Proxy 沒有放在*真正的* exe 旁邊 → 模組化建置的遊戲請放在 `Engine\Binaries\Win64\`。[Proxy Deploy](Proxy-Deploy-zh-TW) 分頁的 **Loaded?** 欄會顯示 DLL 是否曾經載入。 |
 | **UI 連不上（CE）** | 確認已附加到遊戲的處理程序，而且 `init` 和 `Inject DLL` 兩個指令碼都已啟用；等掃描完成後再按 **Connect**。 |
+| **按 Connect 後跳出訊息** | 訊息會寫出原因和解決方式 → 見〈[連線到遊戲](#連線到遊戲)〉。 |
+| **更新後出現「Old UE5Dumper DLL」** | 遊戲資料夾裡還留著舊版本的 Proxy → 關閉遊戲，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁執行 **Update All**，再重新啟動遊戲。 |
 | **畫面是空的／沒有物件** | 掃描前請先**讀取存檔，進到遊戲主世界**。在標題畫面或選單時，引擎物件還沒有載入。 |
 | **EA / Epic 啟動器的遊戲** | Proxy 載入不了（啟動器限制了 DLL 搜尋路徑）→ 改用**方法 C（注入）**或**方法 B（Cheat Engine）**。 |
 | **找不到 GWorld** | 少數遊戲會用假的位址把 `GWorld` 藏起來。Dumper 會試著自動找回真正的位址，您也可以改從 **Object Tree** 或 **Instances** 分頁開始。 |
@@ -113,3 +139,4 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 
 - 完整功能清單、各面板說明與螢幕截圖：**[Repository README](https://github.com/bbfox0703/UE5CEDumper#readme)**。
 - 更深入的指南（使用技巧、匯出格式、技術說明）：專案儲存庫的 **`docs/`** 資料夾。
+- 讓 AI 用戶端（Claude Code、Claude Desktop）讀取遊戲：**[MCP Server](MCP-Server-zh-TW)**。

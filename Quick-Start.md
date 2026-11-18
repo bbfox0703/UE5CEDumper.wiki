@@ -61,6 +61,10 @@ No Cheat Engine required. Windows side-loads our DLL when the game starts.
 
 Some games ship the real executable under `Engine\Binaries\Win64\` instead of the game's own folder. Put the proxy **next to that actual `.exe`** (the **Proxy Deploy** tab detects this layout and places it automatically). *Verified on Satisfactory v1.2.3.1 / UE 5.6 with `version.dll`.*
 
+### After updating UE5CEDumper
+
+A proxy in a game folder stays at the release it was deployed from. After you update UE5CEDumper, close each game that loads a proxy, click **Update All** on the **Proxy Deploy** tab, and start the game again. A proxy from an older release may serve the old shared pipe, which the new UI does not connect to (see [Connecting to a game](#connecting-to-a-game)), and it lacks what the new release added to the DLL.
+
 ---
 
 ## Method B — Cheat Engine DLL injection
@@ -82,18 +86,38 @@ Use this when a proxy **can't** load — e.g. **EA app / Epic launcher** titles 
 No Cheat Engine, no proxy file, no game restart — but you repeat it every time you launch the game.
 
 1. **Start the game** and load a save.
-2. **Inject.** In `UE5DumpUI.exe`, open the **Proxy Deploy** tab → **Inject into running game…** → pick the game's process. The UI connects automatically. If the game runs as Administrator, you get a UAC prompt to inject elevated.
+2. **Inject.** In `UE5DumpUI.exe`, open the **Proxy Deploy** tab → **Inject into running game…** → pick the game's process. The UI connects automatically once the DLL has finished its scan. If the game runs as Administrator, a UAC prompt lets the UI inject elevated, but Windows lets only a `UE5DumpUI.exe` that also runs as administrator connect to that game: start the UI as administrator first.
 3. **Navigate & analyze.** Same workflow as Method A.
 
-For scripting, `inject-ue.ps1` in the same folder does the same thing from the command line (`.\inject-ue.ps1` injects the single running UE game; `-List` lists them; `-ProcessId <PID>` picks one).
+For scripting, `inject-ue.ps1` in the same folder does the same thing from the command line (`.\inject-ue.ps1` injects the single running UE game; `-List` lists them; `-ProcessId <PID>` picks one). Then click **Connect** in the UI.
 
 x64 games only. Like any injection, it may be flagged by anti-virus, and kernel anti-cheat (EAC / BattlEye) blocks it — single-player / offline use only.
 
 ---
 
+## Connecting to a game
+
+Each game that runs the DLL serves its own named pipe, `\\.\pipe\UE5DumpBfx_<PID>`. The toolbar's **Connect** looks for these pipes:
+
+- **One game** — the UI connects to it at once.
+- **Several games** — a **Connect to a game** window lists them, each by EXE name and PID, with its window title below. Pick one and click **Connect** (or double-click it). To switch games later, click **Disconnect**, then **Connect**.
+- **No game** — the message starts "No game is running UE5Dumper". Start a game with a proxy deployed, or inject into a running one.
+
+When the UI cannot connect, the message says why and what to do:
+
+- **"PID N's pipe is up, but no connection to it came free in time."** Every connection to that game is taken, or the game is not responding (paused in a debugger, or suspended). The DLL serves six connections at once; this UI uses two, and each AI client's [MCP server](MCP-Server) one. When the game's log recorded them, the message names the programs that held the connections. Close one of them and connect again. A DLL from an older release may serve only three: **Update All** on the [Proxy Deploy](Proxy-Deploy) tab raises the limit.
+- **"PID N runs as administrator (elevated) or under another Windows account, so Windows refused this UI its pipe."** Close `UE5DumpUI.exe` and start it as administrator, or start the game normally, then connect again.
+- **Old UE5Dumper DLL** (a message box). A game runs the DLL of an older release, usually a proxy left in its folder. It serves the old shared pipe, `\\.\pipe\UE5DumpBfx`, which this UI does not connect to. Close the game, click **Update All** on the [Proxy Deploy](Proxy-Deploy) tab, and start the game again. When other games are running, such a game is a ⚠ line in the list that cannot be picked.
+
+> 💡 An AI client such as Claude Code or Claude Desktop can read the game too, beside the UI and on its own connection: see [MCP Server](MCP-Server).
+
+---
+
 ## Don't mix methods
 
-If a proxy DLL is in the game folder, **do not** also inject `UE5Dumper.dll` (with CE or with Method C). The DLL detects a duplicate instance and skips auto-start to prevent conflicts. Choose **one** method.
+Choose **one** method. Loading the DLL twice by accident is rare: **Inject into running game…** marks a game that already has the DLL ("already active; Inject will just Connect") and only connects to it, and the Cheat Engine table says the DLL is already loaded and serving.
+
+If a second copy does get into a game — a proxy from the game folder and a copy injected later — the later copy takes over. Once its own scan is done, it shuts the earlier copy down and serves the game's pipe, and a Cheat Engine table that found the earlier copy usually keeps working. What the earlier copy held ends: god mode, movement and time changes, force-field and Fly holds, Teleport markers, value scans. If the UI was connected, it shows "Disconnected": click **Connect** again.
 
 ---
 
@@ -103,9 +127,11 @@ If a proxy DLL is in the game folder, **do not** also inject `UE5Dumper.dll` (wi
 |---------|-----|
 | **UI won't connect (proxy)** | Wrong proxy variant → try **`dxgi.dll`** (or **`winmm.dll`** if the `dxgi.dll` name is taken). Or the proxy isn't next to the *actual* exe → for modular builds place it in `Engine\Binaries\Win64\`. The **Loaded?** column in [Proxy Deploy](Proxy-Deploy) shows whether the DLL ever loaded. |
 | **UI won't connect (CE)** | Confirm the game is attached and both the `init` and `Inject DLL` scripts are enabled; wait for the scan to finish before clicking **Connect**. |
+| **Connect shows a message** | The message names the cause and the fix → see [Connecting to a game](#connecting-to-a-game). |
+| **"Old UE5Dumper DLL" after updating** | A proxy from an older release is still in the game folder → close the game, run **Update All** on [Proxy Deploy](Proxy-Deploy), and start the game again. |
 | **Empty / no objects** | **Load a save and reach the main game world** before scanning — engine objects aren't populated at the title/menu screen. |
 | **EA / Epic launcher title** | Proxies don't load (launcher restricts the DLL search path) → use **Method C (inject)** or **Method B (Cheat Engine)**. |
-| **GWorld not found** | A few games hide `GWorld` behind a decoy; the dumper recovers it automatically, but you can also start from **Object Tree** or the **Instances** tab. |
+| **GWorld not found** | A few games hide `GWorld` behind a decoy; the dumper tries to recover it automatically, but you can also start from **Object Tree** or the **Instances** tab. |
 
 ---
 
@@ -113,3 +139,4 @@ If a proxy DLL is in the game folder, **do not** also inject `UE5Dumper.dll` (wi
 
 - Full feature list, panels, and screenshots: **[Repository README](https://github.com/bbfox0703/UE5CEDumper#readme)**.
 - Deeper guides (tips, export formats, technical notes): the repo's **`docs/`** folder.
+- Let an AI client (Claude Code, Claude Desktop) read the game: **[MCP Server](MCP-Server)**.
