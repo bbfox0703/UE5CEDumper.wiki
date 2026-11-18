@@ -2,7 +2,7 @@
 
 # SPC Query
 
-> ⚗ **實驗性分頁**（預設關閉）。需要先擷取[快照](Snapshot-zh-TW)。
+> ⚗ **實驗性分頁**（預設關閉）。需要先擷取[快照](Snapshot-zh-TW)。要顯示這個分頁，請勾選 [System](System-zh-TW#實驗性功能) 分頁最下方那個淡色的核取方塊；它的工具提示是 **Enable advanced experimental features**。開啟過這個分頁之後，實驗性功能會一直保持開啟，直到 UI 重新啟動為止。
 
 **SPC Query** 分頁用來找出數值在**一連串快照中依照特定走勢鏈變化**的欄位（Single 模式）或物件（Group 模式），**不需要知道型別，也不需要知道數值**。選兩份以上的快照，設定每一份和前一份相比應該怎麼變（**Increased / Decreased / Unchanged / Changed**），然後執行。
 
@@ -20,7 +20,7 @@
 
 - **Join**：不同快照之間如何對應同一個欄位：
   - **Strict**：類別、正規化後的路徑和位移都相同（誤判最少）。
-  - **Loose**：類別、Outer 鏈和名稱相同（可以跨不同次的遊玩，找回部分動態產生的物件）。
+  - **Loose**：類別、Outer 鏈和名稱相同（可以跨不同次的遊玩，找回部分動態產生的物件）。因為它只看名稱，所以分不出同一個類別裡兩個同名的屬性（子類別可以宣告一個父類別已經用過的名稱）；**Strict** 和 **In-session** 分得出來。
   - **In-session**：只限同一次遊戲執行（完全精確）。
 
   在您自己選擇之前，Join 會依勾選的快照自動決定：全部來自同一次遊戲執行時用 **In-session**，否則用 **Strict**。
@@ -29,15 +29,17 @@
 
 ### 快照序列
 
-勾選要納入的快照。**勾選的快照中最舊的那一份是基準**（它的比較條件會被忽略）；之後每一份快照的條件，都是和**前一份勾選的快照**比較。欄位有 **Use · Label · Captured (UTC) · Session · Compare**（比較條件：**Any / Unchanged / Changed / Increased / Decreased**）**· Value filter · Matches**。除了走勢之外，每一列還可以加上選用的絕對**數值篩選**（**Exact**、**Between**、**≥** 或 **≤**，搭配 `lo` / `hi` 邊界）；**Matches** 欄會預覽這個篩選實際換算成的整數 / 浮點數範圍（例如 `→ int 12~13 · float 11.5~13.2`）。
+勾選要納入的快照。在 [Snapshot](Snapshot-zh-TW) 分頁的清單中標有 **⚠** 的快照，不會出現在這裡。**勾選的快照中最舊的那一份是基準**（它的比較條件會被忽略）；之後每一份快照的條件，都是和**前一份勾選的快照**比較。欄位有 **Use · Label · Captured (UTC) · Session · Compare**（比較條件：**Any / Unchanged / Changed / Increased / Decreased**）**· Value filter · Matches**。除了走勢之外，每一列還可以加上選用的絕對**數值篩選**（**Exact**、**Between**、**≥** 或 **≤**，搭配 `lo` / `hi` 邊界）；**Matches** 欄會預覽這個篩選實際換算成的整數 / 浮點數範圍（例如 `→ int 12~13 · float 11.5~13.2`）。
 
 設定好後按 **Run SPC**（**Refresh** 重新載入快照清單）。只勾選兩份快照時會出現警告：單一走勢符合的範圍很廣，常常會碰到結果上限（50,000 列），加入第三份快照才能有效縮小範圍。
 
-> 找到的結果上的 **Addr / Live** 按鈕，用的都是**勾選的快照中最新那一份**的即時位址，也就是現在的位址：**Addr** 會複製位址給 Cheat Engine，方便直接鎖定數值；**Live** 則在 Live Walker 開啟它。只有最新那一份快照是在目前這次遊戲執行中擷取的，這些按鈕才能用；之前執行時的位址已經失效。
+> 找到的結果上的各個按鈕，用的都是**勾選的快照中最新那一份**的即時位址，也就是現在的位址：**Addr** 會複製位址給 Cheat Engine，方便直接鎖定數值；**Live** 則在 Live Walker 開啟它；**HEX** / **+CE** 會把它送到 Cheat Engine。只有最新那一份快照是在目前這次遊戲執行中擷取的，這些按鈕才能用；之前執行時的位址已經失效。
 
 ### 結果
 
-可以用 **Class / Field / Object / Filter all** 篩選（空格代表 AND；**Filter all** 會記住曾經找到結果的關鍵字），也可以用 **First / Last** 數值範圍篩選（**Apply range** / **Reset**）。欄位有 **Class · Object · Field · Type · Value sequence**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製位址）、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。
+可以用 **Class / Field / Object / Filter all** 篩選（空格代表 AND；**Filter all** 會記住曾經找到結果的關鍵字），也可以用 **First / Last** 數值範圍篩選（**Apply range** / **Reset**）。編輯這些欄位時，結果清單會保持在原本的位置：編輯後列出的列如果沒有變，清單就不會移動；選取的列也會保持選取，並留在畫面上。欄位有 **Class · Object · Field · Type · Value sequence**。每一列都有 **Live**（在 [Live Walker](Live-Walker-zh-TW) 開啟）、**Addr**（複製欄位的位址）、**HEX**、**+CE**、**🌍**（Locate in GWorld）和 **⚙**（Locate in GameEngine）。
+
+**HEX** 會在 Cheat Engine 的十六進位檢視中顯示這個欄位；**+CE** 會把它以已設定型別的記錄加進 Cheat Engine 的位址清單。這兩個按鈕都需要 [AOBMaker](AOBMaker-Integration-zh-TW) 的 Cheat Engine 外掛，沒有外掛時會停用。陣列元素的那一列（**Field** 裡有 `[N]`）會被拒絕，因為快照只記下了它所屬物件的位址，狀態列會說明這一點。也因為這樣，在這種列上按 **Addr**，複製的是所屬物件的位址，不是元素的位址。
 
 ### Noise picker
 
@@ -45,9 +47,9 @@
 
 ---
 
-## Group 模式：持有多組數值變化的物件
+## Group 模式：含有多組數值變化的物件
 
-找出**在不同位移上同時持有 2～4 個欄位，而且*每個*欄位都依照各自的走勢鏈變化**的物件。例如在 `[滿血, 受傷, 回復]` 三份快照中：**目前 HP** 是 `· → ↓ → ↑`，而**最大 HP** 是 `· → = → =`。
+找出**在不同位移上同時含有 2～4 個欄位，而且*每個*欄位都依照各自的走勢鏈變化**的物件。例如在 `[滿血, 受傷, 回復]` 三份快照中：**目前 HP** 是 `· → ↓ → ↑`，而**最大 HP** 是 `· → = → =`。
 
 - **Join**、**Class / Field**、**Rounding** 和 **Refresh** 的用法和 Single 模式相同。
 - **Values (width scope per value):**：**+ value / − value** 新增或移除數值（2～4 個）；每個數值有自己的寬度範圍（`NumericNoByte` / `NumericAll`）。
@@ -55,7 +57,7 @@
 - 和 Single 模式一樣勾選快照，至少要兩份。
 - 按 **Find group** 執行（**Clear** 重設）；結果是**所有**數值的走勢鏈**同時成立**的物件。
 
-結果是主從式的：每個符合的物件一列（**Class · Object · Matched values**），展開後可以看到每個數值符合的欄位、它的 **Pattern**（走勢鏈）、位移、型別和數值。**Matched values** 每個數值只顯示一個符合的欄位當作例子；`(+N)` 表示這個物件上還有 N 個欄位也符合。物件那一列有 **Live**，展開後的明細列有 **Addr · 🌍 · ⚙**。和 Single 模式一樣，勾選的快照中最新那一份必須來自目前這次遊戲執行。
+結果是主從式的：每個符合的物件一列（**Class · Object · Matched values**），展開後可以看到每個數值符合的欄位、它的 **Pattern**（走勢鏈）、位移、型別和數值。**Matched values** 每個數值只顯示一個符合的欄位當作例子；`(+N)` 表示這個物件上還有 N 個欄位也符合。物件那一列有 **Live**，展開後的明細列有 **Addr · HEX · +CE · 🌍 · ⚙**。和 Single 模式一樣，勾選的快照中最新那一份必須來自目前這次遊戲執行；符合的是陣列元素時，處理方式也和 Single 模式相同：**HEX** / **+CE** 會拒絕，**Addr** 複製的是所屬物件的位址。
 
 ---
 
