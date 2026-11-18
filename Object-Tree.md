@@ -17,7 +17,7 @@ Clicking a row loads that object's class into the **Class Struct** tab (the view
 
 ## Loading and reloading objects
 
-1. Click **Reload** to pull all objects from the game process into the UI. The status line shows the progress ("Loading... N / total"). This may take 10–30 seconds on large games (400K+ objects).
+1. Click **Reload** to pull all objects from the game process into the UI. The status line shows the progress ("Loading... N / total"). On large games (400K+ objects) this can take a while.
 2. Once loaded, the full object list is cached in memory; filtering runs locally on that cache, without asking the game again.
 3. Click **Cancel** (shown in place of **Reload** during a load or a search) to stop it and keep whatever was already loaded.
 
@@ -56,7 +56,7 @@ Enter one or more **space-separated terms** to filter by Name, Class, or Address
 - `BP_ char` — narrows to objects matching BOTH "BP_" and "char" (e.g., "BP_Character_Guard")
 - `0x7ff` — shows objects at addresses containing "0x7ff"
 
-The filter is case-insensitive and runs on the loaded cache a moment after you stop typing. The box remembers keywords that found something during this session and suggests them again. The list displays up to 5,000 rows; if more objects match, the counter shows "Filtered: X matches (showing 5,000)".
+The filter is case-insensitive and runs on the loaded cache a moment after you stop typing. The box remembers keywords that found something during this session and suggests them again. The list keeps your place while you type: the row you selected stays selected and on screen, and clearing the keyword brings it to the top. The list displays up to 5,000 rows; if more objects match, the counter shows "Filtered: X matches (showing 5,000)".
 
 ### Instances only (checkbox)
 Tick **Instances only (hide reflection metadata)** to hide the type layer — UClass, UFunction, UScriptStruct, UEnum, UPackage and UE4 property descriptors — so only live gameplay instances remain. It applies to the whole loaded pool, not only the rows on screen, and to the top **Search** as well.
@@ -67,6 +67,7 @@ Right-click a selected row to see:
 - **Copy Type** — copy the object's class name to clipboard
 - **Copy Name** — copy the object's name to clipboard
 - **Copy Address** — copy the address to clipboard, in the format chosen in the toolbar's **Address:** box (hex, 0x-prefixed hex, or Module+Offset)
+- **Show in CE hex view (AOBMaker)** — show the object in Cheat Engine's hex view. It needs the AOBMaker plugin in Cheat Engine and is disabled without it; see [AOBMaker Integration](AOBMaker-Integration)
 - **Find Instances (Type)** — switch to the **Instances** tab and search for every instance of this object's class
 - **Find Instances (Type + Name)** — the same, but also filtered by this object's name
 - **Open in Live Walker** — open this exact object in the **Live Walker** tab and walk its live fields
@@ -75,7 +76,7 @@ Right-click a selected row to see:
 
 ## Collapsing the panel
 
-Click the collapse button (◀) in the top-right corner of the Object Tree title bar to hide the left panel and give the right-hand tabs (Class Struct, Live Walker, Instances, etc.) the full window width. A thin re-expand strip (▶) appears on the far left to restore it.
+Click the collapse button (◀) in the top-right corner of the Object Tree title bar to hide the left panel and give the right-hand tabs (Class Struct, Live Walker, Instances, etc.) the full window width. A thin re-expand strip (▶) appears on the far left to restore it. The Object Tree remembers that it was collapsed: the next time you start UE5DumpUI, it stays collapsed until you click ▶.
 
 ## Workflow tips
 

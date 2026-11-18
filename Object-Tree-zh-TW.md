@@ -17,7 +17,7 @@ Object Tree 會列出所有有名稱的 UObject，包括類別、package、函�
 
 ## 載入與重新載入物件
 
-1. 按 **Reload**，把遊戲中所有物件讀進 UI，狀態列會顯示進度（「Loading... N / total」）。大型遊戲（40 萬個以上物件）可能需要 10～30 秒。
+1. 按 **Reload**，把遊戲中所有物件讀進 UI，狀態列會顯示進度（「Loading... N / total」）。大型遊戲（40 萬個以上物件）可能要花一段時間。
 2. 載入完成後，完整的物件清單會快取在記憶體中。之後的篩選都在這份快取上進行，不必再向遊戲查詢。
 3. 載入或搜尋進行中，**Reload** 的位置會換成 **Cancel** 按鈕，按下可中止，已經讀進來的部分會保留。
 
@@ -56,7 +56,7 @@ Object Tree 會列出所有有名稱的 UObject，包括類別、package、函�
 - `BP_ char`：只顯示同時含有「BP_」和「char」的物件（例如「BP_Character_Guard」）
 - `0x7ff`：顯示位址含有「0x7ff」的物件
 
-篩選不分大小寫，停止輸入後稍等一下，就會在已載入的快取上執行。欄位會記住這次執行期間曾經找到結果的關鍵字，下次輸入時提示。清單最多顯示 5,000 列；符合的物件更多時，計數會顯示「Filtered: X matches (showing 5,000)」。
+篩選不分大小寫，停止輸入後不久，就會在已載入的快取上執行。欄位會記住這次執行期間曾經找到結果的關鍵字，下次輸入時提示。輸入時，清單會保持目前的位置：您選取的列會維持選取，並留在畫面上；清除關鍵字時，會把這一列移到最上面。清單最多顯示 5,000 列；符合的物件更多時，計數會顯示「Filtered: X matches (showing 5,000)」。
 
 ### Instances only（核取方塊）
 勾選 **Instances only (hide reflection metadata)** 會隱藏型別定義這一層，也就是 UClass、UFunction、UScriptStruct、UEnum、UPackage 以及 UE4 的屬性描述物件，只留下遊戲中實際存在的實例。它作用在所有已載入的物件上，不只是畫面上看得到的那幾列，上方的 **Search** 也會套用。
@@ -67,6 +67,7 @@ Object Tree 會列出所有有名稱的 UObject，包括類別、package、函�
 - **Copy Type**：把物件的類別名稱複製到剪貼簿
 - **Copy Name**：把物件名稱複製到剪貼簿
 - **Copy Address**：把位址複製到剪貼簿，格式依工具列 **Address:** 的設定（十六進位、加上 0x 的十六進位，或 Module+Offset）
+- **Show in CE hex view (AOBMaker)**：在 Cheat Engine 的十六進位檢視中顯示這個物件。需要 Cheat Engine 載入 AOBMaker 外掛程式，沒有外掛程式時這個項目會禁用；詳見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)
 - **Find Instances (Type)**：切到 **Instances** 分頁，搜尋這個物件所屬類別的所有實例
 - **Find Instances (Type + Name)**：同上，但再加上這個物件的名稱作為條件
 - **Open in Live Walker**：在 **Live Walker** 分頁開啟這個物件本身，查看它目前的欄位值
@@ -75,7 +76,7 @@ Object Tree 會列出所有有名稱的 UObject，包括類別、package、函�
 
 ## 收合面板
 
-按 Object Tree 標題列右上角的收合按鈕（◀），可以隱藏左側面板，讓右側的分頁（Class Struct、Live Walker、Instances 等）使用整個視窗寬度。收合後最左邊會留下一條窄邊（▶），按下即可展開還原。
+按 Object Tree 標題列右上角的收合按鈕（◀），可以隱藏左側面板，讓右側的分頁（Class Struct、Live Walker、Instances 等）使用整個視窗寬度。收合後最左邊會留下一條窄邊（▶），按下即可展開還原。Object Tree 會記住收合的狀態：下次啟動 UE5DumpUI 時，它仍然是收合的，直到您按 ▶ 為止。
 
 ## 使用技巧
 
