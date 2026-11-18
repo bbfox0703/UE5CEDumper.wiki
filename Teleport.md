@@ -12,6 +12,29 @@ Most actions need a **live pawn** — enter actual gameplay first (not a menu/lo
 
 ---
 
+## Block AI writes and "Held by …" labels
+
+These matter when an AI client uses the [MCP server](MCP-Server) (`UE5DumpUI.exe --mcp`), or when a Cheat Engine record or another program drives the same features as this tab.
+
+**Block AI writes** sits at the top of the tab, under the warnings. While it is ticked, every AI session is refused every change to the game, and each tick ends every grant an AI was given. An AI can still turn off or reset what it holds. The line `AI writes are blocked: AI sessions can read and clean up, but change nothing until you untick this.` shows under the box while it is ticked. The switch covers every AI session of your Windows user and stays as you left it when the UI restarts.
+
+Each gameplay card that holds a feature (Debug Camera, God Mode, Move Speed, both Time Dilation levers, Gravity, Super Jump, Gravity Direction, and the experimental Stealth Meter, Keep Foreground, Fly and See-through) shows an amber label beside its **State** badge while someone other than this window holds that feature:
+
+| Label | Who holds it |
+|-------|--------------|
+| `Held by an AI session (pid N)` | An AI session using the MCP server. |
+| `Held by Cheat Engine` | A Cheat Engine record. |
+| `Held by another program (pid N)` | Another program connected to the game. |
+| `Held by a program that has exited (pid N)` | Usually this window's own hold from before a UI restart. |
+| `Held by a program that recorded no owner` | A holder the DLL could not name. |
+| `Turning off: the AI session that held it has ended` | Debug Camera only: the camera of an AI session that has ended, waiting for the game to turn it off. |
+
+See-through names nobody: it shows `Held by another program or AI session`, `Held by Cheat Engine and another program or AI session`, or how many there are.
+
+While someone else holds a feature, its card follows their value: the badge and the readout show what they set. The card's **OFF** (**Force OFF**, **Fly OFF**, **See-through OFF**) or **Reset** takes the feature over and ends it. To keep an AI session from turning it back on, tick **Block AI writes** first.
+
+---
+
 ## Reading your position
 
 ### Current Pose
@@ -20,7 +43,7 @@ Shows the player pawn's live transform. **Refresh** reads it once; **Auto (0.5s)
 
 | Field | Meaning |
 |-------|---------|
-| **Location (X / Y / Z)** | World position (`RootComponent.RelativeLocation`). On an attached pawn (vehicle / mount / moving platform) the DLL asks the engine for the world position instead; a small label beside the header shows how it was read (`invoke` or `raw`). If that request fails, the numbers fall back to the parent-relative value and **⚠ parent-relative** appears — they are **not** world coordinates, so don't save them as a marker or library entry. |
+| **Location (X / Y / Z)** | World position (`RootComponent.RelativeLocation`). On an attached pawn (vehicle / mount / moving platform) the DLL asks the engine for the world position instead; a small label beside the header shows how it was read (`invoke` or `raw`). If that request fails, the numbers fall back to the parent-relative value and **⚠ parent-relative** appears — they are **not** world coordinates. Nothing takes them for world coordinates: **Recall** and **Force** refuse a marker saved from them, **Teleport forward** refuses to step from them, **Fill from current pos** and the coordinate library refuse them, **Copy as BugItGo** copies nothing, and the **Last Position** slot keeps its previous position. |
 | **Rotation (Pitch / Yaw / Roll)** | `Controller.ControlRotation` — the view/aim rotation. |
 | **Map** | Current level name. |
 | **Pawn** | The resolved pawn address (the object the Locate buttons target). |
@@ -44,9 +67,11 @@ There is no "Set POV": the view is recomputed every frame. To move the camera, u
 
 Three named position slots. **Save** stores the current pose (markers live in the DLL, so they survive a UI restart as long as the game process lives). **Recall** teleports back (invokes `K2_SetActorLocation` with `bTeleport=true`, restores rotation, zeroes velocity) — but is **refused if you've changed maps**. **Force** recalls anyway (may land you in an unloaded area). **Clear** forgets the slot.
 
+A marker saved from a parent-relative read (see **⚠ parent-relative** above) shows `⚠ parent-relative (not world)` in its row, and **Recall** and **Force** both refuse it: Force overrides only the map check. Save it again while the game is responding, or once off the vehicle or mount.
+
 ### Last Position (auto-saved)
 
-The dumper records where you were **just before** every Recall / Force / BugItGo / cursor teleport, so **Recall last** undoes a jump that went wrong. It's one-way (recalling doesn't change the saved spot, so you can press it repeatedly) and system-managed — you can't save into it.
+The dumper records where you were **just before** every jump (Recall, Force, BugItGo, cursor, TP facing, TP to coordinates, a library entry), so **Recall last** undoes a jump that went wrong. When that position cannot be read in world coordinates (a parent-relative read on a vehicle or mount), the slot keeps the previous one. It's one-way (recalling doesn't change the saved spot, so you can press it repeatedly) and system-managed — you can't save into it. Before the first jump it reads `(none yet — auto-saved just before a jump)`.
 
 ### Cursor Teleport (2.5D / 45° games)
 
@@ -59,21 +84,21 @@ The dumper records where you were **just before** every Recall / Force / BugItGo
 
 ### Teleport in Facing Direction
 
-**Teleport forward** steps the pawn along the direction it's facing by **Distance (uu)** (default 100; 1 uu ≈ 1 cm; negative = backward). **Horizontal only (keep Z)** (on by default) moves on the ground plane (yaw only); turned off, it follows the full view direction (pitch included, a fly/noclip feel). Undo with **Recall last**.
+**Teleport forward** steps the pawn along the direction it's facing by **Distance (uu)** (default 100; 1 uu ≈ 1 cm; negative = backward). **Horizontal only (keep Z)** (on by default) moves on the ground plane (yaw only); turned off, it follows the full view direction (pitch included, a fly/noclip feel). Undo with **Recall last**. It is refused when the current pose is a parent-relative read: there is no world position to step from.
 
 ### Teleport to Coordinates (force)
 
-Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Teleport to coordinates** — no map check, so you can jump anywhere on the current level. **Fill from current pos** copies your live pose into the boxes; **Also set rotation** additionally applies the Pitch/Yaw/Roll in the boxes after the jump (leave it off to keep your current facing). Undo with **Recall last**.
+Type an exact **X / Y / Z** (and optionally **Pitch / Yaw / Roll**) and **Teleport to coordinates** — no map check, so you can jump anywhere on the current level. **Fill from current pos** copies your live pose into the boxes (refused on a parent-relative read); **Also set rotation** additionally applies the Pitch/Yaw/Roll in the boxes after the jump (leave it off to keep your current facing). Undo with **Recall last**.
 
 ### BugItGo Interop
 
-**Copy as BugItGo** reads the current pose and puts a `BugItGo X Y Z` string on the clipboard (and into the Run field); **Run** parses a pasted string and teleports there — works **without any CheatManager** (it feeds X/Y/Z into the same path as markers). Accepts `BugItGo X Y Z`, a bare `X Y Z`, or a `?BugLoc=(...)?BugRot=(...)` string.
+**Copy as BugItGo** reads the current pose and puts a `BugItGo X Y Z` string on the clipboard (and into the Run field); **Run** parses a pasted string and teleports there — works **without any CheatManager** (it feeds X/Y/Z into the same path as markers). Accepts `BugItGo X Y Z`, a bare `X Y Z`, or a `?BugLoc=(...)?BugRot=(...)` string. On a parent-relative read, **Copy as BugItGo** copies nothing and empties the Run field, and the Cheat Engine BugItGo record refuses a BugIt stored from such a read.
 
 ---
 
 ## Hotkey Settings
 
-Bind **system-wide** hotkeys so actions fire while the game is focused: Save / Recall for each marker, Recall last, Copy / Run BugItGo, Debug cam ON / OFF, God Mode ON / OFF, the Super Jump / Move Speed / Gravity / Gravity Dir toggles, Get POV, TP facing dir, TP to coords, and Cursor ON / OFF. Click **Set**, then press the combo (hold Ctrl/Alt/Shift then a key, or a single key; **Cancel** or Esc aborts); **Clear** unbinds a row. Bindings are saved automatically. Keyboard only for now (no mouse extra buttons or gamepad). A combo marked **⚠** is already held by another app — free it and reconnect, or bind a different one.
+Bind **system-wide** hotkeys so actions fire while the game is focused: Save / Recall for each marker, Recall last, Copy / Run BugItGo, Debug cam ON / OFF, God Mode ON / OFF, the Super Jump / Move Speed / Gravity / Gravity Dir toggles, Get POV, TP facing dir, TP to coords, and Cursor ON / OFF. Click **Set**, then press the combo (hold Ctrl/Alt/Shift then a key, or a single key; **Cancel** or Esc aborts); **Clear** unbinds a row. Bindings are saved automatically. Keyboard only for now (no mouse extra buttons or gamepad). A combo marked **⚠** is already held by another app — free it and reconnect, or bind a different one. If Windows refuses a new combo, the status line says what already uses it (one of these hotkeys, the cursor-teleport hotkey, or another app), and the row keeps its old hotkey.
 
 ---
 
@@ -81,7 +106,9 @@ Bind **system-wide** hotkeys so actions fire while the game is focused: Save / R
 
 ### Debug Camera (free-look)
 
-Detaches the view into a free-fly debug camera (`UCheatManager::ToggleDebugCamera`). **Force ON** / **Force OFF** are deterministic (they read the state first and only toggle if needed); **↻** re-reads the live state. Turning it back **OFF** is handled even on Shipping builds that stripped the disable path (the DLL swaps the local player's controller back). Needs a live `PlayerController`, and is only available on games that kept `ToggleDebugCamera`.
+Detaches the view into a free-fly debug camera (`UCheatManager::ToggleDebugCamera`). **Force ON** / **Force OFF** are deterministic (they read the state first and only toggle if needed); **↻** re-reads the live state. Turning it back **OFF** is handled even on Shipping builds that stripped the disable path (the DLL swaps the local player's controller back). Needs a live CheatManager, so enter gameplay first; UE 5 leaves the CheatManager out of Shipping builds by default, and **Force ON** then sends nothing and says so. Available only on games that kept `ToggleDebugCamera`.
+
+When the game thread is busy (stalled, or the game is unfocused), **Force ON** is queued and runs when the game thread is free — don't press it again. **Force OFF** instead reports that it did not complete: press it again once the game responds.
 
 ---
 
@@ -162,11 +189,13 @@ Teleport records fire once and auto-untick; the toggles stay on while ticked (th
 
 > **These cards are experimental and are hidden by default.** They are documented here for reference; behavior may change and some depend on the AOBMaker plugin.
 
+The cards appear while the experimental features are on. Their switch is the faint, unlabelled check box at the bottom of the [System](System) tab, whose tooltip reads **Enable advanced experimental features**. Unticking it turns off what these cards run — Fly, See-through, a Stealth hold and Keep Foreground — connected or not; unticked while disconnected, the cleanup happens at the next connect.
+
 ### Coordinate Library *(experimental)*
 
-An unlimited, labelled and grouped list of positions, **saved per game**. It is separate from the 3 **Markers** above: those live in the DLL and are hotkey-driven, while this is a curated list that survives game patches. The card is collapsed by default — click the header (it shows the entry count, e.g. `Coordinate Library (12 of 340)` while filtered) to open it. The list shows **Label**, **Group**, **Map**, **X / Y / Z**, **Yaw** and **Dist** (distance from you, blank for entries on other maps).
+An unlimited, labelled and grouped list of positions, **saved per game**. It is separate from the 3 **Markers** above: those live in the DLL and are hotkey-driven, while this is a curated list that survives game patches. The card is collapsed by default — click the header (it shows the entry count, e.g. `Coordinate Library (12 of 340)` while filtered) to open it. The list shows **Label**, **Group**, **Map**, **X / Y / Z**, **Yaw** and **Dist** (distance from you; `—` for entries on other maps, and while your pose is a parent-relative read).
 
-**Building the list.** **＋ Save current pos** reads your live pose and adds it, labelled after the current map; **＋ From fields** adds whatever is typed in **Teleport to Coordinates (force)**. **Duplicate** and **Delete** act on the selected row. **Clear all** deletes every entry for this game after asking first, and writes a `.preclear.bak` backup you can restore by hand. Select a row to edit its **Label:** and **Group:**, then **Apply**; **Update coords from current** overwrites the selected row's coordinates (and map) with your live position, keeping its label and group.
+**Building the list.** **＋ Save current pos** reads your live pose and adds it, labelled after the current map; **＋ From fields** adds whatever is typed in **Teleport to Coordinates (force)**. **Duplicate** and **Delete** act on the selected row. **Clear all** deletes every entry for this game after asking first, and writes a `.preclear.bak` backup you can restore by hand. Select a row to edit its **Label:** and **Group:**, then **Apply**; a label or group you change cannot contain a double quote (`"`). **Update coords from current** overwrites the selected row's coordinates (and map) with your live position, keeping its label and group. **＋ Save current pos** and **Update coords from current** refuse a parent-relative read: those numbers are not world coordinates.
 
 **Finding an entry.** The **Filter:** box is *space = AND* over label, group and map — `chest map01` matches rows containing both. **Group:** narrows to one group, and **Current map only** (on by default) hides entries saved on other maps.
 
@@ -174,11 +203,11 @@ An unlimited, labelled and grouped list of positions, **saved per game**. It is 
 
 **Z tolerance:** adds extra height (uu) to Z **on arrival only** — the saved entry keeps its exact captured Z. Landing exactly on the floor a position was captured on can drop you through it, and a few units of clearance avoids that. `0` = off. It is also baked into the Cheat Engine picker, but is not part of the CSV.
 
-**CSV round-trip.** **Export CSV** writes the whole library (not just the filtered rows) as UTF-8 CSV that Excel opens correctly; **Sample CSV** writes a small template to fill in by hand. **Import CSV…** is deliberately **two-stage**: it first shows what *would* change — added / changed / removed, down to individual cells — and nothing is written until you press **Apply import** (**Cancel import** discards it). Columns are matched by header name, so extra or reordered columns are fine. A backup of the previous library is written first. **Replace (not merge)** makes the file become the whole library; left off, it only adds new rows and updates matching ones.
+**CSV round-trip.** **Export CSV** writes the whole library (not just the filtered rows) as UTF-8 CSV that Excel opens correctly; **Sample CSV** writes a small template to fill in by hand. **Import CSV…** is deliberately **two-stage**: it first shows what *would* change — added / changed / removed, down to individual cells — and nothing is written until you press **Apply import** (**Cancel import** discards it). Columns are matched by header name, so extra or reordered columns are fine. A stray quote, or a row whose number of cells differs from the header's, stops the import with a message naming the line, and nothing is imported: fix the file and import again. A backup of the previous library is written first. **Replace (not merge)** makes the file become the whole library; left off, it only adds new rows and updates matching ones. In the save dialogs (**Export CSV**, **Sample CSV**, **Save .lua**), a file name typed without an extension gets one.
 
 **Cheat Engine picker.** **Push to CE** emits the library as a Cheat Engine script with its own filterable picker window — a list you can filter, select from and teleport with, entirely inside CE. It is pushed via AOBMaker, or copied to the clipboard as paste-able CE XML without it; the script teleports through the DLL, so the DLL must be injected. **Save .lua** writes the same script to a file. **Push to CE (no DLL)** produces a picker that teleports by raw memory write, so the DLL does not have to be injected; it needs the **Standalone Trainer**'s Setup record and is therefore only available with the AOBMaker plugin connected (see [AOBMaker Integration](AOBMaker-Integration)). The no-DLL picker has no map check and is the weaker path — its offsets go stale when the game is patched, and on some games the coordinates change but the character does not visibly move.
 
-**Editing outside the app.** A generated script carries its coordinates in a fenced `@UE5CD:COORDS` block that you can hand-edit. Paste the whole script back into the box and press **Parse pasted script** (or **Import .lua…** for a file) to load it — only that block is read (the rest is never executed), and it goes through the same preview-then-**Apply import** flow as CSV. Field order does not matter and unknown keys are ignored.
+**Editing outside the app.** A generated script carries its coordinates in a fenced `@UE5CD:COORDS` block that you can hand-edit. Paste the whole script back into the box and press **Parse pasted script** (or **Import .lua…** for a file) to load it — only that block is read (the rest is never executed), and it goes through the same preview-then-**Apply import** flow as CSV. Field order does not matter and unknown keys are ignored. A stray quote, brace or escape that Cheat Engine would refuse stops the import, naming its line.
 
 ### Keep Foreground *(experimental)*
 
@@ -190,11 +219,11 @@ Forces the pawn's CharacterMovement into `MOVE_Flying` and steers it with the ke
 
 ### See-through (occluders) *(experimental)*
 
-Each tick traces a line from the camera along the view direction and, if the nearest thing in the way is world geometry (wall/pillar), makes it invisible. Enemies, NPCs and your own character are never hidden. **Pierce depth:** (1–10, default 1) sets how many nearest objects to hide (1 = the nearest, 2 = it plus the wall behind it, …); changing it while on applies immediately. **See-through ON / OFF / ↻**, plus **Add to CE** (AOBMaker-only). Turning it off needs the game running: a game that pauses when it loses focus un-hides the objects the moment you click back into it (the Keep Foreground card avoids the pause). On games that split collision and visible mesh into separate actors (e.g. FF7 Rebirth's `CollisionAssetActor`) the ray hits the invisible proxy, so it has no visible effect.
+Each tick traces a line from the camera along the view direction and, if the nearest thing in the way is world geometry (wall/pillar), makes it invisible. Enemies, NPCs and your own character are never hidden. **Pierce depth:** (1–10, default 1) sets how many nearest objects to hide (1 = the nearest, 2 = it plus the wall behind it, …); changing it while on applies immediately. **See-through ON / OFF / ↻**, plus **Add to CE** (AOBMaker-only). See-through stays on while any program that turned it on (this window, a Cheat Engine record, an AI session) is still connected, and goes off when the last of them leaves; closing the UI therefore leaves on a See-through that a Cheat Engine record turned on. The card's **See-through OFF** turns it off for everyone. Turning it off needs the game running: a game that pauses when it loses focus un-hides the objects the moment you click back into it (the Keep Foreground card avoids the pause). On games that split collision and visible mesh into separate actors (e.g. FF7 Rebirth's `CollisionAssetActor`) the ray hits the invisible proxy, so it has no visible effect.
 
 ### Stealth Meter *(experimental)*
 
-Auto-finds a numeric "visibility / noise / detection / awareness" meter on the player pawn (and its owned components) and holds it at **0**, so a detection gauge that reads that meter never fills up. Unreal has **no universal detection flag** — this only works when the game exposes such a reflected field. Click **Detect meter** (read-only — it shows the field it locked onto, e.g. `BP_Player_C::Visibility`, so you can verify it), then **Hold @0**; **Reset** releases it. If nothing is found, search the [Properties](Properties) tab (e.g. `visib`, `detect`, `noise`, `aware`) and Force a numeric field to 0 there instead. The hold applies across every live instance of the field's class (the badge shows how many). Single-player only.
+Auto-finds a numeric "visibility / noise / detection / awareness" meter on the player pawn (and its owned components) and holds it at **0**, so a detection gauge that reads that meter never fills up. Unreal has **no universal detection flag** — this only works when the game exposes such a reflected field. Click **Detect meter** (read-only — it shows the field it locked onto, e.g. `BP_Player_C::Visibility`, so you can verify it), then **Hold @0**; **Reset** releases it, also when someone else holds that meter. With no live instance of the meter's class yet, the badge reads `Armed @0`, and the hold applies as soon as one spawns. **Detect meter** while a hold runs keeps holding it; Reset first to hold a different meter. If nothing is found, search the [Properties](Properties) tab (e.g. `visib`, `detect`, `noise`, `aware`) and Force a numeric field to 0 there instead. The hold applies across every live instance of the field's class (the badge shows how many). Single-player only.
 
 ### Experimental Hotkeys *(experimental)*
 
@@ -202,7 +231,7 @@ Global hotkeys for the experimental toggles (Keep Foreground ON / OFF, Fly toggl
 
 ### Standalone Trainer (no DLL) *(experimental)*
 
-**Export to CE (this game/version)** bakes this game's GWorld pointer chain + offsets into a self-contained Cheat Engine Lua trainer (Move Speed / Gravity / Super Jump / God Mode / coordinate TP) and pushes it into Cheat Engine via AOBMaker. It then runs **without the DLL**. Valid only for this exact game build — regenerate after a patch. Requires the AOBMaker plugin.
+**Export to CE (this game/version)** bakes this game's GWorld pointer chain + offsets into a self-contained Cheat Engine Lua trainer (Move Speed / Gravity / Super Jump / God Mode / coordinate TP) and pushes it into Cheat Engine via AOBMaker. Every entry arrives unticked: tick **Setup** first, then the features you want. It then runs **without the DLL**. Valid only for this exact game build — regenerate after a patch. Requires the AOBMaker plugin.
 
 ### Quick-jump navigation *(experimental)*
 
@@ -216,3 +245,4 @@ Right-click anywhere in the Teleport tab to pop up a menu of the tab's cards; cl
 - [Value Search](Value-Search) — find HP/stat values when God Mode is bypassed by a custom health system.
 - [System](System) — GWorld / GameEngine / GNames pointers with HEX/ASM/SYM export.
 - [AOBMaker Integration](AOBMaker-Integration) — what "Add to CE" pushes directly vs. copies to the clipboard.
+- [MCP Server](MCP-Server) — what an AI client may change through the MCP server, and how **Block AI writes** stops it.

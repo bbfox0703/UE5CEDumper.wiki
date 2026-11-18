@@ -12,6 +12,29 @@
 
 ---
 
+## Block AI writes 與「Held by …」標籤
+
+當 AI 用戶端透過 [MCP 伺服器](MCP-Server-zh-TW)（`UE5DumpUI.exe --mcp`）操作遊戲，或是 Cheat Engine 記錄、其他程式也在操作這個分頁的同一批功能時，這兩項設計才會派上用場。
+
+**Block AI writes** 位在分頁最上方、警告文字的下面。勾選期間，每個 AI 工作階段對遊戲的所有修改都會被拒絕，而且每勾選一次，就會結束所有已經給 AI 的授權（grant）。AI 仍然可以關閉或重設它自己持有的功能。勾選期間，核取方塊下方會顯示 `AI writes are blocked: AI sessions can read and clean up, but change nothing until you untick this.`。這個開關對同一個 Windows 使用者的所有 AI 工作階段都有效，重新啟動 UI 後也會維持您上次的設定。
+
+每張會持有（hold）功能的遊戲玩法卡片（Debug Camera、God Mode、Move Speed、Time Dilation 的兩個控制項、Gravity、Super Jump、Gravity Direction，以及實驗性的 Stealth Meter、Keep Foreground、Fly 和 See-through），有其他程式（包括 AI 工作階段）持有該功能時，**State** 標籤旁邊會出現一個琥珀色的標籤：
+
+| 標籤 | 持有者 |
+|------|--------|
+| `Held by an AI session (pid N)` | 透過 MCP 伺服器操作的 AI 工作階段。 |
+| `Held by Cheat Engine` | Cheat Engine 記錄。 |
+| `Held by another program (pid N)` | 其他連到遊戲的程式。 |
+| `Held by a program that has exited (pid N)` | 通常是這個視窗在 UI 重新啟動前留下的持有。 |
+| `Held by a program that recorded no owner` | DLL 無法指出名稱的持有者。 |
+| `Turning off: the AI session that held it has ended` | 只出現在 Debug Camera：已結束的 AI 工作階段留下的攝影機，正在等遊戲把它關閉。 |
+
+See-through 不會指出持有者的名稱：它會顯示 `Held by another program or AI session`、`Held by Cheat Engine and another program or AI session`，或是持有者的數量。
+
+功能由其他程式持有時，卡片會跟著對方的設定：State 標籤和讀數會顯示對方設定的值。卡片的 **OFF**（**Force OFF**、**Fly OFF**、**See-through OFF**）或 **Reset** 會接手該功能並結束它。為了避免 AI 工作階段再把它開啟，請先勾選 **Block AI writes**。
+
+---
+
 ## 讀取目前位置
 
 ### Current Pose
@@ -20,7 +43,7 @@
 
 | 欄位 | 說明 |
 |------|------|
-| **Location (X / Y / Z)** | 世界座標（`RootComponent.RelativeLocation`）。如果 Pawn 附著在其他物體上（載具、坐騎、移動平台），DLL 會改向引擎查詢世界座標；標題旁的小標籤會顯示讀取方式（`invoke` 或 `raw`）。查詢失敗時，數值會改用相對於父物件的座標，並顯示 **⚠ parent-relative**：這些數字**不是**世界座標，請不要存成 marker 或座標庫的項目。 |
+| **Location (X / Y / Z)** | 世界座標（`RootComponent.RelativeLocation`）。如果 Pawn 附著在其他物體上（載具、坐騎、移動平台），DLL 會改向引擎查詢世界座標；標題旁的小標籤會顯示讀取方式（`invoke` 或 `raw`）。查詢失敗時，數值會改用相對於父物件的座標，並顯示 **⚠ parent-relative**：這些數字**不是**世界座標。工具不會把它們當成世界座標使用：**Recall** 和 **Force** 會拒絕用這種數字儲存的 marker，**Teleport forward** 不會從這種位置出發，**Fill from current pos** 和座標庫會拒絕這種數字，**Copy as BugItGo** 什麼都不複製，**Last Position** 也會保留先前的位置。 |
 | **Rotation (Pitch / Yaw / Roll)** | `Controller.ControlRotation`，也就是視角和瞄準的方向。 |
 | **Map** | 目前的關卡名稱。 |
 | **Pawn** | 找到的 Pawn 位址（Locate 按鈕的目標物件）。 |
@@ -44,9 +67,11 @@
 
 三個位置欄位。**Save** 儲存目前的位置（marker 存在 DLL 裡，所以只要遊戲還在執行，重開 UI 也不會消失）。**Recall** 傳送回去（呼叫 `K2_SetActorLocation` 並設定 `bTeleport=true`，還原方向，並把速度歸零），但**換過地圖就會被拒絕**。**Force** 不管地圖直接傳送（可能落在還沒載入的區域）。**Clear** 清除這個欄位。
 
+如果 marker 是從相對於父物件的座標儲存的（見上面的 **⚠ parent-relative**），那一列會顯示 `⚠ parent-relative (not world)`，**Recall** 和 **Force** 都會拒絕它：Force 只略過地圖檢查。請在遊戲有回應時，或離開載具、坐騎之後再存一次。
+
 ### Last Position (auto-saved)
 
-每次 Recall / Force / BugItGo / 游標傳送**之前**，工具都會記下您原本的位置，所以傳錯地方時可以按 **Recall last** 回去。它是單向的（傳回去不會改變記下的位置，可以重複按），而且由系統管理，您無法自己存入。
+每次傳送**之前**（Recall、Force、BugItGo、游標、TP facing、TP to coordinates、座標庫的項目），工具都會記下您原本的位置，所以傳錯地方時可以按 **Recall last** 回去。如果那個位置無法以世界座標讀取（在載具或坐騎上讀到相對於父物件的座標），這一欄會保留先前的位置。它是單向的（傳回去不會改變記下的位置，可以重複按），而且由系統管理，您無法自己存入。第一次傳送之前，這一欄會顯示 `(none yet — auto-saved just before a jump)`。
 
 ### Cursor Teleport (2.5D / 45° games)
 
@@ -59,21 +84,21 @@
 
 ### Teleport in Facing Direction
 
-**Teleport forward** 讓 Pawn 沿著面對的方向前進 **Distance (uu)**（預設 100；1 uu ≈ 1 cm；負值代表後退）。**Horizontal only (keep Z)**（預設開啟）只在水平面上移動（只看 Yaw）；關閉的話會照完整的視線方向移動（包含 Pitch，類似飛行或穿牆的感覺）。傳錯可以用 **Recall last** 回去。
+**Teleport forward** 讓 Pawn 沿著面對的方向前進 **Distance (uu)**（預設 100；1 uu ≈ 1 cm；負值代表後退）。**Horizontal only (keep Z)**（預設開啟）只在水平面上移動（只看 Yaw）；關閉時會照完整的視線方向移動（包含 Pitch，類似飛行或穿牆的感覺）。傳錯可以用 **Recall last** 回去。如果目前的位置是相對於父物件的讀數，這個功能會拒絕執行，因為沒有可以出發的世界座標。
 
 ### Teleport to Coordinates (force)
 
-輸入精確的 **X / Y / Z**（也可以加上 **Pitch / Yaw / Roll**），再按 **Teleport to coordinates**。這裡不檢查地圖，可以跳到目前關卡的任何地方。**Fill from current pos** 把目前的位置填進輸入框；勾選 **Also set rotation** 會在傳送後一併套用輸入框裡的 Pitch/Yaw/Roll（不勾的話保持目前的方向）。傳錯可以用 **Recall last** 回去。
+輸入精確的 **X / Y / Z**（也可以加上 **Pitch / Yaw / Roll**），再按 **Teleport to coordinates**。這裡不檢查地圖，可以跳到目前關卡的任何地方。**Fill from current pos** 把目前的位置填進輸入框（讀到相對於父物件的座標時會拒絕）；勾選 **Also set rotation** 會在傳送後一併套用輸入框裡的 Pitch/Yaw/Roll（不勾選時保持目前的方向）。傳錯可以用 **Recall last** 回去。
 
 ### BugItGo Interop
 
-**Copy as BugItGo** 讀取目前的位置，把 `BugItGo X Y Z` 字串複製到剪貼簿（同時填進 Run 欄位）；**Run** 解析貼上的字串並傳送過去。這**不需要 CheatManager**（它把 X/Y/Z 交給和 marker 相同的傳送流程）。可以接受 `BugItGo X Y Z`、單純的 `X Y Z`，或 `?BugLoc=(...)?BugRot=(...)` 格式的字串。
+**Copy as BugItGo** 讀取目前的位置，把 `BugItGo X Y Z` 字串複製到剪貼簿（同時填進 Run 欄位）；**Run** 解析貼上的字串並傳送過去。這**不需要 CheatManager**（它把 X/Y/Z 交給和 marker 相同的傳送流程）。可以接受 `BugItGo X Y Z`、單純的 `X Y Z`，或 `?BugLoc=(...)?BugRot=(...)` 格式的字串。讀到相對於父物件的座標時，**Copy as BugItGo** 什麼都不複製，並清空 Run 欄位；Cheat Engine 的 BugItGo 記錄也會拒絕從這種座標儲存的 BugIt。
 
 ---
 
 ## Hotkey Settings
 
-綁定**系統全域**熱鍵，讓遊戲在前景時也能觸發這些動作：每個 marker 的 Save / Recall、Recall last、Copy / Run BugItGo、Debug cam ON / OFF、God Mode ON / OFF、Super Jump / Move Speed / Gravity / Gravity Dir 的開關、Get POV、TP facing dir、TP to coords，以及 Cursor ON / OFF。按 **Set** 後按下想要的組合鍵（先按住 Ctrl/Alt/Shift 再按一個鍵，或只按一個鍵；按 **Cancel** 或 Esc 取消）；**Clear** 解除那一列的綁定。設定會自動儲存。目前只支援鍵盤（不支援滑鼠側鍵或搖桿）。標示 **⚠** 的組合鍵已經被其他程式佔用：請先在那個程式裡釋放它再重新連線，或改綁別的組合。
+綁定**系統全域**熱鍵，讓遊戲在前景時也能觸發這些動作：每個 marker 的 Save / Recall、Recall last、Copy / Run BugItGo、Debug cam ON / OFF、God Mode ON / OFF、Super Jump / Move Speed / Gravity / Gravity Dir 的開關、Get POV、TP facing dir、TP to coords，以及 Cursor ON / OFF。按 **Set** 後按下想要的組合鍵（先按住 Ctrl/Alt/Shift 再按一個鍵，或只按一個鍵；按 **Cancel** 或 Esc 取消）；**Clear** 解除那一列的綁定。設定會自動儲存。目前只支援鍵盤（不支援滑鼠側鍵或搖桿）。標示 **⚠** 的組合鍵已經被其他程式佔用：請先在那個程式裡釋放它再重新連線，或改綁別的組合。如果 Windows 拒絕新的組合鍵，狀態列會說明是誰在使用它（這裡的其他熱鍵、游標傳送熱鍵，或其他程式），而那一列會保留原本的熱鍵。
 
 ---
 
@@ -81,7 +106,9 @@
 
 ### Debug Camera (free-look)
 
-把視角切換成可以自由飛行的除錯攝影機（`UCheatManager::ToggleDebugCamera`）。**Force ON** / **Force OFF** 的結果是確定的（先讀取目前狀態，需要時才切換）；**↻** 重新讀取目前狀態。即使 Shipping 建置拿掉了關閉的程式碼，**OFF** 仍然可以關回來（DLL 會把本機玩家的 Controller 換回原本的）。需要一個存在中的 `PlayerController`，而且只有保留了 `ToggleDebugCamera` 的遊戲才能用。
+把視角切換成可以自由飛行的除錯攝影機（`UCheatManager::ToggleDebugCamera`）。**Force ON** / **Force OFF** 的結果是確定的（先讀取目前狀態，需要時才切換）；**↻** 重新讀取目前狀態。即使 Shipping 建置拿掉了關閉的程式碼，**OFF** 仍然可以關回來（DLL 會把本機玩家的 Controller 換回原本的）。需要一個存在中的 CheatManager，所以請先進入遊戲畫面；UE 5 的 Shipping 建置預設不包含 CheatManager，這時 **Force ON** 不會送出任何指令，並會說明原因。只有保留了 `ToggleDebugCamera` 的遊戲才能用。
+
+遊戲執行緒忙碌時（停住或遊戲不在前景），**Force ON** 會排入佇列，等遊戲執行緒有空時執行，請不要再按一次。**Force OFF** 則會回報沒有完成：請等遊戲恢復回應後再按一次。
 
 ---
 
@@ -162,11 +189,13 @@
 
 > **這些卡片是實驗性功能，預設隱藏。** 這裡的說明僅供參考；行為可能會改變，有些功能需要 AOBMaker 外掛。
 
+開啟實驗性功能後，這些卡片才會出現。這個開關是 [System](System-zh-TW) 分頁最下方一個顏色很淡、沒有文字標籤的核取方塊，滑鼠移過去會顯示 **Enable advanced experimental features**。取消勾選時，不論是否已經連線，這些卡片正在執行的功能都會關閉：Fly、See-through、Stealth 的固定，以及 Keep Foreground；如果是在沒有連線時取消勾選，會在下次連線時關閉。
+
 ### Coordinate Library *（實驗性）*
 
-沒有數量上限的座標清單，可以加上名稱和群組，**依遊戲分開儲存**。它和上面的 3 個 **Markers** 是分開的：marker 存在 DLL 裡、搭配熱鍵使用；這裡則是您自己整理的清單，遊戲更新後也會保留。卡片預設是收合的，按標題就會展開（標題會顯示項目數量，篩選時會顯示成 `Coordinate Library (12 of 340)` 這樣）。清單的欄位有 **Label**、**Group**、**Map**、**X / Y / Z**、**Yaw** 和 **Dist**（和您目前位置的距離；其他地圖的項目這欄是空的）。
+沒有數量上限的座標清單，可以加上名稱和群組，**依遊戲分開儲存**。它和上面的 3 個 **Markers** 是分開的：marker 存在 DLL 裡、搭配熱鍵使用；這裡則是您自己整理的清單，遊戲更新後也會保留。卡片預設是收合的，按標題就會展開（標題會顯示項目數量，篩選時會顯示成 `Coordinate Library (12 of 340)` 這樣）。清單的欄位有 **Label**、**Group**、**Map**、**X / Y / Z**、**Yaw** 和 **Dist**（和您目前位置的距離；其他地圖的項目，以及您目前的位置是相對於父物件的讀數時，這欄會顯示 `—`）。
 
-**建立清單。** **＋ Save current pos** 讀取目前的位置並加入清單，名稱預設為目前的地圖名稱；**＋ From fields** 把 **Teleport to Coordinates (force)** 輸入框裡的值加進來。**Duplicate** 和 **Delete** 作用在選取的那一列。**Clear all** 會先詢問，確認後刪除這個遊戲的所有項目，並寫出一個 `.preclear.bak` 備份檔，需要時可以手動還原。選取一列後可以修改 **Label:** 和 **Group:**，再按 **Apply**；**Update coords from current** 用您目前的位置覆寫選取那一列的座標（以及地圖），名稱和群組不變。
+**建立清單。** **＋ Save current pos** 讀取目前的位置並加入清單，名稱預設為目前的地圖名稱；**＋ From fields** 把 **Teleport to Coordinates (force)** 輸入框裡的值加進來。**Duplicate** 和 **Delete** 作用在選取的那一列。**Clear all** 會先詢問，確認後刪除這個遊戲的所有項目，並寫出一個 `.preclear.bak` 備份檔，需要時可以手動還原。選取一列後可以修改 **Label:** 和 **Group:**，再按 **Apply**；修改的名稱或群組不能包含雙引號（`"`）。**Update coords from current** 用您目前的位置覆寫選取那一列的座標（以及地圖），名稱和群組不變。讀到相對於父物件的座標時，**＋ Save current pos** 和 **Update coords from current** 會拒絕執行，因為這些數字不是世界座標。
 
 **尋找項目。** **Filter:** 欄位會比對名稱、群組和地圖，*空格代表 AND*：`chest map01` 會找出兩個關鍵字都有的列。**Group:** 只顯示某一個群組；**Current map only**（預設開啟）會隱藏在其他地圖儲存的項目。
 
@@ -174,11 +203,11 @@
 
 **Z tolerance:** 欄位**只在抵達時**替 Z 多加一點高度（uu），儲存的項目仍保留原本記下的 Z。剛好落在記錄位置的地板上時，有可能直接穿過去，留幾個單位的空間就能避免。`0` = 關閉。這個值也會寫進 Cheat Engine 的選擇視窗，但不會包含在 CSV 裡。
 
-**CSV 匯出與匯入。** **Export CSV** 把整個座標庫（不只是篩選後的列）寫成 UTF-8 CSV，Excel 可以正確開啟；**Sample CSV** 寫出一個小範本，方便手動填寫。**Import CSV…** 刻意分成**兩個步驟**：先顯示*將會*變動的內容（新增、修改、刪除，細到每一格），按下 **Apply import** 之前不會寫入任何東西（**Cancel import** 則放棄）。欄位是依標題名稱對應的，多出來或順序不同的欄位都沒關係。寫入前會先備份原本的座標庫。勾選 **Replace (not merge)** 時，檔案內容會變成整個座標庫；不勾選的話只會新增列，並更新對應到的列。
+**CSV 匯出與匯入。** **Export CSV** 把整個座標庫（不只是篩選後的列）寫成 UTF-8 CSV，Excel 可以正確開啟；**Sample CSV** 寫出一個小範本，方便手動填寫。**Import CSV…** 刻意分成**兩個步驟**：先顯示*將會*變動的內容（新增、修改、刪除，細到每一格），按下 **Apply import** 之前不會寫入任何東西（**Cancel import** 則放棄）。欄位是依標題名稱對應的，多出來或順序不同的欄位都沒關係。如果檔案裡有落單的引號，或某一列的欄數和標題列不同，匯入會停止，訊息會指出是哪一行，而且什麼都不會匯入：請修正檔案後再匯入一次。寫入前會先備份原本的座標庫。勾選 **Replace (not merge)** 時，檔案內容會變成整個座標庫；不勾選時只會新增列，並更新對應到的列。在存檔對話方塊中（**Export CSV**、**Sample CSV**、**Save .lua**），輸入的檔名沒有副檔名時，會自動加上副檔名。
 
 **Cheat Engine 選擇視窗。** **Push to CE** 把座標庫輸出成一段 Cheat Engine 指令碼，附帶自己的選擇視窗：可以篩選、選取並傳送，全部在 CE 裡完成。有連上 AOBMaker 時直接送進 CE，否則複製成可以貼上的 CE XML；這段指令碼透過 DLL 傳送，所以必須注入 DLL。**Save .lua** 把同一段指令碼存成檔案。**Push to CE (no DLL)** 產生的選擇視窗改用直接寫入記憶體的方式傳送，所以不需要注入 DLL；但它需要 **Standalone Trainer** 的 Setup 記錄，因此只有連上 AOBMaker 外掛時才能用（見 [AOBMaker Integration](AOBMaker-Integration-zh-TW)）。不用 DLL 的版本沒有地圖檢查，也比較不可靠：遊戲更新後位移就會失效，而且在某些遊戲上座標改了，角色卻沒有實際移動。
 
-**在工具外編輯。** 產生的指令碼會把座標放在一個以 `@UE5CD:COORDS` 標記的區塊裡，可以手動修改。把整段指令碼貼回輸入框，按 **Parse pasted script**（或用 **Import .lua…** 讀取檔案）即可載入。只會讀取那個區塊（其他部分不會被執行），而且和 CSV 一樣會先預覽，按 **Apply import** 才寫入。欄位順序不影響，不認得的鍵會被略過。
+**在工具外編輯。** 產生的指令碼會把座標放在一個以 `@UE5CD:COORDS` 標記的區塊裡，可以手動修改。把整段指令碼貼回輸入框，按 **Parse pasted script**（或用 **Import .lua…** 讀取檔案）即可載入。只會讀取那個區塊（其他部分不會被執行），而且和 CSV 一樣會先預覽，按 **Apply import** 才寫入。欄位順序不影響，不認得的鍵會被略過。如果有 Cheat Engine 會拒絕的落單引號、大括號或跳脫字元，匯入會停止，並指出是哪一行。
 
 ### Keep Foreground *（實驗性）*
 
@@ -190,11 +219,11 @@
 
 ### See-through (occluders) *（實驗性）*
 
-每次更新時，從攝影機沿著視線方向發出一條射線；如果擋在最前面的是場景物體（牆壁、柱子），就把它隱藏起來。敵人、NPC 和您自己的角色永遠不會被隱藏。**Pierce depth:**（1～10，預設 1）設定要隱藏最前面的幾個物體（1 = 最前面的一個，2 = 再加上它後面的牆，依此類推）；開啟中修改會立即生效。有 **See-through ON / OFF / ↻**，以及 **Add to CE**（只能透過 AOBMaker）。關閉時遊戲必須正在執行：失去焦點就會暫停的遊戲，會在您點回遊戲視窗的那一刻把物體恢復顯示（Keep Foreground 卡片可以避免暫停）。有些遊戲把碰撞和看得到的模型拆成不同的 Actor（例如 FF7 Rebirth 的 `CollisionAssetActor`），射線打到的是看不見的碰撞體，所以沒有可見的效果。
+每次更新時，從攝影機沿著視線方向發出一條射線；如果擋在最前面的是場景物體（牆壁、柱子），就把它隱藏起來。敵人、NPC 和您自己的角色永遠不會被隱藏。**Pierce depth:**（1～10，預設 1）設定要隱藏最前面的幾個物體（1 = 最前面的一個，2 = 再加上它後面的牆，依此類推）；開啟中修改會立即生效。有 **See-through ON / OFF / ↻**，以及 **Add to CE**（只能透過 AOBMaker）。只要開啟 See-through 的程式（這個視窗、Cheat Engine 記錄、AI 工作階段）還有任何一個保持連線，See-through 就會維持開啟，最後一個離開時才會關閉；所以關閉 UI 時，Cheat Engine 記錄開啟的 See-through 仍會保持開啟。卡片的 **See-through OFF** 會替所有人關閉它。關閉時遊戲必須正在執行：失去焦點就會暫停的遊戲，會在您點回遊戲視窗的那一刻把物體恢復顯示（Keep Foreground 卡片可以避免暫停）。有些遊戲把碰撞和看得到的模型拆成不同的 Actor（例如 FF7 Rebirth 的 `CollisionAssetActor`），射線打到的是看不見的碰撞體，所以沒有可見的效果。
 
 ### Stealth Meter *（實驗性）*
 
-在玩家 Pawn（和它擁有的元件）上自動找出一個代表「被看見程度 / 噪音 / 偵測 / 警覺」的數值，並固定在 **0**，讓依賴這個數值的偵測永遠不會累積。Unreal **沒有通用的偵測旗標**，只有遊戲本身公開了這類有反射資訊的欄位時才有用。先按 **Detect meter**（只讀取，會顯示它鎖定的欄位，例如 `BP_Player_C::Visibility`，方便您確認），再按 **Hold @0**；**Reset** 解除固定。如果找不到，請在 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`），在那裡把某個數值欄位 Force 成 0。固定會套用到這個欄位所屬類別的每一個存在中實例（標籤會顯示數量）。僅限單人遊戲。
+在玩家 Pawn（和它擁有的元件）上自動找出一個代表「被看見程度 / 噪音 / 偵測 / 警覺」的數值，並固定在 **0**，讓依賴這個數值的偵測永遠不會累積。Unreal **沒有通用的偵測旗標**，只有遊戲本身公開了這類有反射資訊的欄位時才有用。先按 **Detect meter**（只讀取，會顯示它鎖定的欄位，例如 `BP_Player_C::Visibility`，方便您確認），再按 **Hold @0**；**Reset** 解除固定，由其他程式固定同一個數值時也一樣。如果這個數值所屬的類別目前還沒有存在中的實例，標籤會顯示 `Armed @0`，等實例出現後就會套用。固定生效期間再按 **Detect meter**，原本的固定會繼續維持；要改固定別的數值，請先按 Reset。如果找不到，請在 [Properties](Properties-zh-TW) 分頁搜尋（例如 `visib`、`detect`、`noise`、`aware`），在那裡把某個數值欄位 Force 成 0。固定會套用到這個欄位所屬類別的每一個存在中實例（標籤會顯示數量）。僅限單人遊戲。
 
 ### Experimental Hotkeys *（實驗性）*
 
@@ -202,7 +231,7 @@
 
 ### Standalone Trainer (no DLL) *（實驗性）*
 
-**Export to CE (this game/version)** 把這個遊戲的 GWorld 指標鏈和位移寫進一個獨立的 Cheat Engine Lua 修改器（Move Speed / Gravity / Super Jump / God Mode / 座標傳送），並透過 AOBMaker 送進 Cheat Engine。之後**不需要 DLL** 就能執行。只對這個遊戲的這個版本有效，遊戲更新後請重新產生。需要 AOBMaker 外掛。
+**Export to CE (this game/version)** 把這個遊戲的 GWorld 指標鏈和位移寫進一個獨立的 Cheat Engine Lua 修改器（Move Speed / Gravity / Super Jump / God Mode / 座標傳送），並透過 AOBMaker 送進 Cheat Engine。所有項目送進去時都是未勾選的狀態：請先勾選 **Setup**，再勾選想用的功能。之後**不需要 DLL** 就能執行。只對這個遊戲的這個版本有效，遊戲更新後請重新產生。需要 AOBMaker 外掛。
 
 ### Quick-jump navigation *（實驗性）*
 
@@ -216,3 +245,4 @@
 - [Value Search](Value-Search-zh-TW)：God Mode 被遊戲自己的血量系統繞過時，用來找 HP 或能力值。
 - [System](System-zh-TW)：GWorld / GameEngine / GNames 指標，附 HEX/ASM/SYM 匯出。
 - [AOBMaker Integration](AOBMaker-Integration-zh-TW)：「Add to CE」哪些會直接送進 CE、哪些改成複製到剪貼簿。
+- [MCP Server](MCP-Server-zh-TW)：AI 用戶端可以透過 MCP 伺服器修改什麼，以及如何用 **Block AI writes** 擋下它。
