@@ -23,12 +23,14 @@ At the top, you'll see:
 - **Full path** (gray, smaller—e.g., `/Script/Engine/Class`)
 - **Super Class**: The immediate parent class
 - **Properties Size**: Total byte size of all instance fields
-- **🔎 Find Class Funcs** button (optional): Find UFunctions that take this whole class as a parameter or return value—a reflection scan that includes native functions, distinct from the per-field **Find Funcs** in the grid below
+- **🔎 Find Class Funcs** button (optional): Find UFunctions that take this whole class as a parameter or return value—a reflection scan that includes native functions, distinct from the per-field **Find Funcs** in the grid below. Only real parameters count: a Blueprint function that merely holds the class in a local variable (a cast, for example) is not listed.
 
-If loading the class fails, the reason is shown in red under the header.
+If loading the class fails, the reason is shown in red at the top of the panel, and no class is shown under it.
 
 ### 3. Filter fields (optional)
 Use the **Filter:** box (client-side, no DLL roundtrip) to search field names or types. Matches are case-insensitive; several space-separated terms must **all** match. The box remembers keywords that found something and suggests them again.
+
+The grid keeps your place while you type. An edit that leaves the same rows does not move it; narrowing keeps the selected rows selected and the first of them on screen. Clearing the keyword brings the first selected row to the top, or, with nothing selected, keeps the row that was at the top. A selection that a typo hid comes back when you fix the keyword.
 
 ### 4. Browse the property grid
 The DataGrid displays every instance field with these columns (click a header to sort):
@@ -62,11 +64,19 @@ This is normal for subclasses of **BlueprintFunctionLibrary** (e.g., `GameplayLi
 - **Loading...** (teal) — The DLL is retrieving class metadata.
 - **Select an object to view its class structure** (gray) — No class loaded yet.
 
+## After a level change
+
+A level change can free classes that only the old level used (its level Blueprint, for example), but the [Object-Tree](Object-Tree) may still list them until you click **Reload** there. Picking such a class shows an error instead of a class:
+
+`DLL error: Not a live class at 0x… -- freed (a level travel?) or never a UObject`
+
+If another kind of object took that address since, the error reads `DLL error: Not a class or struct at 0x… -- it holds …` instead. When another class was loaded at the same address, Class Struct reads that class afresh rather than showing the freed class's fields. The class the new level loads usually has a new address; click **Reload** in the Object Tree to list it. To try a failed row again, pick another row first, then the same row again.
+
 ## Static vs. live
 
 | Aspect | Class Struct | Live-Walker | Instances |
 |--------|---------|---------|---------|
-| **What you see** | Class *definition* (template, static offsets/types) | Live instance (real field values at this moment) | All live objects of a class |
+| **What you see** | Class *definition* (layout, static offsets/types) | Live instance (real field values at this moment) | All live objects of a class |
 | **Instance needed?** | No—all metadata from reflection | Yes—reads memory in real-time | Yes—enumerates spawned objects |
 | **Answers** | "What *is* this class?" | "What *does* this class contain right now?" | "How many instances exist?" |
 
