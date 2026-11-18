@@ -10,7 +10,7 @@ AI はゲームを変更することもできます。ゲームプレイ機能�
 
 > ℹ **AI が変更できるもの。** ゲームプレイのトグル（God Mode、移動、重力の方向、時間の速さ、Debug Camera、マウスカーソル、および試験的な機能の Fly、Keep Foreground、See-through、force field）、指定した座標へのテレポート、メモリ上のデータ（コードや読み取り専用のメモリは対象外です）、ゲームスレッドでの UFunction の呼び出し（一部の種類の呼び出しは拒否されます）です。詳しくは [AI が変更できるもの](#ai-が変更できるもの) を参照してください。
 
-各リリースには、実行ファイルと同じ場所に `MCP-Setup.html` も入っています。内容は以下のセットアップ手順と同じです。
+各リリースには、実行ファイルと同じ場所に `MCP-Setup.html` も入っています。以下のセットアップ手順が記載されています。
 
 ---
 
@@ -58,7 +58,7 @@ claude mcp add --scope user ue5cedumper -- "C:\Tools\UE5CEDumper\UE5DumpUI.exe" 
 | クライアント | ツール |
 |---|---|
 | Claude Code 2.1.246 以降 | 読み取りツール、`scan_start`、書き込みツール、許可（grant）。許可は Claude Code の確認プロンプトで承認します。 |
-| 古い Claude Code、またはサーバーが読み取れるバージョンを送らない Claude Code | 読み取りツール、`scan_start`、書き込みツール。許可はなく、書き込みのたびに毎回確認します。 |
+| 古い Claude Code、またはサーバーが読み取れるバージョンを送らない Claude Code | 読み取りツール、`scan_start`、書き込みツール。許可はなく、書き込みは呼び出しのたびに確認されます。 |
 | Claude Desktop とそのほかのすべてのクライアント | 読み取りツールと `scan_start` だけです。 |
 
 ほかのクライアントにも書き込みを許可するには、そのクライアント自身の登録設定に `--writes=any-host` を追加します。
@@ -75,7 +75,7 @@ claude mcp add --scope user ue5cedumper -- "C:\Tools\UE5CEDumper\UE5DumpUI.exe" 
 
 ## Claude Code の権限設定（任意）
 
-Claude Code は、ツールを呼び出すたびに確認します。読み取りだけを行うツールの名前はすべて `read_` で始まるので、Claude Code の `settings.json` に allow ルール（allow rule）を 1 つ追加すれば、これらのツールをすべて確認なしで実行できます。
+Claude Code は、ツールを呼び出すたびに確認します。読み取りだけを行うツールの名前はすべて `read_` で始まるので、Claude Code の `settings.json` に allow ルールを 1 つ追加すれば、これらのツールをすべて確認なしで実行できます。
 
 ```json
 { "permissions": { "allow": ["mcp__ue5cedumper__read_*"] } }
@@ -92,11 +92,11 @@ Claude Code は、ツールを呼び出すたびに確認します。読み取�
   "mcp__ue5cedumper__revoke_grants"] } }
 ```
 
-許可の対象になっていない書き込みは、引き続きサーバーが拒否します。また、上で挙げた毎回確認するツールは、引き続き確認します。自動モードでは、今のところこのルールを追加しないでください。自動モードでは、自動モード自身が書き込みのたびにユーザーの依頼内容と照らし合わせるので、確認が 1 段階増えます。すべてのモードで書き込みのたびに確認するように戻すには、`"ask": ["mcp__ue5cedumper__write_*"]` を追加します。
+許可の対象になっていない書き込みは、引き続きサーバーが拒否します。また、上で挙げた毎回確認するツールは、引き続き確認します。自動モードでは、今のところこのルールを追加しないでください。自動モードでは、書き込みのたびに自動モード自身がユーザーの依頼内容と照らし合わせるので、それがもう 1 段階の確認として働きます。すべてのモードで書き込みのたびに確認するように戻すには、`"ask": ["mcp__ue5cedumper__write_*"]` を追加します。
 
 ### サブエージェントにゲームを変更させない（推奨）
 
-AI が起動したサブエージェント（subagent）やワークフローエージェント（workflow agent）は、同じサーバーを呼び出し、メインの会話に与えた許可をそのまま持ちます。サブエージェントの許可の確認プロンプトは、メインの会話のものとまったく同じに見えます。ユーザー単位の `~/.claude/settings.json` に次のフック（hook）を追加すると、サブエージェントの書き込みと許可を拒否し、読み取りはそのまま通します。フックは実行ファイル自身（`--mcp-agent-guard`）なので、ほかに何もインストールする必要はありません。パスは自分の環境に合わせてください。
+AI が起動したサブエージェント（subagent）やワークフローエージェント（workflow agent）は、同じサーバーを呼び出し、メインの会話に与えた許可をそのまま持ちます。サブエージェントの許可の確認プロンプトは、メインの会話のものとまったく同じに見えます。ユーザー単位の `~/.claude/settings.json` に次のフック（hook）を追加すると、これらのエージェントの書き込みと許可を拒否し、読み取りはそのまま通します。フックは実行ファイル自身（`--mcp-agent-guard`）なので、ほかに何もインストールする必要はありません。パスは自分の環境に合わせてください。
 
 ```json
 {
@@ -113,7 +113,7 @@ AI が起動したサブエージェント（subagent）やワークフローエ
 
 拒否された呼び出しでは、サブエージェントに次のメッセージが返されます：`UE5CEDumper: a subagent or workflow agent may not change the game. Only the main conversation may, where the user approves each grant; ask it to make the change.`
 
-Claude Code は、セッションの開始時にフックを読み込みます。実行ファイルがそのパスにないと、フックは実行されず、呼び出しはフックなしでそのまま進みます。実行ファイルを移動したら、必ずパスも更新してください。
+Claude Code は、セッションの開始時にフックを読み込みます。実行ファイルがそのパスにないと、フックの実行は失敗し、呼び出しはフックなしでそのまま進みます。実行ファイルを移動したら、必ずパスも更新してください。
 
 ---
 
@@ -140,7 +140,9 @@ Claude Code は、セッションの開始時にフックを読み込みます�
 
 > While ticked, every AI session using UE5DumpUI's MCP server (UE5DumpUI.exe --mcp) is refused every change to the game, and each tick ends every grant an AI was given. An AI can still turn off or reset what it holds. To take back what an AI holds, tick this first, then use the card's OFF or Reset.
 
-つまり、オンの間は、MCP サーバーを使うすべての AI セッションについて、ゲームへの変更がすべて拒否されます。また、オンにするたびに、AI に与えたすべての許可が終了します。AI が保持している機能を AI 自身がオフにしたりリセットしたりすることはできます。オンの間は、チェックボックスの下に `AI writes are blocked: AI sessions can read and clean up, but change nothing until you untick this.` という行が表示されます。変更を試みた AI には、ユーザーがこのスイッチをオンにしたこと、そして作業を止めてユーザーに伝えるべきことが通知されます。
+ツールヒントの日本語訳：オンの間は、UE5DumpUI の MCP サーバー（UE5DumpUI.exe --mcp）を使うすべての AI セッションについて、ゲームへの変更がすべて拒否されます。また、オンにするたびに、AI に与えたすべての許可が終了します。AI が保持している機能を AI 自身がオフにしたりリセットしたりすることはできます。AI が保持している機能を取り戻すには、先にこのチェックボックスをオンにしてから、カードの OFF または Reset を使ってください。
+
+オンの間は、チェックボックスの下に `AI writes are blocked: AI sessions can read and clean up, but change nothing until you untick this.` という行が表示されます。変更を試みた AI には、ユーザーがこのスイッチをオンにしたこと、そして作業を止めてユーザーに伝えるべきことが通知されます。
 
 Teleport タブの各ゲームプレイ用カードには、その機能をほかに誰が保持（hold）しているかが表示されます（例：`Held by an AI session (pid 1234)`）。カードの **OFF** または **Reset** を押すと、その機能を引き取って終了します。AI に再びオンにされないように、先に **Block AI writes** をオンにしてください。
 
@@ -163,9 +165,9 @@ Teleport タブの各ゲームプレイ用カードには、その機能をほ�
 | 許可のツール | 対象 |
 |---|---|
 | `grant_god_mode_camera_cursor_time_see_through_foreground` | God Mode、Debug Camera、マウスカーソル、時間の速さ、See-through、Keep Foreground のオン・オフ。 |
-| `grant_movement_fly_teleport_may_kill_or_lose_pawn` | 移動（歩行速度、重力、ジャンプ）、重力の方向、Fly の変更と、プレイヤーのテレポート。ポーンが死亡したり、行方不明になったりする可能性があります。 |
+| `grant_movement_fly_teleport_may_kill_or_lose_pawn` | 移動（歩行速度、重力、ジャンプ）、重力の方向、Fly の変更と、プレイヤーのテレポート。ポーンが死亡したり、失われたりする可能性があります。 |
 
-Claude Code は、どの権限モードでも許可のたびにユーザーに確認し、その許可の決まった文を表示します。例を次に示します。
+Claude Code は、どの権限モードでも許可のたびにユーザーに確認し、その許可の定型文を表示します。例を次に示します。
 
 > The user asked for this. Until this game run or this session ends, the AI may change movement, gravity direction and Fly, and teleport the player. This may kill or lose the pawn; a teleport is not undone.
 
@@ -173,14 +175,14 @@ AI には、ユーザーがそのような変更を依頼した後にだけ許�
 
 ### 関数 1 つまたはフィールド 1 つの許可（確認は 1 回）
 
-- **関数 1 つ。** `grant_invoke_one_function_any_object_and_args` は、関数名とクラスのフルパスで UFunction を 1 つ指定します。書き方は `read_functions` の表示と同じです（例：`//Script/Engine/Actor` と `SetActorHiddenInGame`）。承認すると、`write_invoke_granted_function` は、その関数を任意のオブジェクトに対して任意の引数で、確認なしで呼び出せます。Blueprint によるオーバーライドや、別のクラスにある同じ名前の関数には、それぞれ別の許可が必要です。次の関数には、この許可を与えられません。AI がまったく呼び出せない関数（後述）、引数が名前でほかの関数やプロパティを指す関数（名前で指定するタイマー、デリゲート、latent 呼び出し）、FText を受け取る関数、ネットワーク RPC、Blueprint のイベントグラフです。
-- **フィールド 1 つ。** `grant_write_field_one_property_every_instance` は、フィールドとそのクラスのフルパスを 1 つ指定します。書き方は `read_class` の表示と同じです（例：`Health` と `//Script/MyGame/MyCharacter`）。承認すると、`write_field` は、そのクラスまたはサブクラスの生存中の任意のインスタンス（ほかのキャラクターや NPC も含みます）で、そのフィールドに型が許す任意の値を、確認なしで書き込めます。対象になるのは数値、bool、列挙型のフィールドだけです。構造体、文字列、オブジェクト参照、コンテナー、静的配列は拒否されます。書き込みのたびに、まずバイト列を読み取って一緒に送るので、その間にゲームやユーザーが値を変更していた場合は上書きされません。サーバーはテンプレートには書き込みません。ここでのテンプレートとは、クラスのデフォルトオブジェクト（CDO、`Default__…`）、そのサブオブジェクト、Blueprint のコンポーネントテンプレートです。テンプレートの内容は、後から生成されるすべてのインスタンスに引き継がれます。
+- **関数 1 つ。** `grant_invoke_one_function_any_object_and_args` は、関数名とクラスのフルパスで UFunction を 1 つ指定します。書き方は `read_functions` の表示と同じです（例：`//Script/Engine/Actor` と `SetActorHiddenInGame`）。承認すると、`write_invoke_granted_function` は、その関数を任意のオブジェクトに対して任意の引数で、確認なしで呼び出せます。Blueprint によるオーバーライドや、別のクラスにある同じ名前の関数には、それぞれ別の許可が必要です。サーバーは、次のものについてはこの許可を拒否します。AI がまったく呼び出せない関数（後述）、引数が名前でほかの関数やプロパティを指す関数（名前で指定するタイマー、デリゲート、latent 呼び出し）、FText を受け取る関数、ネットワーク RPC、Blueprint のイベントグラフです。
+- **フィールド 1 つ。** `grant_write_field_one_property_every_instance` は、フィールドを 1 つ、そのクラスのフルパスとともに指定します。書き方は `read_class` の表示と同じです（例：`Health` と `//Script/MyGame/MyCharacter`）。承認すると、`write_field` は、そのクラスまたはサブクラスの生存中の任意のインスタンス（ほかのキャラクターや NPC も含みます）で、そのフィールドに型が許す任意の値を、確認なしで書き込めます。対象になるのは数値、bool、列挙型のフィールドだけです。構造体、文字列、オブジェクト参照、コンテナー、静的配列は拒否されます。書き込みのたびに、まずバイト列を読み取って一緒に送るので、その間にゲームやユーザーが値を変更していた場合は上書きされません。サーバーはテンプレートには書き込みません。ここでのテンプレートとは、クラスのデフォルトオブジェクト（CDO、`Default__…`）、そのサブオブジェクト、Blueprint のコンポーネントテンプレートです。テンプレートの内容は、後から生成されるすべてのインスタンスに引き継がれます。
 
-確認プロンプトには、決まった文と、関数またはフィールドとそのクラスが表示されます。どちらの許可も、ゲームの今回の実行か AI セッションが終わるまで有効です。
+確認プロンプトには、定型文と、関数またはフィールドとそのクラスが表示されます。どちらの許可も、ゲームの今回の実行か AI セッションが終わるまで有効です。
 
 ### 毎回確認するもの
 
-`write_memory`、`write_invoke`、`write_force_field` は許可を使いません。allow ルールの設定にかかわらず、Claude Code はどの権限モードでも呼び出しのたびに確認します。許可のない関数は `write_invoke` で呼び出し、フィールドの許可の対象外のものは `write_memory` で書き込みます。
+`write_memory`、`write_invoke`、`write_force_field` は許可の対象外です。allow ルールの設定にかかわらず、Claude Code はどの権限モードでも呼び出しのたびに確認します。許可のない関数は `write_invoke` で呼び出し、フィールドの許可の対象外のものは `write_memory` で書き込みます。
 
 ### 許可が終了するとき
 
@@ -201,12 +203,12 @@ AI には、ユーザーがそのような変更を依頼した後にだけ許�
 
 - **ユーザーの設定を上書きしません。** UI、Cheat Engine のレコード、または別の AI セッションがある機能を保持している場合、AI の変更は拒否され、応答には保持者（holder）が示されます。このルールが縛るのは AI だけです。AI が保持している機能は、ユーザーが UI や Cheat Engine のレコードからいつでも変更または終了でき、その後はユーザーのものになります。
 - **UI と同じ範囲を使います。** UI の範囲外の値は、範囲内に丸められるのではなく拒否されます。時間の速さは最大 3（ワールド）と 10（ポーン）、歩行速度と重力は 0.1～10 倍、ジャンプは高さの 10%～30 倍、Fly は 50～20000、See-through は 1～10 です。
-- **テレポートのマーカーはユーザーのものです。** `write_teleport` は、指定された座標にだけ移動します。マーカーのスロットを読み取ったり、保存したり、消去したりすることはありません。UI の **Recall last** も、引き続きユーザー自身が最後にテレポートする前の位置に戻ります。
+- **テレポートのマーカーはユーザーのものです。** `write_teleport` は、指定された座標にだけ移動します。マーカーのスロットを読み取ったり、保存したり、消去したりすることはありません。UI の **Recall last** は、引き続き、ユーザー自身が最後に行ったテレポートの前の位置にユーザーを戻します。
 - **試験的な機能は UI のスイッチに従います。** UI の試験的な機能がオフの間、Fly、Keep Foreground、See-through、force field は、オンにすることも変更することも拒否されます。このスイッチは、[System](System-ja-JP) タブの一番下にある、ラベルのない薄い色のチェックボックスです。ツールヒントには **Enable advanced experimental features** と表示されます。AI 自身が保持している機能をオフにすることはできます。
 - **メモリへの書き込みはデータだけが対象です。** DLL は、どのプログラムに対しても（UI のフィールド編集も含めて）、コード、読み取り専用、ガード、未コミットのメモリへの書き込みを拒否します。AI は読み取ったバイト列を一緒に送ります。その後にユーザー、ゲーム、ほかのプログラムがその内容を変更していた場合、何も書き込まれません。保持中の機能が維持しているフィールドは、その機能によって元に戻されます。
 - **呼び出しは割り込みません。** UI、Cheat Engine のレコード、または別の AI セッションからのゲームスレッドでの呼び出しが待機中または実行中の間は、AI の呼び出しは拒否されます。ゲームスレッドが時間内に実行しなかった呼び出しは、キューに残って後で実行されます。ただし、それより先に AI セッションが終了した場合は破棄されます。AI がその呼び出しを再送することはありません。
-- **AI が行えない呼び出し。** DLL は次の呼び出しを拒否します。ネットワーク RPC、コンソールコマンド、ゲームの終了や別のレベルへの移動、アクターの破棄やプレイヤーの削除、セーブデータの書き込みや削除、Debug Camera 自体の切り替え（`write_debug_camera` を使います）、名前で指定するタイマーやプロパティ設定関数、Blueprint のイベントグラフの入口、latent 呼び出し、レベルのストリーミング、実績・リーダーボード・アプリ内購入の呼び出しです。この一覧は名前で照合します。同じことを別の名前で行うゲームの関数は検出されないので、その場合は確認プロンプトでユーザー自身が判断してください。
-- **DLL が新しい必要があります。** 古い DLL では、AI の変更がユーザーの設定を上書きしないようにできません。そのため、書き込みツールは古い DLL を拒否し、DLL を更新するように伝えます。
+- **AI が行えない呼び出し。** DLL は次の呼び出しを拒否します。ネットワーク RPC、コンソールコマンド、ゲームの終了や別のレベルへの移動、アクターの破棄やプレイヤーの削除、セーブスロットへの書き込みや削除、Debug Camera 自体の切り替え（`write_debug_camera` を使います）、名前で指定するタイマーやプロパティ設定関数、Blueprint のイベントグラフの入口、latent 呼び出し、レベルのストリーミング、実績・リーダーボード・アプリ内購入の呼び出しです。この一覧は名前で照合します。同じことを別の名前で行うゲームの関数は検出されないので、その場合は確認プロンプトでユーザー自身が判断してください。
+- **十分に新しい DLL が必要です。** 古い DLL では、AI の変更がユーザーの設定を上書きしないようにできません。そのため、書き込みツールは古い DLL を拒否し、DLL を更新するように伝えます。
 
 ---
 
@@ -220,7 +222,7 @@ AI には、ユーザーがそのような変更を依頼した後にだけ許�
 
 | 分類 | ツール |
 |---|---|
-| 開始 | `read_games`（DLL を実行しているゲーム：pid、exe、ウィンドウのタイトル）· `read_status`（エンジンのグローバル、UE のバージョン、オブジェクト数、DLL のビルド、スキャンが済んだかどうか。最初に呼び出します）· `scan_start`（まだスキャンしていないゲームでオブジェクトのスキャンを開始します。事前に確認します） |
+| 開始 | `read_games`（DLL を実行しているゲーム：pid、exe、ウィンドウのタイトル）· `read_status`（エンジンのグローバル変数、UE のバージョン、オブジェクト数、DLL のビルド、スキャンが済んだかどうか。最初に呼び出します）· `scan_start`（まだスキャンしていないゲームでオブジェクトのスキャンを開始します。事前に確認します） |
 | オブジェクトの検索 | `read_search_objects` · `read_find_object` · `read_find_instances` · `read_find_live_instance` · `read_object` · `read_find_by_address` · `read_list_classes` |
 | レイアウトと値 | `read_class` · `read_functions` · `read_instance` · `read_array` · `read_memory`（最大 4 KB）· `read_datatable_rows` · `read_list_enums` · `read_list_functions` |
 | ワールドと関連 | `read_world` · `read_find_refs` · `read_path_from_root` · `read_related` · `read_current_target` |
@@ -248,9 +250,9 @@ AI には、ユーザーがそのような変更を依頼した後にだけ許�
 | `write_force_field_reset` | 試験的な機能。AI が保持している force field のジョブを 1 つ解放します。 |
 | `write_teleport` | プレイヤーを指定した座標に移動し、移動前のポーズを返します。 |
 | `write_memory` | あるアドレスに最大 4 KB のデータを書き込みます。AI が読み取ったときのバイト列がまだそこにある場合だけです。毎回確認します。 |
-| `write_invoke` | 生存中のオブジェクトの UFunction をゲームスレッドで呼び出します。パラメーターは名前で指定します。毎回確認します。 |
+| `write_invoke` | 生存中のオブジェクトの UFunction をゲームスレッドで呼び出します。引数は名前で指定します。毎回確認します。 |
 | `write_invoke_granted_function` | 関数の許可で指定した UFunction を、確認なしで呼び出します。 |
-| `write_field` | フィールドの許可で指定したフィールドに、生存中のインスタンスで確認なしで書き込みます。 |
+| `write_field` | 生存中のインスタンスの、フィールドの許可で指定したフィールドに、確認なしで書き込みます。 |
 | `grant_…`（4 つのツール） | ユーザーに許可を求めます。[AI が変更できるもの](#ai-が変更できるもの) を参照してください。 |
 | `revoke_grants` | 許可を終了します。保持している機能は解放しません。 |
 
@@ -258,7 +260,7 @@ AI には、ユーザーがそのような変更を依頼した後にだけ許�
 
 ## SSH 経由で別のコンピューターから使う
 
-MCP クライアントは、SSH を通じてゲームを実行しているコンピューターでサーバーを起動できます。サーバーはそのコンピューター上で動き、ローカルのパイプに接続するので、パイプがネットワークに公開されることはありません。クライアントのコマンドとして次のように登録します（Claude Code の例）。
+MCP クライアントは、ゲームを実行しているコンピューター上のサーバーを、SSH 経由で起動できます。サーバーはそのコンピューター上で動き、ローカルのパイプに接続するので、パイプがネットワークに公開されることはありません。クライアントのコマンドとして次のように登録します（Claude Code の例）。
 
 ```bash
 claude mcp add --scope user ue5cedumper -- ssh -T user@game-pc "C:\Tools\UE5CEDumper\UE5DumpUI.exe" --mcp
@@ -289,28 +291,28 @@ Set-Service -Name sshd -StartupType 'Automatic'
 
 | AI の報告 | 対処 |
 |---|---|
-| "No game is running the UE5Dumper DLL" | プロキシを配置した状態でゲームを起動するか、DLL を注入します。 |
-| "The game is not scanned yet" | ゲームのワールドに入ります。その後、AI が `scan_start` を呼び出せます。 |
-| "The game's object scan is still running" | 待ってください。スキャンはオフセットを検証してから、オブジェクト関連のツールに応答します。 |
-| "The game's scan finished without finding the object pool (GObjects)" | UE5DumpUI のウィンドウで **Extra Scan** を実行します。AI からもう一度スキャンしても、それ以上は見つかりません。 |
-| "Several games run the UE5Dumper DLL: pass pid on every call" | AI が `read_games` から 1 つを選び、呼び出しのたびに指定します。どのゲームかを AI に伝えることもできます。 |
-| "Only an old UE5Dumper DLL's pipe (...) is up" | ゲームを終了し、[Proxy Deploy](Proxy-Deploy-ja-JP) タブで **Update All** を実行してから、ゲームを再び起動します。 |
-| "Every connection to game N's pipe is taken" | 接続を使っているプログラムを 1 つ終了します。DLL のログに記録がある場合は、メッセージにそのプログラムが示されます。 |
-| "Windows refused the connection to game N: the game runs as administrator" | AI クライアントも管理者権限で起動するか、ゲームを通常どおり起動します。管理者アカウントで SSH 経由で起動したサーバーは、管理者権限で実行されます。 |
-| "Windows refused the connection to game N although this server runs elevated" | 別のプロセスが、そのゲームのパイプ名を先に作成した可能性があります。そのプロセスを終了するか、ゲームを再起動します。 |
-| "... did not answer within N s" | ゲームが一時停止中かロード中であるか、ゲームの規模が非常に大きいためです。次の呼び出しで再接続します。 |
-| "Not changed: no grant covers this for this game. Call grant_..." | AI がまずユーザーにその許可を求めます。Claude Code が許可の対象を表示します。 |
-| "... the user turned on "Block AI writes" in the UE5DumpUI window ..." | ユーザーが AI の書き込みをブロックしています。AI に再びゲームを変更させたいときは、Teleport タブの **Block AI writes** をオフにします。 |
-| "UE5CEDumper: a subagent or workflow agent may not change the game." | agent-guard のフックが、サブエージェントの変更を拒否しました。その変更はメインの会話に依頼してください。 |
-| "Not sent: the connection now reaches another game run ..." | AI の確認から書き込みまでの間に、ゲームが再起動しました。前回の実行で与えた許可は引き継がれません。 |
-| "'...' must be from X to Y" | 値が、その項目に対する UI の範囲から外れています。 |
+| 「No game is running the UE5Dumper DLL」 | プロキシを配置した状態でゲームを起動するか、DLL を注入します。 |
+| 「The game is not scanned yet」 | ゲームのワールドに入ります。その後、AI が `scan_start` を呼び出せます。 |
+| 「The game's object scan is still running」 | 待ってください。スキャンがオフセットを検証し終えるまで、オブジェクト関連のツールは応答しません。 |
+| 「The game's scan finished without finding the object pool (GObjects)」 | UE5DumpUI のウィンドウで **Extra Scan** を実行します。AI からもう一度スキャンしても、それ以上は見つかりません。 |
+| 「Several games run the UE5Dumper DLL: pass pid on every call」 | AI が `read_games` から 1 つを選び、呼び出しのたびに指定します。どのゲームかを AI に伝えることもできます。 |
+| 「Only an old UE5Dumper DLL's pipe (...) is up」 | ゲームを終了し、[Proxy Deploy](Proxy-Deploy-ja-JP) タブで **Update All** を実行してから、ゲームを再び起動します。 |
+| 「Every connection to game N's pipe is taken」 | 接続を使っているプログラムを 1 つ終了します。DLL のログに記録がある場合は、メッセージにそのプログラムが示されます。 |
+| 「Windows refused the connection to game N: the game runs as administrator」 | AI クライアントも管理者権限で起動するか、ゲームを通常どおり起動します。管理者アカウントで SSH 経由で起動したサーバーは、管理者権限で実行されます。 |
+| 「Windows refused the connection to game N although this server runs elevated」 | 別のプロセスが、そのゲームのパイプ名を先に作成した可能性があります。そのプロセスを終了するか、ゲームを再起動します。 |
+| 「... did not answer within N s」 | ゲームが一時停止中かロード中であるか、ゲームの規模が非常に大きいためです。次の呼び出しで再接続します。 |
+| 「Not changed: no grant covers this for this game. Call grant_...」 | AI がまずユーザーにその許可を求めます。Claude Code が許可の対象を表示します。 |
+| 「... the user turned on "Block AI writes" in the UE5DumpUI window ...」 | ユーザーが AI の書き込みをブロックしています。AI に再びゲームを変更させたいときは、Teleport タブの **Block AI writes** をオフにします。 |
+| 「UE5CEDumper: a subagent or workflow agent may not change the game.」 | agent-guard のフックが、サブエージェントの変更を拒否しました。その変更はメインの会話に依頼してください。 |
+| 「Not sent: the connection now reaches another game run ...」 | AI の確認から書き込みまでの間に、ゲームが再起動しました。前回の実行で与えた許可は引き継がれません。 |
+| 「'...' must be from X to Y」 | 値が、その項目に対する UI の範囲から外れています。 |
 | AI に `write_*` ツールがない | 登録設定で `--writes=off` を渡している場合は削除します。そうでない場合、そのクライアントは Claude Code ではありません。そのクライアントの登録設定に `--writes=any-host` を追加します（先に上の警告を読んでください）。古い Claude Code には書き込みツールがありますが許可はなく、書き込みのたびに確認します。許可を使うには Claude Code を更新します。 |
-| "Not changed: ... is held by ..." | ユーザー（またはメッセージに示されたプログラム）がその機能を保持しています。AI に引き継がせたい場合は、設定した場所で解放します。 |
-| "... is an experimental feature, and the UE5DumpUI window's experimental features are off" | AI に試験的な機能を使わせたい場合は、UI の試験的な機能をオンにします（System タブの一番下にあるチェックボックス）。 |
-| "The game's DLL is build N, older than M" | Proxy Deploy タブで **Update All** を実行してゲームを再起動するか、新しい DLL を注入します。 |
-| "Not written: the memory at ... changed since it was read" | AI が読み取った後に、ユーザー、ゲーム、またはほかのプログラムがそのメモリを変更しました。応答には現在の内容が示されます。 |
-| "Not invoked: ... has a game-thread call still queued or running" | ユーザーまたはほかのプログラムの呼び出しがまだ実行されていません。それが実行された後なら、AI は再び呼び出せます（`read_holds` に未完了の呼び出しが表示されます）。 |
-| "Not invoked: a game-thread call this server made is still queued or running" | ゲームスレッドが、AI の前回の呼び出しをまだ実行していません。ゲームが応答するようになると実行され、先に AI セッションが終了した場合は破棄されます。 |
+| 「Not changed: ... is held by ...」 | ユーザー（またはメッセージに示されたプログラム）がその機能を保持しています。AI に引き取らせたい場合は、設定した場所で解放します。 |
+| 「... is an experimental feature, and the UE5DumpUI window's experimental features are off」 | AI に試験的な機能を使わせたい場合は、UI の試験的な機能をオンにします（System タブの一番下にあるチェックボックス）。 |
+| 「The game's DLL is build N, older than M」 | Proxy Deploy タブで **Update All** を実行してゲームを再起動するか、新しい DLL を注入します。 |
+| 「Not written: the memory at ... changed since it was read」 | AI が読み取った後に、ユーザー、ゲーム、またはほかのプログラムがそのメモリを変更しました。応答には現在の内容が示されます。 |
+| 「Not invoked: ... has a game-thread call still queued or running」 | ユーザーまたはほかのプログラムの呼び出しがまだ実行されていません。それが実行された後なら、AI は再び呼び出せます（`read_holds` に未完了の呼び出しが表示されます）。 |
+| 「Not invoked: a game-thread call this server made is still queued or running」 | ゲームスレッドが、AI の前回の呼び出しをまだ実行していません。ゲームが応答するようになると実行され、先に AI セッションが終了した場合は破棄されます。 |
 | クライアントにサーバーの起動失敗と表示される | `UE5DumpUI.exe` のパスと、ウイルス対策ソフトがファイルをブロックしていないことを確認します。また、登録設定で `--mcp` と 1 つの `--writes=` の値以外の引数を渡していないことも確認します。 |
 
 サーバーのログは `%LOCALAPPDATA%\UE5CEDumper\Logs\UE5DumpUI\mcp-<date>-<time>-<pid>.log` に書き込まれます。サーバーごとに 1 ファイルです。21 日より古いファイルは削除されます。
