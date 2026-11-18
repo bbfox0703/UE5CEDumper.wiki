@@ -18,10 +18,11 @@ UE5CEDumper をゲームに読み込ませ、ライブデータを UI に送る�
 **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** から最新の `UE5CEDumper-vNNNN-win-x64.zip` をダウンロードし、任意の場所に展開します。
 
 **オプション 2 — ソースからビルドする：**
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Clean
+```bat
+bootstrap.cmd
+build.cmd publish clean
 ```
-出力先は `dist\` です。*ビルドには Visual Studio 2026 / MSVC 19.50 が必要です。ビルドとテストにはこのバージョンを使っており、それより古いバージョンはテストしていません。ほかに CMake 3.25 以降、Ninja、.NET SDK 10 も必要です。*
+`bootstrap.cmd` は、このマシンにあるツールと足りないツールを一覧表示します。指示しない限り、何もインストールしません（各項目の説明は [docs/toolchain.md](https://github.com/bbfox0703/UE5CEDumper/blob/main/docs/toolchain.md) にあります）。続いて `build.cmd publish clean` でリリース用のバイナリをビルドします。出力先は `dist\` です。*ビルドには Visual Studio 2026 / MSVC 19.50 が必要です。ビルドとテストにはこのバージョンを使っており、それより古いバージョンはテストしていません。ほかに CMake 3.25 以降、Ninja、.NET SDK 10 も必要です。*
 
 どちらの方法でも、次のファイルが揃います。
 

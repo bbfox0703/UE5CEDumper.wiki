@@ -18,10 +18,11 @@
 從 **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** 下載最新的 `UE5CEDumper-vNNNN-win-x64.zip`，解壓縮到任何位置即可。
 
 **選項 2 — 從原始程式碼編譯建置 (建置環境要先準備好)：**
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Clean
+```bat
+bootstrap.cmd
+build.cmd publish clean
 ```
-建置結果會放在 `dist\`。*（需要 Visual Studio 2026 / MSVC 19.50，這是實際用來建置與測試的版本，更舊的版本沒有測試過；另外還需要 CMake 3.25 以上、Ninja、.NET SDK 10。）*
+`bootstrap.cmd` 會列出這台電腦已經有、還缺少哪些工具；除非您要求，它不會安裝任何東西（每一項的說明見 [docs/toolchain.md](https://github.com/bbfox0703/UE5CEDumper/blob/main/docs/toolchain.md)）。接著執行 `build.cmd publish clean` 建置發行版本的執行檔。建置結果會放在 `dist\`。*（需要 Visual Studio 2026 / MSVC 19.50，這是實際用來建置與測試的版本，更舊的版本沒有測試過；另外還需要 CMake 3.25 以上、Ninja、.NET SDK 10。）*
 
 無論使用哪種方法，您應該會拿到這些檔案：
 

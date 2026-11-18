@@ -18,10 +18,11 @@ Pick **one** — never run two at the same time (see [Don't mix methods](#dont-m
 Grab the latest `UE5CEDumper-vNNNN-win-x64.zip` from **[Releases](https://github.com/bbfox0703/UE5CEDumper/releases)** and extract it anywhere.
 
 **Option 2 — Build from source:**
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Mode Publish -Clean
+```bat
+bootstrap.cmd
+build.cmd publish clean
 ```
-Output lands in `dist\`. *(Needs Visual Studio 2026 / MSVC 19.50 — the version it is built and tested with; older versions are not tested — plus CMake 3.25+, Ninja, .NET SDK 10.)*
+`bootstrap.cmd` lists what the machine has and what it is missing; it installs nothing unless you ask it to ([docs/toolchain.md](https://github.com/bbfox0703/UE5CEDumper/blob/main/docs/toolchain.md) explains each item). `build.cmd publish clean` then builds the release binaries. Output lands in `dist\`. *(Needs Visual Studio 2026 / MSVC 19.50 — the version it is built and tested with; older versions are not tested — plus CMake 3.25+, Ninja, .NET SDK 10.)*
 
 Either way you get:
 
