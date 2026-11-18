@@ -5,6 +5,8 @@
 
 **Proxy Deploy** 分頁可以找出 Steam 上安裝的 UE 遊戲（或裝在任何磁碟上的 UE 遊戲）、把 Proxy DLL 放進各遊戲的資料夾，並統一管理多款遊戲的 Proxy 更新。這是不透過 Cheat Engine 就能把 UE5CEDumper 載入遊戲的建議做法：放置 Proxy DLL 到正確資料夾位置、照平常方式啟動遊戲，再用 UI 連線即可。
 
+由於 Proxy 在遊戲啟動時就會載入，它也會從那一刻起，先保留 **Live Funcs**、Call Trace 和函式呼叫所用的掛鉤需要的記憶體；之後才注入的 DLL，可能會發現這塊記憶體已經被佔用。
+
 分頁上方有一段說明，依優劣列出把 DLL 載入遊戲的幾種方式：① 部署 Proxy DLL（就是這個分頁）；② **Inject into running game…**（見下文）；③ **Tools** 選單裡的 Cheat Engine 做法；④ 獨立的 `UE5CEDumper.CT`。
 
 ## 快速開始
@@ -19,7 +21,7 @@
 
 | Proxy 類型 | 適用情況 |
 |---|---|
-| **version.dll**（建議） | **請先試這個方法**：幾乎每個 Windows 程式都會載入 version.dll，所以能相容的遊戲最多。Proxy 啟動時只會開一條背景執行緒，掃描和具名管道伺服器都在這條執行緒上執行，而且要等 Windows 釋放 loader lock（載入 DLL 期間持有的鎖）之後才開始。這是預設選項。 |
+| **version.dll**（建議） | **請先試這個方法**：幾乎每個 Windows 程式都會載入 version.dll，所以能相容的遊戲最多。Proxy 啟動時只會開一條背景執行緒，等 Windows 釋放 loader lock（載入 DLL 期間持有的鎖）之後，這條執行緒才會啟動具名管道伺服器；掃描則要等您在 UI 按 **Start Scan** 才會開始。這是預設選項。 |
 | **dinput8.dll** | 當 **version.dll** 和安裝程式的檢查或防竄改機制衝突時，改用這個。有些遊戲會先確認 version.dll 是不是 Windows 原本的檔案，才允許讀取存檔。如果放了 **version.dll** 之後遊戲讀不到存檔或無法執行，請改用 **dinput8.dll**。不過會匯入它的 UE 遊戲很少，所以通常不是正確的選擇。 |
 | **dxgi.dll** | 適用於主程式（EXE）**既不**匯入 **version.dll**、**也不**匯入 **dinput8.dll** 的 D3D11/D3D12 遊戲（例如部分 SQUARE ENIX 或 Bandai Namco 的遊戲）。所有 D3D11/D3D12 的 UE 遊戲都一定會匯入 **dxgi.dll**，所以前兩者載入不了的時候，這個通常還是可以。只用 Vulkan 或 OpenGL 的遊戲不適用。 |
 | **winmm.dll** | 備用選項。當 **dxgi.dll** 或 **version.dll** 這個檔名已經被別的東西*佔用*時使用：ReShade 常常把自己偽裝成 dxgi.dll，有些遊戲或 mod 載入器也會自帶 version.dll。Proxy 必須使用沒人佔用的檔名、且原來就會進行載入的DLL才能運作。能匯入 winmm.dll 的遊戲和 dxgi.dll 相同，所以 dxgi 載入不了的遊戲，換成它也一樣不行。 |
@@ -79,10 +81,20 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 
 除了 **Game**、**Binaries Path**、**Status**、**Version**、**Details** 之外，清單還有兩欄可以幫忙判斷 Proxy 是否真的有作用：
 
-- **Loaded?**：UE5CEDumper 是否*確實*在該遊戲中載入過。判斷方式是檢查 `%LOCALAPPDATA%\UE5CEDumper\Logs\` 底下有沒有這款遊戲自己的記錄檔資料夾。如果顯示 **DeployedCurrent**，這欄卻是「not observed」，代表檔案放好了、但 Proxy 從來沒有執行過，請換一種 Proxy 或改用注入。開頭出現「shared · 」表示清單中另一款遊戲也寫入同一個記錄檔資料夾（執行檔名稱相同），所以顯示的載入紀錄可能是那款遊戲的；「stale · 」表示那裡最新的記錄檔已經很舊了。
-- **Suggested proxy**（勾選 **Suggest proxy** 時才會出現）：建議部署的 Proxy，優先順序依序是：這個執行檔確認可用的類型（「confirmed working」）、您上次為這款遊戲選的類型（「last used」）、如果只用注入方式載入過就顯示「injection」，都沒有的話就是預設的 **version.dll**，並附上這個 EXE 還能載入的其他 Proxy 當作替代選項。這一欄本身不會更改您選的類型。
+- **Loaded?**：UE5CEDumper 是否*確實*在該遊戲中載入過。判斷方式是檢查 `%LOCALAPPDATA%\UE5CEDumper\Logs\` 底下有沒有這款遊戲自己的記錄檔資料夾。如果顯示 **DeployedCurrent**，這欄卻是「not observed」，代表檔案放好了、但 Proxy 從來沒有執行過，請換一種 Proxy 或改用注入。開頭出現「shared · 」表示清單中另一款遊戲也寫入同一個記錄檔資料夾（執行檔名稱相同），所以顯示的載入紀錄可能是那款遊戲的；「stale · 」表示那裡最新的記錄檔已經超過記錄檔的保留期限，所以那是很久以前的載入。
+- **Suggested proxy**（勾選 **Suggest proxy** 時才會出現）：建議部署的 Proxy，優先順序依序是：這個執行檔確認可用的類型（「confirmed working」）、您上次為這款遊戲選的類型（「last used」）、如果只用注入方式載入過就顯示「injection」，都沒有時就是預設的 **version.dll**，並附上這個 EXE 還能載入的其他 Proxy 當作替代選項。開頭出現「shared · 」表示清單中另一款遊戲的執行檔名稱相同，所以不會採用這個執行檔的「確認可用」或「注入」記錄。這一欄本身不會更改您選的類型。
 
 ## 更新與重新部署
+
+### 更新 UE5CEDumper 之後
+
+已部署的 Proxy 會一直停在部署當時的版本。更新 UE5CEDumper 之後：
+
+1. 關閉每一款會載入我們 Proxy 的遊戲。執行中的遊戲會鎖住它的 Proxy 檔案，更新會失敗並顯示「File locked (game running?)」。
+2. 先列出遊戲（**Scan Steam** 或 **Scan Drives**），再按 **Update All**（見下文）。
+3. 重新啟動遊戲。
+
+在這之前，每款遊戲執行的仍是舊版本的 DLL。舊版本的 Proxy 可能還在使用舊的共用具名管道，新版 UI 不會連線到這個管道：這時按 **Connect** 會出現「Old UE5Dumper DLL」。舊 Proxy 的 DLL 也沒有新版本加入的功能。
 
 ### 重新部署同一種 Proxy
 
@@ -98,7 +110,9 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 2. 逐一檢查每款遊戲已經部署了哪些我們的 Proxy DLL。
 3. 只更新該遊戲已部署的 Proxy（例如某款遊戲同時有 **version.dll** 和 **dinput8.dll**，兩個會分別更新）。這和上方目前選的是哪個 Proxy 類型無關。它不會加裝原本沒有的類型，也不會覆蓋其他程式的 DLL。
 4. 已經是這個版本的 Proxy 會略過，除非勾選了 **Force Overwrite**。
-5. 回報更新了幾個、幾個已是最新、幾個失敗。
+5. 回報更新了幾個、幾個已是最新、幾個失敗（「Updated: N, up-to-date: N, failed: N」）。
+
+**Update All** 只處理清單中的遊戲，所以請先掃描。手動部署過 Proxy 的遊戲，要等掃描把它列出來之後才會更新。
 
 **注意**：一款遊戲只部署一個 Proxy（不論哪一種）是正常情況，*不會*出現警告。如果不小心在同一款遊戲放了兩個以上（例如 **version.dll** 和 **dinput8.dll** 都有），**Details** 欄會顯示警告：執行時只會有一個 Proxy 生效，所以這多半是誤操作。請用 **Undeploy** 全部移除，再只部署想用的那一個。
 
@@ -117,7 +131,13 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 
 ## 注入執行中的遊戲（不用 Proxy）
 
-**Inject into running game…** 會把 `UE5Dumper.dll` 載入*已經在執行*的 UE 遊戲。不需要安裝任何檔案、不需要 Cheat Engine、也不必重啟遊戲，但每次啟動遊戲都要重做一次。選好遊戲的處理程序後，UI 會自動連線。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓您以提高的權限注入。只支援 x64 遊戲，並且只用於單機或離線遊玩（反作弊機制可能會擋下）。所有 Proxy 都載入不了時，請試這個方法。
+**Inject into running game…** 會把 `UE5Dumper.dll` 載入*已經在執行*的 UE 遊戲。不需要安裝任何檔案、不需要 Cheat Engine、也不必重啟遊戲，但每次啟動遊戲都要重做一次。選好遊戲的處理程序後，等 DLL 完成掃描、開啟具名管道，UI 就會自動連線；等待期間，結果訊息會顯示經過的秒數（最多 45 秒）。如果遊戲是以系統管理員身分執行，會跳出 UAC 視窗，讓 UI 以提高的權限注入；但之後 Windows 只允許以系統管理員身分啟動的 UE5DumpUI 連線到這款遊戲，結果訊息也會說明這一點。只支援 x64 遊戲，並且只適合單機或離線遊玩（反作弊機制可能會擋下）。所有 Proxy 都載入不了時，請試這個方法。
+
+已經載入 DLL 的遊戲（透過 Proxy、先前的注入或 Cheat Engine 的 table 載入），在處理程序清單中會有標示（「already active; Inject will just Connect」），UI 會直接連線，不會再注入一次。
+
+### Proxy 加上之後的注入
+
+如果遊戲裡還是出現了兩份 DLL（遊戲資料夾裡的 Proxy，加上之後注入的一份，例如用 `inject-ue.ps1` 注入），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉 Proxy 那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束（God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的標記、數值掃描）。已連線的 UI 會顯示「Disconnected」，請再按一次 **Connect**。如果 Proxy 是舊版本，用 **Update All**（或 **Undeploy**）處理會比較乾淨。
 
 ## Proxy 沒有載入，或導致遊戲當掉時
 
@@ -161,6 +181,7 @@ UI 資料夾底下的 `proxy/` 子資料夾放著建置好的 Proxy DLL：
 | 出現「Source DLL not found」錯誤 | `UE5DumpUI.exe` 旁邊的 `proxy\` 資料夾裡缺少這個 Proxy DLL。請使用發行版的 zip 檔，或執行 `build.ps1 -Target DLL`（建置 DLL 與全部四種 Proxy）。`-Target ProxyDLL` / `ProxyDinput8` / `ProxyDxgi` / `ProxyWinmm` 則只建置其中一種。 |
 | 部署時出現「File locked (game running?)」 | 遊戲還在執行，或有檔案正被開啟。請關閉遊戲，以及任何正在使用該資料夾的編輯器後再試一次。 |
 | 部署後 UI 連不上遊戲 | 請見上方〈Proxy 沒有載入，或導致遊戲當掉時〉。先看 **Loaded?** 欄，再試著換一種 Proxy。 |
+| 按 **Connect** 出現「Old UE5Dumper DLL」 | 遊戲執行的是舊版本的 Proxy。請關閉遊戲，按 **Update All**，再重新啟動遊戲（見上方〈更新 UE5CEDumper 之後〉）。 |
 | Details 欄警告有多個 Proxy DLL | 同一款遊戲被放了兩個以上的 Proxy（例如 **version.dll** *和* **dinput8.dll**）。請按 **Undeploy** 全部移除，再只部署想用的那一個。 |
 | 遊戲顯示 **OtherProxy** | 有其他程式的 DLL 用了這個檔名。請改選檔名沒被佔用的 Proxy 類型（例如 **winmm.dll**）；如果真的要覆蓋，再勾選 **Replace other tools' DLLs**（無法復原）。 |
 | 部署 Proxy 後遊戲當掉 | 這種 Proxy 可能和遊戲的載入機制衝突。請先 **Undeploy**，換一種 Proxy 類型後再部署。 |

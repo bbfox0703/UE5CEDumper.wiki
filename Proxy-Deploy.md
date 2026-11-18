@@ -4,6 +4,8 @@
 
 The **Proxy Deploy** tab lets you find UE games installed via Steam (or anywhere on your drives), deploy a proxy DLL to each game folder, and manage proxy updates across multiple games. This is the recommended method to inject UE5CEDumper into games without using Cheat Engine — just place the proxy DLL, launch the game normally, and connect the UI.
 
+Because a proxy loads when the game starts, it also keeps, from that moment, the memory that the hook behind **Live Funcs**, Call Trace and function calls needs; a DLL injected later may find that memory already taken.
+
 A line of text at the top of the tab ranks the ways to get the DLL into a game, best first: ① deploy a proxy DLL (this tab), ② **Inject into running game…** (see below), ③ the Cheat Engine routes in the **Tools** menu, ④ the standalone `UE5CEDumper.CT`.
 
 ## Quick Start
@@ -18,7 +20,7 @@ At the top of the Proxy Deploy tab, choose which DLL to deploy:
 
 | Proxy Type | When to Use |
 |---|---|
-| **version.dll** (recommended) | **Start here first.** Almost every Windows program loads version.dll, so it works with the most games. The proxy's start-up code only launches a background thread; the scan and the pipe server run on that thread once Windows has released the loader lock (the lock it holds while loading DLLs). Default choice. |
+| **version.dll** (recommended) | **Start here first.** Almost every Windows program loads version.dll, so it works with the most games. The proxy's start-up code only launches a background thread, which starts the pipe server once Windows has released the loader lock (the lock it holds while loading DLLs); the scan waits until you click **Start Scan** in the UI. Default choice. |
 | **dinput8.dll** | Fallback when **version.dll** conflicts with an installer check or anti-tamper shim. Some games check that version.dll is the "real" Windows version before allowing save loads — if deploying **version.dll** causes the game to refuse to load saves or run, try **dinput8.dll**. Few UE games import it, so it is rarely the right pick. |
 | **dxgi.dll** | For D3D11/D3D12 games whose main EXE imports *neither* **version.dll** nor **dinput8.dll** (e.g., some SQUARE ENIX or Bandai Namco titles). Since every D3D11/D3D12 UE game imports **dxgi.dll**, this proxy loads reliably when the other two don't. Does not apply to Vulkan/OpenGL-only games. |
 | **winmm.dll** | A spare slot for when the **dxgi.dll** or **version.dll** file name is already *taken* by something else — ReShade commonly installs itself as dxgi.dll, and some games or mod loaders ship their own version.dll. A proxy only works if its file name is free. winmm.dll is importable by the same games as dxgi.dll; it reaches no game that dxgi cannot. |
@@ -78,10 +80,20 @@ Two more checkboxes next to **Deploy** change what gets written. Both reset to o
 
 Besides **Game**, **Binaries Path**, **Status**, **Version** and **Details**, the list has two columns that help you judge whether a proxy really works:
 
-- **Loaded?** — whether UE5Dumper was actually *seen* to load in that game: it checks for the game's own log folder under `%LOCALAPPDATA%\UE5CEDumper\Logs\`. **DeployedCurrent** together with "not observed" means the file is in place but the proxy never ran — try another proxy type or injection. A leading "shared · " means another listed game writes to the same log folder (same exe name), so the load shown may be that game's; "stale · " means the newest log there is old.
-- **Suggested proxy** (when **Suggest proxy** is ticked) — the proxy to deploy, in this order: one confirmed working for this exe ("confirmed working"), your last pick for this game ("last used"), "injection" if you only ever injected into it, else the **version.dll** default with the other proxies the EXE can load listed as alternatives. The column never changes your selection by itself.
+- **Loaded?** — whether UE5Dumper was actually *seen* to load in that game: it checks for the game's own log folder under `%LOCALAPPDATA%\UE5CEDumper\Logs\`. **DeployedCurrent** together with "not observed" means the file is in place but the proxy never ran — try another proxy type or injection. A leading "shared · " means another listed game writes to the same log folder (same exe name), so the load shown may be that game's; "stale · " means the newest log there is older than the log retention window, so the load is an old one.
+- **Suggested proxy** (when **Suggest proxy** is ticked) — the proxy to deploy, in this order: one confirmed working for this exe ("confirmed working"), your last pick for this game ("last used"), "injection" if you only ever injected into it, else the **version.dll** default with the other proxies the EXE can load listed as alternatives. A leading "shared · " means another listed game has the same exe name, so the exe's confirmed-working or injection record is not used. The column never changes your selection by itself.
 
 ## Update & Redeploy
+
+### After updating UE5CEDumper
+
+A deployed proxy stays at the release it was deployed from. After you update UE5CEDumper:
+
+1. Close every game that loads one of our proxies. A running game holds its proxy file, and the update fails with "File locked (game running?)".
+2. List the games (**Scan Steam** or **Scan Drives**) and click **Update All** (see below).
+3. Start the games again.
+
+Until then, each game keeps running the DLL of the older release. A proxy from an older release may serve the old shared pipe, which the new UI does not connect to: **Connect** then says "Old UE5Dumper DLL". It also lacks what the new release added to the DLL.
 
 ### Redeploying a Single Proxy Type
 
@@ -97,7 +109,9 @@ The **Update All** workflow:
 2. For each game, checks which of your proxy DLLs are already deployed.
 3. Updates only the deployed proxies for each game (e.g., if a game has **version.dll** and **dinput8.dll**, it updates both independently). The update is independent of which proxy type radio button is currently selected. It never adds a type that is not deployed, and never replaces another program's DLL.
 4. Skips proxies already at this version unless **Force Overwrite** is ticked.
-5. Reports the number updated, already up-to-date, and failed.
+5. Reports the number updated, already up-to-date, and failed ("Updated: N, up-to-date: N, failed: N").
+
+**Update All** works on the games in the list, so scan first. A game you deployed to by hand is updated only once a scan lists it.
 
 **Note**: A single deployed proxy of any type is normal and does *not* warn. If you accidentally deploy multiple proxies (e.g., both **version.dll** and **dinput8.dll**) to the same game, the **Details** column shows a warning — only one proxy activates at runtime, so this is likely a mistake. Use **Undeploy** to remove them, then deploy only the one you want.
 
@@ -116,7 +130,13 @@ Uninstalling a game through Steam leaves its folder behind when our proxy DLL is
 
 ## Inject into a Running Game (no proxy)
 
-**Inject into running game…** loads `UE5Dumper.dll` into a UE game that is *already running* — nothing to install, no Cheat Engine, no restart, but you repeat it every launch. Pick the process, and the UI connects automatically. If the game runs as Administrator you get a UAC prompt to inject elevated. x64 games only; single-player / offline use only (anti-cheat may block it). This is the route to try when no proxy loads.
+**Inject into running game…** loads `UE5Dumper.dll` into a UE game that is *already running* — nothing to install, no Cheat Engine, no restart, but you repeat it every launch. Pick the process, and the UI connects automatically once the DLL has finished its scan and opened its pipe; the result line counts the seconds while it waits (up to 45). If the game runs as Administrator, a UAC prompt lets the UI inject elevated, but Windows then lets only a UE5DumpUI started as administrator connect to the game, and the result line says so. x64 games only; single-player / offline use only (anti-cheat may block it). This is the route to try when no proxy loads.
+
+A game that already has the DLL (a proxy, an earlier injection or the Cheat Engine table) is marked in the process list ("already active; Inject will just Connect"), and the UI connects to it instead of injecting again.
+
+### A proxy and a later injection
+
+If a game still ends up with two copies of the DLL — a proxy from its folder and a copy injected later (with `inject-ue.ps1`, say) — the later copy takes over. Once its own scan is done, it shuts the proxy's copy down and serves the game's pipe, and a Cheat Engine table that found the earlier copy usually keeps working. What the earlier copy held ends (god mode, movement and time changes, force-field and Fly holds, Teleport markers, value scans), and a connected UI shows "Disconnected": click **Connect** again. When the proxy is out of date, **Update All** (or **Undeploy**) is the cleaner fix.
 
 ## When the Proxy Doesn't Load or Crashes the Game
 
@@ -160,6 +180,7 @@ If the game is a modular UE build (e.g., Satisfactory, with separate `…-CoreUO
 | "Source DLL not found" error | The proxy DLL is missing from the `proxy\` folder next to `UE5DumpUI.exe`. Use a release zip, or run `build.ps1 -Target DLL` (builds the DLL and all four proxies). `-Target ProxyDLL` / `ProxyDinput8` / `ProxyDxgi` / `ProxyWinmm` build just one. |
 | "File locked (game running?)" when deploying | The game is still running or a file is open. Close the game and any editor using that folder, then try again. |
 | UI cannot connect after deploy | See "When the Proxy Doesn't Load or Crashes the Game" above. Check **Loaded?**, then try switching proxy types. |
+| **Connect** says "Old UE5Dumper DLL" | The game runs a proxy from an older release. Close the game, click **Update All**, and start it again (see "After updating UE5CEDumper" above). |
 | Multiple proxy DLLs warning in Details | You accidentally deployed two or more proxies (e.g., **version.dll** *and* **dinput8.dll**) to the same game. Click **Undeploy** to remove them, then redeploy only the one you want. |
 | Game shows **OtherProxy** | Another program's DLL uses that name. Pick a proxy type whose name is free (e.g. **winmm.dll**), or tick **Replace other tools' DLLs** if you really want to overwrite it (irreversible). |
 | Game crashes with deployed proxy | The proxy type may conflict with the game's loader. **Undeploy**, switch to a different proxy type, and deploy again. |
