@@ -108,7 +108,7 @@ UI 連不上時，訊息會說明原因和處理方式：
 
 - **「PID N's pipe is up, but no connection to it came free in time.」** 這款遊戲的連線全部被佔用了，或是遊戲沒有回應（在偵錯工具裡停住，或處理程序被暫停）。DLL 同時最多服務 6 條連線：這個 UI 佔用兩條，每個 AI 用戶端的 [MCP 伺服器](MCP-Server-zh-TW) 各佔用一條。如果遊戲的記錄檔有記下來，訊息會列出當時佔用連線的程式。請關閉其中一個程式，再重新連線。舊版本的 DLL 可能最多只服務 3 條連線，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁按 **Update All** 就能提高這個上限。
 - **「PID N runs as administrator (elevated) or under another Windows account, so Windows refused this UI its pipe.」** 請關閉 `UE5DumpUI.exe`，改以系統管理員身分啟動它，或照一般方式啟動遊戲，然後再連線一次。
-- **Old UE5Dumper DLL**（訊息視窗）。有一款遊戲正在執行舊版本的 DLL，通常是留在遊戲資料夾裡的 Proxy。舊 DLL 使用的是舊的共用管道 `\\.\pipe\UE5DumpBfx`，這個 UI 不會連線到它。請關閉遊戲，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁按 **Update All**，再重新啟動遊戲。如果同時還有其他遊戲在執行，這款遊戲會在清單中顯示成一列 ⚠ 說明，無法選取。
+- **Old UE5Dumper DLL**（訊息視窗）。有一款遊戲正在執行舊版本的 DLL，通常是留在遊戲資料夾裡的 Proxy。舊 DLL 使用的是舊的共用具名管道 `\\.\pipe\UE5DumpBfx`，這個 UI 不會連線到它。請關閉遊戲，在 [Proxy Deploy](Proxy-Deploy-zh-TW) 分頁按 **Update All**，再重新啟動遊戲。如果同時還有其他遊戲在執行，這款遊戲會在清單中顯示成一列 ⚠ 說明，無法選取。
 
 > 💡 Claude Code、Claude Desktop 這類 AI 用戶端也能讀取遊戲。AI 用戶端和 UI 可以同時使用，各自佔用自己的連線。詳見 [MCP Server](MCP-Server-zh-TW)。
 
@@ -116,9 +116,9 @@ UI 連不上時，訊息會說明原因和處理方式：
 
 ## 不要混用多種方法
 
-請只選**一種**方法。不小心把 DLL 載入兩次的情況很少見：遊戲裡已經有 DLL 時，**Inject into running game…** 會標示出來（「already active; Inject will just Connect」），而且只會連線、不會再注入；Cheat Engine 的 table 也會說明 DLL 已經載入並在服務中。
+請只選**一種**方法。不小心把 DLL 載入兩次的情況很少見：遊戲裡已經有 DLL 時，**Inject into running game…** 會標示出來（「already active; Inject will just Connect」），而且只會連線、不會再注入；Cheat Engine 的 table 也會說明 DLL 已經載入，而且正在提供服務。
 
-如果遊戲裡真的出現第二份 DLL（例如遊戲資料夾裡的 Proxy，加上之後注入的一份），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉先載入的那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束：God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的標記、數值掃描。如果 UI 原本已經連線，會顯示「Disconnected」，請再按一次 **Connect**。
+如果遊戲裡真的出現第二份 DLL（例如遊戲資料夾裡的 Proxy，加上之後注入的一份），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉先載入的那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束：God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的 marker、數值掃描。如果 UI 原本已經連線，會顯示「Disconnected」，請再按一次 **Connect**。
 
 ---
 
