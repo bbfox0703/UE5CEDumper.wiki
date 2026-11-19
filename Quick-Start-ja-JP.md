@@ -35,7 +35,7 @@ build.cmd publish clean
 | `inject-ue.ps1` | **C** | コマンドライン用のインジェクターです（省略可。UI だけでも注入できます）。 |
 | `ue5_dissect.lua`、その他の `.dll` | 補助 | 実行時や CE 用の補助ファイルです。置き場所は変えないでください。 |
 
-**動作要件：** Windows 10/11 x64・実行中の **UE4 / UE5 x64** ゲーム・**Cheat Engine 7.6 以降**（方法 B の場合のみ）。
+**動作要件：** Windows 10/11 x64（Linux の場合は [Linux の Proton で使う](#linux-の-proton-で使う) を参照）・実行中の **UE4 / UE5 x64** ゲーム・**Cheat Engine 7.6 以降**（方法 B の場合のみ）。
 
 ---
 
@@ -96,6 +96,22 @@ Cheat Engine もプロキシファイルもゲームの再起動も要りませ�
 
 ---
 
+## Linux の Proton で使う
+
+UE5CEDumper は Windows 用のプログラムです。UI をゲームと同じ Proton プレフィックス（そのゲームの Windows 環境を収めたフォルダー）で動かせば、Steam が Proton で動かしているゲームにも使えることを、[Gonzako](https://github.com/Gonzako) さんが [Issue #522](https://github.com/bbfox0703/UE5CEDumper/issues/522) で報告しています。メンテナーは Linux ではテストしていません。
+
+1. **[protontricks](https://github.com/Matoking/protontricks) をインストールします**。ゲームの Proton プレフィックスの中で Windows のプログラムを動かすツールです。
+2. **ゲームを起動し**、セーブデータをロードします。
+3. **ゲームのプレフィックスで UI を起動します**。コマンドは `protontricks-launch --appid <AppID> /path/to/UE5DumpUI.exe` です。ゲームの App ID は、`protontricks -l` でゲームの一覧を表示するか、`protontricks -s <name>` でゲーム名から検索して調べます。
+4. **注入します**。**Proxy Deploy** タブを開き、**Inject into running game…** をクリックしてゲームのプロセスを選びます。手順は上の方法 C と同じです。
+
+- 別のプレフィックスで起動した UI からは、ゲームが見えず、接続もできません。プレフィックスごとに、Windows のプロセスと名前付きパイプが別々になっているためです。
+- Linux で動作が報告されているのは方法 C だけです。方法 A と方法 B が Linux で使えるかどうかは、まだわかっていません。
+- Flatpak 版の protontricks には、[protontricks の README](https://github.com/Matoking/protontricks) にあるシェルのエイリアスを追加するまで `protontricks-launch` コマンドがありません。また、既定では Steam のインストールフォルダーにしかアクセスできません。`flatpak override --user --filesystem=<PATH> com.github.Matoking.protontricks` で、`UE5DumpUI.exe` があるフォルダーへのアクセスを protontricks に許可してください。ゲームの Steam ライブラリが別の場所にある場合は、そのフォルダーも同じように許可します。
+- ログ（`%LOCALAPPDATA%\UE5CEDumper\Logs`）は、ゲームのプレフィックスの `drive_c/users/` フォルダーの下にあります。
+
+---
+
 ## ゲームへの接続
 
 DLL を実行している各ゲームは、それぞれ専用の名前付きパイプ `\\.\pipe\UE5DumpBfx_<PID>` を提供します。ツールバーの **Connect** は、これらのパイプを探します。
@@ -133,6 +149,7 @@ UI が接続できない場合は、その理由と対処がメッセージに�
 | **空になる／オブジェクトがない** | スキャンの前に **セーブデータをロードし、メインのゲームワールドに入ってください**。タイトル画面やメニュー画面の時点では、エンジンのオブジェクトがまだ揃っていません。 |
 | **EA / Epic ランチャーのタイトル** | ランチャーが DLL の検索パスを制限するため、プロキシが読み込まれません。**方法 C（注入）** か **方法 B（Cheat Engine）** を使ってください。 |
 | **GWorld が見つからない** | 一部のゲームは `GWorld` をおとりの値の陰に隠しています。ダンパーは自動で本物を見つけ出そうとしますが、**Object Tree** や **Instances** タブから始めることもできます。 |
+| **Linux：注入するプロセスの一覧にゲームがない** | UI がゲームとは別のプレフィックスで動いている可能性があります。`protontricks-launch --appid <AppID> /path/to/UE5DumpUI.exe` で UI を起動してください（[Linux の Proton で使う](#linux-の-proton-で使う) を参照）。 |
 
 ---
 

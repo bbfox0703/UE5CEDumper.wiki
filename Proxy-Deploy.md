@@ -134,6 +134,8 @@ Uninstalling a game through Steam leaves its folder behind when our proxy DLL is
 
 A game that already has the DLL (a proxy, an earlier injection or the Cheat Engine table) is marked in the process list ("already active; Inject will just Connect"), and the UI connects to it instead of injecting again.
 
+On Linux, the UI has to run in the game's Proton prefix, and only Inject has been reported to work there: see [Running on Linux with Proton](Quick-Start#running-on-linux-with-proton) in Quick Start.
+
 ### A proxy and a later injection
 
 If a game still ends up with two copies of the DLL — a proxy from its folder and a copy injected later (with `inject-ue.ps1`, say) — the later copy takes over. Once its own scan is done, it shuts the proxy's copy down and serves the game's pipe, and a Cheat Engine table that found the earlier copy usually keeps working. What the earlier copy held ends (god mode, movement and time changes, force-field and Fly holds, Teleport markers, value scans), and a connected UI shows "Disconnected": click **Connect** again. When the proxy is out of date, **Update All** (or **Undeploy**) is the cleaner fix.

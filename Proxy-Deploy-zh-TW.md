@@ -135,6 +135,8 @@ UI 上每個選項都有說明，滑鼠游標移到該項目上面就會顯示�
 
 已經載入 DLL 的遊戲（透過 Proxy、先前的注入或 Cheat Engine 的 table 載入），在處理程序清單中會有標示（「already active; Inject will just Connect」），UI 會直接連線，不會再注入一次。
 
+在 Linux 上，UI 必須在遊戲的 Proton prefix 裡執行，而且目前只有注入這個方法被回報可以使用。做法見 Quick Start 的〈[在 Linux 上透過 Proton 執行](Quick-Start-zh-TW#在-linux-上透過-proton-執行)〉。
+
 ### Proxy 加上之後的注入
 
 如果遊戲裡還是出現了兩份 DLL（遊戲資料夾裡的 Proxy，加上之後注入的一份，例如用 `inject-ue.ps1` 注入），會由後載入的那一份接手。後載入的 DLL 完成自己的掃描後，會關閉 Proxy 那一份，改由自己服務遊戲的具名管道；已經找到先前那一份 DLL 的 Cheat Engine table 通常可以繼續使用。先前那一份 DLL 持有的功能會結束（God Mode、移動與時間的設定、force field 和 Fly 的持有、Teleport 的 marker、數值掃描）。已連線的 UI 會顯示「Disconnected」，請再按一次 **Connect**。如果 Proxy 是舊版本，用 **Update All**（或 **Undeploy**）處理會比較乾淨。

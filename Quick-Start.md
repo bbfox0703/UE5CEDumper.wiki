@@ -35,7 +35,7 @@ Either way you get:
 | `inject-ue.ps1` | **C** | Command-line injector (optional; the UI can inject by itself). |
 | `ue5_dissect.lua`, other `.dll`s | support | Runtime/CE helpers — leave them where they are. |
 
-**Requirements:** Windows 10/11 x64 · a running **UE4 / UE5 x64** game · **Cheat Engine 7.6+** *(only for Method B)*.
+**Requirements:** Windows 10/11 x64 *(on Linux, see [Running on Linux with Proton](#running-on-linux-with-proton))* · a running **UE4 / UE5 x64** game · **Cheat Engine 7.6+** *(only for Method B)*.
 
 ---
 
@@ -96,6 +96,22 @@ x64 games only. Like any injection, it may be flagged by anti-virus, and kernel 
 
 ---
 
+## Running on Linux with Proton
+
+UE5CEDumper is a Windows program. [Gonzako](https://github.com/Gonzako) reported in [issue #522](https://github.com/bbfox0703/UE5CEDumper/issues/522) that it works with a game that Steam runs through Proton when the UI runs in the same Proton prefix as the game (the folder that holds that game's Windows environment). The maintainer has not tested it on Linux.
+
+1. **Install [protontricks](https://github.com/Matoking/protontricks).** It runs a Windows program inside a game's Proton prefix.
+2. **Start the game** and load a save.
+3. **Start the UI in the game's prefix.** Run `protontricks-launch --appid <AppID> /path/to/UE5DumpUI.exe`. To find the game's App ID, `protontricks -l` lists your games and `protontricks -s <name>` searches for one.
+4. **Inject.** Open the **Proxy Deploy** tab → **Inject into running game…** → pick the game's process, as in Method C above.
+
+- A UI started in any other prefix does not see the game and cannot connect to it: each prefix has its own Windows processes and named pipes.
+- Only Method C has been reported to work on Linux. Nothing is known yet about Methods A and B there.
+- The Flatpak build of protontricks has no `protontricks-launch` command until you add the shell alias from the [protontricks README](https://github.com/Matoking/protontricks). It can also reach only the Steam installation folder by default: give it access to the folder that holds `UE5DumpUI.exe` with `flatpak override --user --filesystem=<PATH> com.github.Matoking.protontricks`, and do the same for the game's Steam library if that library is somewhere else.
+- The logs (`%LOCALAPPDATA%\UE5CEDumper\Logs`) are inside the game's prefix, under its `drive_c/users/` folder.
+
+---
+
 ## Connecting to a game
 
 Each game that runs the DLL serves its own named pipe, `\\.\pipe\UE5DumpBfx_<PID>`. The toolbar's **Connect** looks for these pipes:
@@ -133,6 +149,7 @@ If a second copy does get into a game — a proxy from the game folder and a cop
 | **Empty / no objects** | **Load a save and reach the main game world** before scanning — engine objects aren't populated at the title/menu screen. |
 | **EA / Epic launcher title** | Proxies don't load (launcher restricts the DLL search path) → use **Method C (inject)** or **Method B (Cheat Engine)**. |
 | **GWorld not found** | A few games hide `GWorld` behind a decoy; the dumper tries to recover it automatically, but you can also start from **Object Tree** or the **Instances** tab. |
+| **Linux: the game is missing from the Inject into running game… list** | The UI most likely runs in a different prefix from the game → start it with `protontricks-launch --appid <AppID> /path/to/UE5DumpUI.exe` (see [Running on Linux with Proton](#running-on-linux-with-proton)). |
 
 ---
 

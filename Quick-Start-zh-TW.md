@@ -35,7 +35,7 @@ build.cmd publish clean
 | `inject-ue.ps1` | **C** | 命令列版的注入工具（可不用；UI 本身就能注入）。 |
 | `ue5_dissect.lua`、其他 `.dll` | 輔助 | 執行階段/CE 輔助程式 — 將它們留在原位。 |
 
-**需求：** Windows 10/11 x64 · 執行中的 **UE4 / UE5 x64** 遊戲 · **Cheat Engine 7.6 以上** *（只有方法 B 需要）*。
+**需求：** Windows 10/11 x64 *（在 Linux 上使用，請見〈[在 Linux 上透過 Proton 執行](#在-linux-上透過-proton-執行)〉）* · 執行中的 **UE4 / UE5 x64** 遊戲 · **Cheat Engine 7.6 以上** *（只有方法 B 需要）*。
 
 ---
 
@@ -96,6 +96,22 @@ Proxy **無法**載入時使用。例如 **EA app / Epic 啟動器**的遊戲會
 
 ---
 
+## 在 Linux 上透過 Proton 執行
+
+UE5CEDumper 是 Windows 程式。[Gonzako](https://github.com/Gonzako) 在 [issue #522](https://github.com/bbfox0703/UE5CEDumper/issues/522) 回報：只要 UI 和遊戲在同一個 Proton prefix（存放這款遊戲 Windows 環境的資料夾）裡執行，就能搭配 Steam 透過 Proton 執行的遊戲使用。維護者沒有在 Linux 上測試過這個做法。
+
+1. **安裝 [protontricks](https://github.com/Matoking/protontricks)。** protontricks 可以在遊戲的 Proton prefix 裡執行 Windows 程式。
+2. **啟動遊戲**並讀取存檔。
+3. **在遊戲的 prefix 裡啟動 UI。** 執行 `protontricks-launch --appid <AppID> /path/to/UE5DumpUI.exe`。要查遊戲的 App ID，可以用 `protontricks -l` 列出所有遊戲，或用 `protontricks -s <遊戲名稱>` 搜尋特定遊戲。
+4. **注入。** 開啟 **Proxy Deploy** 分頁 → 按 **Inject into running game…** → 選擇遊戲的處理程序，做法和上面的方法 C 相同。
+
+- 在其他 prefix 裡啟動的 UI 看不到這款遊戲，也連不上它。原因是每個 prefix 都有一組獨立的 Windows 處理程序和具名管道。
+- 目前只有方法 C 被回報可以在 Linux 上使用，方法 A 和方法 B 在 Linux 上的情況還不清楚。
+- Flatpak 版的 protontricks 沒有 `protontricks-launch` 指令，要先加上 [protontricks README](https://github.com/Matoking/protontricks) 裡的 shell alias。Flatpak 版預設也只能存取 Steam 安裝資料夾：請用 `flatpak override --user --filesystem=<PATH> com.github.Matoking.protontricks` 開放 protontricks 存取 `UE5DumpUI.exe` 所在的資料夾；如果遊戲的 Steam 收藏庫在其他位置，也要用同樣的方式開放。
+- 記錄檔資料夾（`%LOCALAPPDATA%\UE5CEDumper\Logs`）位於遊戲 prefix 裡的 `drive_c/users/` 資料夾底下。
+
+---
+
 ## 連線到遊戲
 
 每一款執行 DLL 的遊戲，都會提供自己的具名管道 `\\.\pipe\UE5DumpBfx_<PID>`。工具列上的 **Connect** 會尋找這些管道：
@@ -133,6 +149,7 @@ UI 連不上時，訊息會說明原因和處理方式：
 | **畫面是空的／沒有物件** | 掃描前請先**讀取存檔，進到遊戲主世界**。在標題畫面或選單時，引擎物件還沒有載入。 |
 | **EA / Epic 啟動器的遊戲** | Proxy 載入不了（啟動器限制了 DLL 搜尋路徑）→ 改用**方法 C（注入）**或**方法 B（Cheat Engine）**。 |
 | **找不到 GWorld** | 少數遊戲會用假的位址把 `GWorld` 藏起來。Dumper 會試著自動找回真正的位址，您也可以改從 **Object Tree** 或 **Instances** 分頁開始。 |
+| **Linux：注入的處理程序清單裡沒有這款遊戲** | UI 很可能和遊戲在不同的 prefix 裡執行 → 改用 `protontricks-launch --appid <AppID> /path/to/UE5DumpUI.exe` 啟動 UI（見〈[在 Linux 上透過 Proton 執行](#在-linux-上透過-proton-執行)〉）。 |
 
 ---
 
